@@ -1,0 +1,38 @@
+import { useState } from "react";
+
+const TextTranslator = () => {
+  const [inputText, setInputText] = useState<string>("");
+  const [translations, _] = useState<{ original: string; translation: string }[]>([]);
+  const handleTranslate = async () => {
+    console.log("handling translation")
+  }
+
+return (
+    <div style={{ padding: "20px", maxWidth: "600px", margin: "0 auto" }}>
+      <h1>Text Translator</h1>
+      <textarea
+        placeholder="Paste or type Japanese text here..."
+        value={inputText}
+        onChange={(e) => setInputText(e.target.value)}
+        style={{ width: "100%", height: "100px", marginBottom: "10px" }}
+      />
+      <button onClick={handleTranslate} style={{ display: "block", marginBottom: "20px" }}>
+        Translate
+      </button>
+      <div>
+        <h2>Translations:</h2>
+        {translations.length > 0 ? (
+          translations.map((word, index) => (
+            <div key={index} style={{ marginBottom: "10px" }}>
+              <strong>{word.original}</strong>: {word.translation}
+            </div>
+          ))
+        ) : (
+          <p>No translations yet. Enter text and click "Translate."</p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default TextTranslator;

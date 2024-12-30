@@ -7,3 +7,5 @@ autoflake
 mypy
 types-setuptools
 django-stubs[compatible-mypy]
+djangorestframework-stubs
+pytest-django

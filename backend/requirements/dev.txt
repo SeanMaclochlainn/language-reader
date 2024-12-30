@@ -1,2 +1,8 @@
 -r main.txt
 pip-tools
+isort
+black
+flake8
+autoflake
+mypy
+types-setuptools

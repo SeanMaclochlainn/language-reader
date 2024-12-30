@@ -6,3 +6,4 @@ flake8
 autoflake
 mypy
 types-setuptools
+django-stubs[compatible-mypy]

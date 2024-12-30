@@ -6,7 +6,16 @@ profile = "black"
 skip = ["venv"]
 
 [tool.mypy]
+plugins = ["mypy_django_plugin.main"]
 exclude = "venv"
+disallow_untyped_defs = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+pretty = true
+
+[tool.django-stubs]
+django_settings_module = "language_reader.site.settings"
 
 [tool.autoflake]
 exclude = "venv"

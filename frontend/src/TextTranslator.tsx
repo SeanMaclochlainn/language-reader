@@ -2,21 +2,25 @@ import { useState } from "react";
 
 const TextTranslator = () => {
   const [inputText, setInputText] = useState<string>("");
-  const [translations, setTranslations] = useState<{ original: string; translation: string }[]>([]);
+  const [translations, setTranslations] = useState<
+    { original: string; translation: string }[]
+  >([]);
   const handleTranslate = async () => {
     const response = await fetch("http://localhost:8000/translate/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ text: inputText }),
-      });
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: inputText }),
+    });
 
-      const data = await response.json();
-      setTranslations([{ original: data.original, translation: data.translation }]);
-  }
+    const data = await response.json();
+    setTranslations([
+      { original: data.original, translation: data.translation },
+    ]);
+  };
 
-return (
+  return (
     <div style={{ padding: "20px", maxWidth: "600px", margin: "0 auto" }}>
       <h1>Text Translator</h1>
       <textarea
@@ -25,7 +29,10 @@ return (
         onChange={(e) => setInputText(e.target.value)}
         style={{ width: "100%", height: "100px", marginBottom: "10px" }}
       />
-      <button onClick={handleTranslate} style={{ display: "block", marginBottom: "20px" }}>
+      <button
+        onClick={handleTranslate}
+        style={{ display: "block", marginBottom: "20px" }}
+      >
         Translate
       </button>
       <div>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ReactMarkdown from "react-markdown";
 
 const TextTranslator = () => {
   const [inputText, setInputText] = useState<string>("");
@@ -40,7 +41,10 @@ const TextTranslator = () => {
         {translations.length > 0 ? (
           translations.map((word, index) => (
             <div key={index} style={{ marginBottom: "10px" }}>
-              <strong>{word.original}</strong>: {word.translation}
+              <strong>{word.original}</strong>:
+              <div>
+                <ReactMarkdown>{word.translation}</ReactMarkdown>
+              </div>
             </div>
           ))
         ) : (

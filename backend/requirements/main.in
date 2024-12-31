@@ -2,3 +2,4 @@ Django
 psycopg
 djangorestframework
 django-cors-headers
+openai

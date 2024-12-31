@@ -2,9 +2,18 @@ import { useState } from "react";
 
 const TextTranslator = () => {
   const [inputText, setInputText] = useState<string>("");
-  const [translations, _] = useState<{ original: string; translation: string }[]>([]);
+  const [translations, setTranslations] = useState<{ original: string; translation: string }[]>([]);
   const handleTranslate = async () => {
-    console.log("handling translation")
+    const response = await fetch("http://localhost:8000/translate/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ text: inputText }),
+      });
+
+      const data = await response.json();
+      setTranslations([{ original: data.original, translation: data.translation }]);
   }
 
 return (

@@ -1,12 +1,26 @@
+import pytest
+from pytest_mock import MockerFixture
 from rest_framework.test import APIClient
 
+from translations.translator import Translator
 
-def test_translation_api() -> None:
+
+class MockTranslator(Translator):
+    def translate(self, text: str) -> str:
+        return "Sample translation"
+
+
+@pytest.fixture
+def mock_translator(mocker: MockerFixture) -> None:
+    mocker.patch("translations.translator.OpenAITranslator", MockTranslator)
+
+
+def test_translation_api(mock_translator: None) -> None:
     """When we call the translate API, we should get back the translated text and the original
     text"""
     assert APIClient().post(
         "/translate/", {"text": "This is a test. Let's translate it!"}
     ).data == {
         "original": "This is a test. Let's translate it!",
-        "translation": "This is a test. Let's translate it!",
+        "translation": "Sample translation",
     }

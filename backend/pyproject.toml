@@ -6,7 +6,7 @@ profile = "black"
 skip = ["venv"]
 
 [tool.mypy]
-plugins = ["mypy_django_plugin.main"]
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
 exclude = "venv"
 disallow_untyped_defs = true
 warn_unused_configs = true

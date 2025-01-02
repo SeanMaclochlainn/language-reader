@@ -40,7 +40,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
-    "language_reader.translations",
+    "language_reader.core",
     "corsheaders",
 ]
 

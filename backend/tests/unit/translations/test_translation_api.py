@@ -2,7 +2,7 @@ import pytest
 from pytest_mock import MockerFixture
 from rest_framework.test import APIClient
 
-from language_reader.translations.translator import Translator
+from language_reader.core.translator import Translator
 
 
 class MockTranslator(Translator):
@@ -12,7 +12,7 @@ class MockTranslator(Translator):
 
 @pytest.fixture
 def mock_translator(mocker: MockerFixture) -> None:
-    mocker.patch("language_reader.translations.translator.OpenAITranslator", MockTranslator)
+    mocker.patch("language_reader.core.translator.OpenAITranslator", MockTranslator)
 
 
 def test_translation_api(mock_translator: None) -> None:

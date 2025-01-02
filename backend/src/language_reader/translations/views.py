@@ -4,11 +4,11 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from translations.serializers import (
+from language_reader.translations.serializers import (
     TranslationRequestSerializer,
     TranslationResponseSerializer,
 )
-from translations.translator import OpenAITranslator
+from language_reader.translations.translator import OpenAITranslator
 
 
 class TranslateAPIView(APIView):

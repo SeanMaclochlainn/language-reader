@@ -1,0 +1,10 @@
+from uuid import uuid4
+
+from django.db import models
+
+
+class Document(models.Model):
+    uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
+    title = models.CharField(max_length=255)
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)

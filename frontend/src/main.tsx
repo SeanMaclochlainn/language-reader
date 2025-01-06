@@ -1,10 +1,10 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
-import TextTranslator from "./TextTranslator.tsx";
+import DocumentUploader from "./DocumentUploader.tsx";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <TextTranslator />
+    <DocumentUploader />
   </React.StrictMode>,
 );

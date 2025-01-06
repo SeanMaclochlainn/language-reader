@@ -1,7 +1,8 @@
 from django.urls import path
 
-from . import views
+from language_reader.core.views import DocumentListCreateView, TranslateView
 
 urlpatterns = [
-    path("translate/", views.TranslateAPIView.as_view(), name="translate"),
+    path("translate/", TranslateView.as_view(), name="translate"),
+    path("documents/", DocumentListCreateView.as_view(), name="documents"),
 ]

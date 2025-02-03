@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "language_reader.core",
+    "language_reader.site",
     "corsheaders",
 ]
 

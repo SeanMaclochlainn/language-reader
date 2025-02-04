@@ -6,6 +6,7 @@ from django.http import HttpResponse, HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import render
 from graphql import (
     GraphQLField,
+    GraphQLList,
     GraphQLNonNull,
     GraphQLObjectType,
     GraphQLSchema,
@@ -16,6 +17,35 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
+from language_reader.core.models import Document
+
+
+def generate_schema() -> GraphQLSchema:
+    query = GraphQLObjectType(
+        "Query",
+        fields={
+            "documents": GraphQLField(
+                GraphQLObjectType(
+                    "DocumentList",
+                    fields={
+                        "items": GraphQLField(
+                            GraphQLList(
+                                GraphQLObjectType(
+                                    "Document",
+                                    fields={"title": GraphQLField(GraphQLNonNull(GraphQLString))},
+                                )
+                            )
+                        )
+                    },
+                ),
+                resolve=lambda root, info: {
+                    "items": [{"title": doc.title} for doc in Document.objects.all()]
+                },
+            )
+        },
+    )
+    return GraphQLSchema(query=query)
+
 
 class GraphQLView(APIView):
     http_method_names = ["get", "post", "options"]
@@ -24,16 +54,7 @@ class GraphQLView(APIView):
 
     def get_schema(self, request: Request, *args: Any, **kwargs: Any) -> GraphQLSchema:
         assert not isinstance(request.user, AnonymousUser)
-        Document = GraphQLObjectType(
-            "Document", fields={"name": GraphQLField(GraphQLNonNull(GraphQLString))}
-        )
-        query = GraphQLObjectType(
-            "Query",
-            fields={
-                "documents": GraphQLField(Document, resolve=lambda doc, info: {"name": "test"})
-            },
-        )
-        return GraphQLSchema(query=query)
+        return generate_schema()
 
     def get(self, request: Request, *args: Any, **kwargs: Any) -> HttpResponse:
         if not settings.DEBUG:  # TODO needs test
@@ -46,10 +67,11 @@ class GraphQLView(APIView):
             request.data.get("variables"),
             request.data.get("operationName"),
         )
+        assert not isinstance(request.user, AnonymousUser)
         return JsonResponse(
             {
                 "data": graphql_sync(
-                    self.get_schema(request, *args, **kwargs),
+                    generate_schema(),
                     query,
                     variable_values=variables,
                     operation_name=operation_name,

@@ -30,3 +30,18 @@ def test_documents_endpoint(db: None) -> None:
             "createdAt": doc.created_at.isoformat(),
         }
     ]
+
+
+def test_create_document(db: None) -> None:
+    """When we call the createDocument mutation a document should be created"""
+    mutation = """
+    mutation {
+      createDocument(title: "Sample document", content: "some content"){
+        id
+      }
+    }
+    """
+
+    graphql_sync(generate_schema(), mutation)
+
+    assert Document.objects.get(title="Sample document", content="some content")

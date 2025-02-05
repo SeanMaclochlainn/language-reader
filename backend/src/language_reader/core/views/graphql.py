@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Dict
 
 from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
@@ -6,6 +6,7 @@ from django.http import HttpResponse, HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import render
 from django.utils.formats import date_format
 from graphql import (
+    GraphQLArgument,
     GraphQLField,
     GraphQLID,
     GraphQLList,
@@ -22,6 +23,26 @@ from rest_framework.views import APIView
 from language_reader.core.models import Document
 
 
+def serialize_document(doc: Document) -> Dict[str, Any]:
+    return {
+        "id": str(doc.uuid),
+        "title": doc.title,
+        "content": doc.content,
+        "createdAt": date_format(doc.created_at, settings.DATETIME_FORMAT),
+    }
+
+
+GraphQLDocument = GraphQLObjectType(
+    "Document",
+    fields={
+        "id": GraphQLField(GraphQLNonNull(GraphQLID)),
+        "title": GraphQLField(GraphQLNonNull(GraphQLString)),
+        "content": GraphQLField(GraphQLNonNull(GraphQLString)),
+        "createdAt": GraphQLField(GraphQLNonNull(GraphQLString)),
+    },
+)
+
+
 def generate_schema() -> GraphQLSchema:
     query = GraphQLObjectType(
         "Query",
@@ -29,37 +50,30 @@ def generate_schema() -> GraphQLSchema:
             "documents": GraphQLField(
                 GraphQLObjectType(
                     "DocumentList",
-                    fields={
-                        "items": GraphQLField(
-                            GraphQLList(
-                                GraphQLObjectType(
-                                    "Document",
-                                    fields={
-                                        "id": GraphQLField(GraphQLNonNull(GraphQLID)),
-                                        "title": GraphQLField(GraphQLNonNull(GraphQLString)),
-                                        "content": GraphQLField(GraphQLNonNull(GraphQLString)),
-                                        "createdAt": GraphQLField(GraphQLNonNull(GraphQLString)),
-                                    },
-                                )
-                            )
-                        )
-                    },
+                    fields={"items": GraphQLField(GraphQLList(GraphQLDocument))},
                 ),
                 resolve=lambda root, info: {
-                    "items": [
-                        {
-                            "id": doc.uuid,
-                            "title": doc.title,
-                            "content": doc.content,
-                            "createdAt": date_format(doc.created_at, settings.DATETIME_FORMAT),
-                        }
-                        for doc in Document.objects.all()
-                    ]
+                    "items": [serialize_document(doc) for doc in Document.objects.all()]
                 },
             )
         },
     )
-    return GraphQLSchema(query=query)
+    mutation = GraphQLObjectType(
+        "Mutation",
+        fields={
+            "createDocument": GraphQLField(
+                GraphQLNonNull(GraphQLDocument),
+                args={
+                    "title": GraphQLArgument(GraphQLNonNull(GraphQLString)),
+                    "content": GraphQLArgument(GraphQLNonNull(GraphQLString)),
+                },
+                resolve=lambda root, info, title, content: serialize_document(
+                    Document.objects.create(title=title, content=content)
+                ),
+            )
+        },
+    )
+    return GraphQLSchema(query=query, mutation=mutation)
 
 
 class GraphQLView(APIView):

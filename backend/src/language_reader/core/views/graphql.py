@@ -4,8 +4,10 @@ from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
 from django.http import HttpResponse, HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import render
+from django.utils.formats import date_format
 from graphql import (
     GraphQLField,
+    GraphQLID,
     GraphQLList,
     GraphQLNonNull,
     GraphQLObjectType,
@@ -32,14 +34,27 @@ def generate_schema() -> GraphQLSchema:
                             GraphQLList(
                                 GraphQLObjectType(
                                     "Document",
-                                    fields={"title": GraphQLField(GraphQLNonNull(GraphQLString))},
+                                    fields={
+                                        "id": GraphQLField(GraphQLNonNull(GraphQLID)),
+                                        "title": GraphQLField(GraphQLNonNull(GraphQLString)),
+                                        "content": GraphQLField(GraphQLNonNull(GraphQLString)),
+                                        "createdAt": GraphQLField(GraphQLNonNull(GraphQLString)),
+                                    },
                                 )
                             )
                         )
                     },
                 ),
                 resolve=lambda root, info: {
-                    "items": [{"title": doc.title} for doc in Document.objects.all()]
+                    "items": [
+                        {
+                            "id": doc.uuid,
+                            "title": doc.title,
+                            "content": doc.content,
+                            "createdAt": date_format(doc.created_at, settings.DATETIME_FORMAT),
+                        }
+                        for doc in Document.objects.all()
+                    ]
                 },
             )
         },
@@ -70,11 +85,13 @@ class GraphQLView(APIView):
         assert not isinstance(request.user, AnonymousUser)
         return JsonResponse(
             {
-                "data": graphql_sync(
-                    generate_schema(),
-                    query,
-                    variable_values=variables,
-                    operation_name=operation_name,
-                ).data
+                "data": (
+                    graphql_sync(
+                        generate_schema(),
+                        query,
+                        variable_values=variables,
+                        operation_name=operation_name,
+                    ).data
+                )
             }
         )

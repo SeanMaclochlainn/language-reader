@@ -17,8 +17,10 @@ class OpenAITranslator(Translator):
             messages=[
                 {
                     "role": "system",
-                    "content": """Translate this as if I am an english speaker beginning to learn
-                    japanese. Break down each word""",
+                    "content": (
+                        """Translate this as if I am an english speaker beginning to learn
+                    japanese. Break down each word"""
+                    ),
                 },
                 {"role": "user", "content": text},
             ],

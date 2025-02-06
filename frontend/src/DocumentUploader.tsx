@@ -1,15 +1,27 @@
 import React, { useState } from "react";
-import axios from "axios";
+import { gql, useMutation } from "@apollo/client";
+
+const CREATE_DOCUMENT = gql`
+  mutation CreateDocument($title: String!, $content: String!) {
+    createDocument(title: $title, content: $content) {
+      id
+      title
+      content
+      createdAt
+    }
+  }
+`;
 
 const DocumentUploader = () => {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [message, setMessage] = useState("");
 
+  const [createDocument, { loading, error }] = useMutation(CREATE_DOCUMENT);
+
   const handleUpload = async () => {
-    await axios.post("http://localhost:8000/documents/", {
-      title,
-      content,
+    await createDocument({
+      variables: { title, content },
     });
     setMessage("Document uploaded successfully");
     setTitle("");
@@ -58,6 +70,7 @@ const DocumentUploader = () => {
           cursor: "pointer",
           fontWeight: "bold",
         }}
+        disabled={loading}
       >
         Upload
       </button>
@@ -71,6 +84,7 @@ const DocumentUploader = () => {
           {message}
         </p>
       )}
+      {error && <p style={{ color: "red" }}>Error: {error.message}</p>}
     </div>
   );
 };

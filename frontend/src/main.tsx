@@ -1,7 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
-import DocumentUploader from "./DocumentUploader.tsx";
 import {
   ApolloClient,
   InMemoryCache,
@@ -9,6 +8,7 @@ import {
   createHttpLink,
 } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
+import DocumentPage from "./DocumentPage.tsx";
 
 const client = new ApolloClient({
   link: setContext((_, { headers }) => ({
@@ -23,7 +23,7 @@ const client = new ApolloClient({
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ApolloProvider client={client}>
-      <DocumentUploader />
+      <DocumentPage />
     </ApolloProvider>
   </React.StrictMode>,
 );

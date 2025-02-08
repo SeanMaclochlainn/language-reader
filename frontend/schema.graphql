@@ -1,0 +1,18 @@
+type Query {
+  documents: DocumentList!
+}
+
+type DocumentList {
+  items: [Document!]!
+}
+
+type Document {
+  id: ID!
+  title: String!
+  content: String!
+  createdAt: String!
+}
+
+type Mutation {
+  createDocument(title: String!, content: String!): Document!
+}

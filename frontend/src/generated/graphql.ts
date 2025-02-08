@@ -1,0 +1,158 @@
+import { gql } from "@apollo/client";
+import * as Apollo from "@apollo/client";
+export type Maybe<T> = T | null;
+export type InputMaybe<T> = Maybe<T>;
+export type Exact<T extends { [key: string]: unknown }> = {
+  [K in keyof T]: T[K];
+};
+export type MakeOptional<T, K extends keyof T> = Omit<T, K> & {
+  [SubKey in K]?: Maybe<T[SubKey]>;
+};
+export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & {
+  [SubKey in K]: Maybe<T[SubKey]>;
+};
+export type MakeEmpty<
+  T extends { [key: string]: unknown },
+  K extends keyof T,
+> = { [_ in K]?: never };
+export type Incremental<T> =
+  | T
+  | {
+      [P in keyof T]?: P extends " $fragmentName" | "__typename" ? T[P] : never;
+    };
+const defaultOptions = {} as const;
+/** All built-in and custom scalars, mapped to their actual values */
+export type Scalars = {
+  ID: { input: string; output: string };
+  String: { input: string; output: string };
+  Boolean: { input: boolean; output: boolean };
+  Int: { input: number; output: number };
+  Float: { input: number; output: number };
+};
+
+export type Document = {
+  __typename?: "Document";
+  content: Scalars["String"]["output"];
+  createdAt: Scalars["String"]["output"];
+  id: Scalars["ID"]["output"];
+  title: Scalars["String"]["output"];
+};
+
+export type DocumentList = {
+  __typename?: "DocumentList";
+  items: Array<Document>;
+};
+
+export type Mutation = {
+  __typename?: "Mutation";
+  createDocument: Document;
+};
+
+export type MutationCreateDocumentArgs = {
+  content: Scalars["String"]["input"];
+  title: Scalars["String"]["input"];
+};
+
+export type Query = {
+  __typename?: "Query";
+  documents: DocumentList;
+};
+
+export type GetDocumentsQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetDocumentsQuery = {
+  __typename?: "Query";
+  documents: {
+    __typename?: "DocumentList";
+    items: Array<{
+      __typename?: "Document";
+      id: string;
+      title: string;
+      content: string;
+      createdAt: string;
+    }>;
+  };
+};
+
+export const GetDocumentsDocument = gql`
+  query GetDocuments {
+    documents {
+      items {
+        id
+        title
+        content
+        createdAt
+      }
+    }
+  }
+`;
+
+/**
+ * __useGetDocumentsQuery__
+ *
+ * To run a query within a React component, call `useGetDocumentsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetDocumentsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetDocumentsQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useGetDocumentsQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    GetDocumentsQuery,
+    GetDocumentsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<GetDocumentsQuery, GetDocumentsQueryVariables>(
+    GetDocumentsDocument,
+    options,
+  );
+}
+export function useGetDocumentsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    GetDocumentsQuery,
+    GetDocumentsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<GetDocumentsQuery, GetDocumentsQueryVariables>(
+    GetDocumentsDocument,
+    options,
+  );
+}
+export function useGetDocumentsSuspenseQuery(
+  baseOptions?:
+    | Apollo.SkipToken
+    | Apollo.SuspenseQueryHookOptions<
+        GetDocumentsQuery,
+        GetDocumentsQueryVariables
+      >,
+) {
+  const options =
+    baseOptions === Apollo.skipToken
+      ? baseOptions
+      : { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<GetDocumentsQuery, GetDocumentsQueryVariables>(
+    GetDocumentsDocument,
+    options,
+  );
+}
+export type GetDocumentsQueryHookResult = ReturnType<
+  typeof useGetDocumentsQuery
+>;
+export type GetDocumentsLazyQueryHookResult = ReturnType<
+  typeof useGetDocumentsLazyQuery
+>;
+export type GetDocumentsSuspenseQueryHookResult = ReturnType<
+  typeof useGetDocumentsSuspenseQuery
+>;
+export type GetDocumentsQueryResult = Apollo.QueryResult<
+  GetDocumentsQuery,
+  GetDocumentsQueryVariables
+>;

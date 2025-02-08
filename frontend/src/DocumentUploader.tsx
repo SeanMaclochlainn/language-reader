@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { gql, useMutation } from "@apollo/client";
 
 const CREATE_DOCUMENT = gql`
@@ -56,7 +56,7 @@ const DocumentUploader = () => {
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Paste your text here"
-          rows="10"
+          rows={10}
           style={{ width: "100%", padding: "8px" }}
         />
       </div>

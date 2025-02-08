@@ -48,9 +48,15 @@ def generate_schema() -> GraphQLSchema:
         "Query",
         fields={
             "documents": GraphQLField(
-                GraphQLObjectType(
-                    "DocumentList",
-                    fields={"items": GraphQLField(GraphQLList(GraphQLDocument))},
+                GraphQLNonNull(
+                    GraphQLObjectType(
+                        "DocumentList",
+                        fields={
+                            "items": GraphQLField(
+                                GraphQLNonNull(GraphQLList(GraphQLNonNull(GraphQLDocument)))
+                            )
+                        },
+                    )
                 ),
                 resolve=lambda root, info: {
                     "items": [serialize_document(doc) for doc in Document.objects.all()]

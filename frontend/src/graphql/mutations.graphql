@@ -3,7 +3,6 @@ mutation CreateDocument($title: String!, $content: String!) {
     id
     title
     content
-    createdAt
   }
 }
 

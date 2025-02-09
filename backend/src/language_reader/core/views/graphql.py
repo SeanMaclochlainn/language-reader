@@ -4,7 +4,6 @@ from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
 from django.http import HttpResponse, HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import render
-from django.utils.formats import date_format
 from graphql import (
     GraphQLArgument,
     GraphQLBoolean,
@@ -31,7 +30,6 @@ def serialize_document(doc: Document) -> Dict[str, Any]:
         "id": str(doc.uuid),
         "title": doc.title,
         "content": doc.content,
-        "createdAt": date_format(doc.created_at, settings.DATETIME_FORMAT),
         "breakdowns": {
             "items": [
                 {"id": breakdown.uuid, "content": breakdown.content}
@@ -47,7 +45,6 @@ GraphQLDocument = GraphQLObjectType(
         "id": GraphQLField(GraphQLNonNull(GraphQLID)),
         "title": GraphQLField(GraphQLNonNull(GraphQLString)),
         "content": GraphQLField(GraphQLNonNull(GraphQLString)),
-        "createdAt": GraphQLField(GraphQLNonNull(GraphQLString)),
         "breakdowns": GraphQLField(
             GraphQLNonNull(
                 GraphQLObjectType(

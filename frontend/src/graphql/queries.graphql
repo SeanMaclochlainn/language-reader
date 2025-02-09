@@ -4,7 +4,6 @@ query GetDocuments {
       id
       title
       content
-      createdAt
     }
   }
 }

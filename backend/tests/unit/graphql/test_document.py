@@ -16,7 +16,6 @@ def test_documents_endpoint(db: None) -> None:
           id
           title
           content
-          createdAt
           breakdowns{
             items{
               id
@@ -34,7 +33,6 @@ def test_documents_endpoint(db: None) -> None:
             "id": str(doc.uuid),
             "title": "Sample document",
             "content": "",
-            "createdAt": doc.created_at.isoformat(),
             "breakdowns": {"items": [{"id": str(breakdown.uuid), "content": "Sample breakdown"}]},
         }
     ]

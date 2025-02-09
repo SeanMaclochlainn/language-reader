@@ -45,7 +45,6 @@ export type Document = {
   __typename?: "Document";
   breakdowns: BreakdownList;
   content: Scalars["String"]["output"];
-  createdAt: Scalars["String"]["output"];
   id: Scalars["ID"]["output"];
   title: Scalars["String"]["output"];
 };
@@ -87,7 +86,6 @@ export type CreateDocumentMutation = {
     id: string;
     title: string;
     content: string;
-    createdAt: string;
   };
 };
 
@@ -111,7 +109,6 @@ export type GetDocumentsQuery = {
       id: string;
       title: string;
       content: string;
-      createdAt: string;
     }>;
   };
 };
@@ -122,7 +119,6 @@ export const CreateDocumentDocument = gql`
       id
       title
       content
-      createdAt
     }
   }
 `;
@@ -225,7 +221,6 @@ export const GetDocumentsDocument = gql`
         id
         title
         content
-        createdAt
       }
     }
   }

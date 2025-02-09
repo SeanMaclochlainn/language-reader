@@ -28,9 +28,6 @@ const DocumentList = () => {
           >
             <h3>{doc.title}</h3>
             <p>{doc.content}</p>
-            <small>
-              Created at: {new Date(doc.createdAt).toLocaleString()}
-            </small>
             <button
               onClick={() =>
                 translateDocument({ variables: { documentId: doc.id } })

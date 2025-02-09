@@ -10,7 +10,6 @@ type Document {
   id: ID!
   title: String!
   content: String!
-  createdAt: String!
   breakdowns: BreakdownList!
 }
 

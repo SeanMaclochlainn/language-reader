@@ -1,8 +1,12 @@
-import { useGetDocumentsQuery } from "./generated/graphql";
+import {
+  useGetDocumentsQuery,
+  useTranslateDocumentMutation,
+} from "./generated/graphql";
 import { assert } from "./utils";
 
 const DocumentList = () => {
   const { loading, error, data } = useGetDocumentsQuery();
+  const [translateDocument] = useTranslateDocumentMutation();
 
   if (loading) return <p>Loading documents...</p>;
   if (error) return <p>Error loading documents: {error.message}</p>;
@@ -27,6 +31,13 @@ const DocumentList = () => {
             <small>
               Created at: {new Date(doc.createdAt).toLocaleString()}
             </small>
+            <button
+              onClick={() =>
+                translateDocument({ variables: { documentId: doc.id } })
+              }
+            >
+              Breakdown
+            </button>
           </div>
         ))
       )}

@@ -6,3 +6,7 @@ mutation CreateDocument($title: String!, $content: String!) {
     createdAt
   }
 }
+
+mutation TranslateDocument($documentId: ID!) {
+  translateDocument(documentId: $documentId)
+}

@@ -15,4 +15,5 @@ type Document {
 
 type Mutation {
   createDocument(title: String!, content: String!): Document!
+  translateDocument(documentId: ID!): Boolean!
 }

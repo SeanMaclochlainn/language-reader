@@ -8,3 +8,9 @@ class Document(models.Model):
     title = models.CharField(max_length=255)
     content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Breakdown(models.Model):
+    document = models.ForeignKey(Document, on_delete=models.CASCADE)
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)

@@ -7,11 +7,13 @@ from django.shortcuts import render
 from django.utils.formats import date_format
 from graphql import (
     GraphQLArgument,
+    GraphQLBoolean,
     GraphQLField,
     GraphQLID,
     GraphQLList,
     GraphQLNonNull,
     GraphQLObjectType,
+    GraphQLResolveInfo,
     GraphQLSchema,
     GraphQLString,
     graphql_sync,
@@ -20,7 +22,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
-from language_reader.core.models import Document
+from language_reader.core.models import Breakdown, Document
+from language_reader.core.translator import OpenAITranslator
 
 
 def serialize_document(doc: Document) -> Dict[str, Any]:
@@ -41,6 +44,14 @@ GraphQLDocument = GraphQLObjectType(
         "createdAt": GraphQLField(GraphQLNonNull(GraphQLString)),
     },
 )
+
+
+def resolve_translate_document(root: Any, info: GraphQLResolveInfo, documentId: str) -> bool:
+    document = Document.objects.get(uuid=documentId)
+    Breakdown.objects.create(
+        document=document, content=OpenAITranslator().translate(document.content)
+    )
+    return True
 
 
 def generate_schema() -> GraphQLSchema:
@@ -76,7 +87,12 @@ def generate_schema() -> GraphQLSchema:
                 resolve=lambda root, info, title, content: serialize_document(
                     Document.objects.create(title=title, content=content)
                 ),
-            )
+            ),
+            "translateDocument": GraphQLField(
+                GraphQLNonNull(GraphQLBoolean),
+                args={"documentId": GraphQLArgument(GraphQLNonNull(GraphQLID))},
+                resolve=resolve_translate_document,
+            ),
         },
     )
     return GraphQLSchema(query=query, mutation=mutation)

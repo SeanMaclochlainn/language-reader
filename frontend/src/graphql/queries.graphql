@@ -4,6 +4,12 @@ query GetDocuments {
       id
       title
       content
+      breakdowns {
+        items {
+          id
+          content
+        }
+      }
     }
   }
 }

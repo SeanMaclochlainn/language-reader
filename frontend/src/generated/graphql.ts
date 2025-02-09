@@ -109,6 +109,10 @@ export type GetDocumentsQuery = {
       id: string;
       title: string;
       content: string;
+      breakdowns: {
+        __typename?: "BreakdownList";
+        items: Array<{ __typename?: "Breakdown"; id: string; content: string }>;
+      };
     }>;
   };
 };
@@ -221,6 +225,12 @@ export const GetDocumentsDocument = gql`
         id
         title
         content
+        breakdowns {
+          items {
+            id
+            content
+          }
+        }
       }
     }
   }

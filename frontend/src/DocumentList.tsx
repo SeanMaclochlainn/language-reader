@@ -2,6 +2,7 @@ import {
   useGetDocumentsQuery,
   useTranslateDocumentMutation,
 } from "./generated/graphql";
+import ReactMarkdown from "react-markdown";
 import { assert } from "./utils";
 
 const DocumentList = () => {
@@ -35,6 +36,20 @@ const DocumentList = () => {
             >
               Breakdown
             </button>
+            {doc.breakdowns.items.length > 0 ? (
+              <div style={{ marginTop: "10px", paddingLeft: "10px" }}>
+                <h4>Breakdowns:</h4>
+                <ul>
+                  {doc.breakdowns.items.map((b) => (
+                    <li key={b.id}>
+                      <ReactMarkdown>{b.content}</ReactMarkdown>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p>No breakdowns available.</p>
+            )}
           </div>
         ))
       )}

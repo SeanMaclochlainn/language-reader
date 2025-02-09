@@ -1,12 +1,12 @@
+import "./DocumentPage.css";
 import DocumentList from "./DocumentList";
 import DocumentUploader from "./DocumentUploader";
 
 const DocumentPage = () => {
   return (
-    <div style={{ maxWidth: "800px", margin: "0 auto", padding: "20px" }}>
-      <h1>Documents</h1>
+    <div className="document-page">
       <DocumentList />
-      <div style={{ marginTop: "20px" }}>
+      <div className="document-uploader-container">
         <DocumentUploader />
       </div>
     </div>

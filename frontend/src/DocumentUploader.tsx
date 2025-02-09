@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./DocumentUploader.css";
 import { useCreateDocumentMutation } from "./generated/graphql";
 
 const DocumentUploader = () => {
@@ -6,7 +7,7 @@ const DocumentUploader = () => {
   const [content, setContent] = useState("");
   const [message, setMessage] = useState("");
 
-  const [createDocument, { loading, error }] = useCreateDocumentMutation();
+  const [createDocument, { loading }] = useCreateDocumentMutation();
 
   const handleUpload = async () => {
     await createDocument({
@@ -18,10 +19,10 @@ const DocumentUploader = () => {
   };
 
   return (
-    <div style={{ maxWidth: "600px", margin: "0 auto", padding: "20px" }}>
+    <div className="document-uploader-container">
       <h2>Upload Document</h2>
-      <div style={{ marginBottom: "10px" }}>
-        <label htmlFor="title" style={{ display: "block", fontWeight: "bold" }}>
+      <div className="form-group">
+        <label htmlFor="title" className="form-label">
           Title (optional):
         </label>
         <input
@@ -30,14 +31,11 @@ const DocumentUploader = () => {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Enter document title"
-          style={{ width: "100%", padding: "8px" }}
+          className="form-input"
         />
       </div>
-      <div style={{ marginBottom: "10px" }}>
-        <label
-          htmlFor="content"
-          style={{ display: "block", fontWeight: "bold" }}
-        >
+      <div className="form-group">
+        <label htmlFor="content" className="form-label">
           Content:
         </label>
         <textarea
@@ -46,34 +44,17 @@ const DocumentUploader = () => {
           onChange={(e) => setContent(e.target.value)}
           placeholder="Paste your text here"
           rows={10}
-          style={{ width: "100%", padding: "8px" }}
+          className="form-textarea"
         />
       </div>
       <button
         onClick={handleUpload}
-        style={{
-          padding: "10px 20px",
-          backgroundColor: "#007BFF",
-          color: "#fff",
-          border: "none",
-          cursor: "pointer",
-          fontWeight: "bold",
-        }}
+        className="upload-button"
         disabled={loading}
       >
         Upload
       </button>
-      {message && (
-        <p
-          style={{
-            marginTop: "10px",
-            color: message.startsWith("Error") ? "red" : "green",
-          }}
-        >
-          {message}
-        </p>
-      )}
-      {error && <p style={{ color: "red" }}>Error: {error.message}</p>}
+      {message && <p className="message">{message}</p>}
     </div>
   );
 };

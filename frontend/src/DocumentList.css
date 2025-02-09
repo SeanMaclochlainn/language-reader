@@ -1,0 +1,22 @@
+.document-container {
+  border: 1px solid #ccc;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.breakdowns-container {
+  margin-top: 10px;
+  padding-left: 10px;
+}
+
+.translate-button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.document-button:hover {
+  background-color: #0056b3;
+}

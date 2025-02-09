@@ -1,3 +1,4 @@
+import "./DocumentList.css";
 import {
   useGetDocumentsQuery,
   useTranslateDocumentMutation,
@@ -14,22 +15,15 @@ const DocumentList = () => {
   assert(data);
   return (
     <div>
-      <h2>Documents</h2>
       {data.documents.items.length === 0 ? (
         <p>No documents found.</p>
       ) : (
         data.documents.items.map((doc) => (
-          <div
-            key={doc.id}
-            style={{
-              border: "1px solid #ccc",
-              padding: "10px",
-              marginBottom: "10px",
-            }}
-          >
+          <div key={doc.id} className="document-container">
             <h3>{doc.title}</h3>
             <p>{doc.content}</p>
             <button
+              className="translate-button"
               onClick={() =>
                 translateDocument({ variables: { documentId: doc.id } })
               }
@@ -37,7 +31,7 @@ const DocumentList = () => {
               Breakdown
             </button>
             {doc.breakdowns.items.length > 0 ? (
-              <div style={{ marginTop: "10px", paddingLeft: "10px" }}>
+              <div className="breakdowns-container">
                 <h4>Breakdowns:</h4>
                 <ul>
                   {doc.breakdowns.items.map((b) => (

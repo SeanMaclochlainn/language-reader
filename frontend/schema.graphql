@@ -11,6 +11,16 @@ type Document {
   title: String!
   content: String!
   createdAt: String!
+  breakdowns: BreakdownList!
+}
+
+type BreakdownList {
+  items: [Breakdown!]!
+}
+
+type Breakdown {
+  id: ID!
+  content: String!
 }
 
 type Mutation {

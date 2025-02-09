@@ -30,8 +30,20 @@ export type Scalars = {
   Float: { input: number; output: number };
 };
 
+export type Breakdown = {
+  __typename?: "Breakdown";
+  content: Scalars["String"]["output"];
+  id: Scalars["ID"]["output"];
+};
+
+export type BreakdownList = {
+  __typename?: "BreakdownList";
+  items: Array<Breakdown>;
+};
+
 export type Document = {
   __typename?: "Document";
+  breakdowns: BreakdownList;
   content: Scalars["String"]["output"];
   createdAt: Scalars["String"]["output"];
   id: Scalars["ID"]["output"];

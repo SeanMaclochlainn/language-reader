@@ -1,12 +1,13 @@
 from graphql import graphql_sync
 
-from language_reader.core.models import Document
+from language_reader.core.models import Breakdown, Document
 from language_reader.core.views.graphql import generate_schema
 
 
 def test_documents_endpoint(db: None) -> None:
     """When we call the documents endpoint a list of all documents should be returned"""
     doc = Document.objects.create(title="Sample document")
+    breakdown = Breakdown.objects.create(document=doc, content="Sample breakdown")
 
     query = """
     {
@@ -16,6 +17,12 @@ def test_documents_endpoint(db: None) -> None:
           title
           content
           createdAt
+          breakdowns{
+            items{
+              id
+              content
+            }
+          }
         }
       }
     }
@@ -28,6 +35,7 @@ def test_documents_endpoint(db: None) -> None:
             "title": "Sample document",
             "content": "",
             "createdAt": doc.created_at.isoformat(),
+            "breakdowns": {"items": [{"id": str(breakdown.uuid), "content": "Sample breakdown"}]},
         }
     ]
 

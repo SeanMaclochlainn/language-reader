@@ -32,6 +32,12 @@ def serialize_document(doc: Document) -> Dict[str, Any]:
         "title": doc.title,
         "content": doc.content,
         "createdAt": date_format(doc.created_at, settings.DATETIME_FORMAT),
+        "breakdowns": {
+            "items": [
+                {"id": breakdown.uuid, "content": breakdown.content}
+                for breakdown in doc.breakdown_set.all()
+            ]
+        },
     }
 
 
@@ -42,6 +48,32 @@ GraphQLDocument = GraphQLObjectType(
         "title": GraphQLField(GraphQLNonNull(GraphQLString)),
         "content": GraphQLField(GraphQLNonNull(GraphQLString)),
         "createdAt": GraphQLField(GraphQLNonNull(GraphQLString)),
+        "breakdowns": GraphQLField(
+            GraphQLNonNull(
+                GraphQLObjectType(
+                    "BreakdownList",
+                    fields={
+                        "items": GraphQLField(
+                            GraphQLNonNull(
+                                GraphQLList(
+                                    GraphQLNonNull(
+                                        GraphQLObjectType(
+                                            "Breakdown",
+                                            fields={
+                                                "id": GraphQLField(GraphQLNonNull(GraphQLID)),
+                                                "content": GraphQLField(
+                                                    GraphQLNonNull(GraphQLString)
+                                                ),
+                                            },
+                                        )
+                                    )
+                                )
+                            )
+                        ),
+                    },
+                )
+            )
+        ),
     },
 )
 

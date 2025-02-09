@@ -1,0 +1,10 @@
+query GetDocuments {
+  documents {
+    items {
+      id
+      title
+      content
+      createdAt
+    }
+  }
+}

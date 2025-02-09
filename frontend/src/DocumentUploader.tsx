@@ -1,23 +1,12 @@
 import { useState } from "react";
-import { gql, useMutation } from "@apollo/client";
-
-const CREATE_DOCUMENT = gql`
-  mutation CreateDocument($title: String!, $content: String!) {
-    createDocument(title: $title, content: $content) {
-      id
-      title
-      content
-      createdAt
-    }
-  }
-`;
+import { useCreateDocumentMutation } from "./generated/graphql";
 
 const DocumentUploader = () => {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [message, setMessage] = useState("");
 
-  const [createDocument, { loading, error }] = useMutation(CREATE_DOCUMENT);
+  const [createDocument, { loading, error }] = useCreateDocumentMutation();
 
   const handleUpload = async () => {
     await createDocument({

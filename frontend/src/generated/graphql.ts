@@ -58,6 +58,22 @@ export type Query = {
   documents: DocumentList;
 };
 
+export type CreateDocumentMutationVariables = Exact<{
+  title: Scalars["String"]["input"];
+  content: Scalars["String"]["input"];
+}>;
+
+export type CreateDocumentMutation = {
+  __typename?: "Mutation";
+  createDocument: {
+    __typename?: "Document";
+    id: string;
+    title: string;
+    content: string;
+    createdAt: string;
+  };
+};
+
 export type GetDocumentsQueryVariables = Exact<{ [key: string]: never }>;
 
 export type GetDocumentsQuery = {
@@ -74,6 +90,60 @@ export type GetDocumentsQuery = {
   };
 };
 
+export const CreateDocumentDocument = gql`
+  mutation CreateDocument($title: String!, $content: String!) {
+    createDocument(title: $title, content: $content) {
+      id
+      title
+      content
+      createdAt
+    }
+  }
+`;
+export type CreateDocumentMutationFn = Apollo.MutationFunction<
+  CreateDocumentMutation,
+  CreateDocumentMutationVariables
+>;
+
+/**
+ * __useCreateDocumentMutation__
+ *
+ * To run a mutation, you first call `useCreateDocumentMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateDocumentMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createDocumentMutation, { data, loading, error }] = useCreateDocumentMutation({
+ *   variables: {
+ *      title: // value for 'title'
+ *      content: // value for 'content'
+ *   },
+ * });
+ */
+export function useCreateDocumentMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    CreateDocumentMutation,
+    CreateDocumentMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    CreateDocumentMutation,
+    CreateDocumentMutationVariables
+  >(CreateDocumentDocument, options);
+}
+export type CreateDocumentMutationHookResult = ReturnType<
+  typeof useCreateDocumentMutation
+>;
+export type CreateDocumentMutationResult =
+  Apollo.MutationResult<CreateDocumentMutation>;
+export type CreateDocumentMutationOptions = Apollo.BaseMutationOptions<
+  CreateDocumentMutation,
+  CreateDocumentMutationVariables
+>;
 export const GetDocumentsDocument = gql`
   query GetDocuments {
     documents {

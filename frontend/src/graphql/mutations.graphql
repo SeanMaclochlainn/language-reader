@@ -1,0 +1,8 @@
+mutation CreateDocument($title: String!, $content: String!) {
+  createDocument(title: $title, content: $content) {
+    id
+    title
+    content
+    createdAt
+  }
+}

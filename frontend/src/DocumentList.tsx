@@ -30,11 +30,11 @@ const DocumentList = () => {
             >
               Breakdown
             </button>
-            {doc.breakdowns.items.length > 0 ? (
-              <div className="breakdowns-container">
+            {doc.explanations.items.length > 0 ? (
+              <div className="explanations-container">
                 <h4>Breakdowns:</h4>
                 <ul>
-                  {doc.breakdowns.items.map((b) => (
+                  {doc.explanations.items.map((b) => (
                     <li key={b.id}>
                       <ReactMarkdown>{b.content}</ReactMarkdown>
                     </li>

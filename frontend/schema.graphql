@@ -10,14 +10,14 @@ type Document {
   id: ID!
   title: String!
   content: String!
-  breakdowns: BreakdownList!
+  explanations: ExplanationList!
 }
 
-type BreakdownList {
-  items: [Breakdown!]!
+type ExplanationList {
+  items: [Explanation!]!
 }
 
-type Breakdown {
+type Explanation {
   id: ID!
   content: String!
 }

@@ -30,21 +30,10 @@ export type Scalars = {
   Float: { input: number; output: number };
 };
 
-export type Breakdown = {
-  __typename?: "Breakdown";
-  content: Scalars["String"]["output"];
-  id: Scalars["ID"]["output"];
-};
-
-export type BreakdownList = {
-  __typename?: "BreakdownList";
-  items: Array<Breakdown>;
-};
-
 export type Document = {
   __typename?: "Document";
-  breakdowns: BreakdownList;
   content: Scalars["String"]["output"];
+  explanations: ExplanationList;
   id: Scalars["ID"]["output"];
   title: Scalars["String"]["output"];
 };
@@ -52,6 +41,17 @@ export type Document = {
 export type DocumentList = {
   __typename?: "DocumentList";
   items: Array<Document>;
+};
+
+export type Explanation = {
+  __typename?: "Explanation";
+  content: Scalars["String"]["output"];
+  id: Scalars["ID"]["output"];
+};
+
+export type ExplanationList = {
+  __typename?: "ExplanationList";
+  items: Array<Explanation>;
 };
 
 export type Mutation = {
@@ -109,9 +109,13 @@ export type GetDocumentsQuery = {
       id: string;
       title: string;
       content: string;
-      breakdowns: {
-        __typename?: "BreakdownList";
-        items: Array<{ __typename?: "Breakdown"; id: string; content: string }>;
+      explanations: {
+        __typename?: "ExplanationList";
+        items: Array<{
+          __typename?: "Explanation";
+          id: string;
+          content: string;
+        }>;
       };
     }>;
   };
@@ -225,7 +229,7 @@ export const GetDocumentsDocument = gql`
         id
         title
         content
-        breakdowns {
+        explanations {
           items {
             id
             content

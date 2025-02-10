@@ -4,7 +4,7 @@ query GetDocuments {
       id
       title
       content
-      breakdowns {
+      explanations {
         items {
           id
           content

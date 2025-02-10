@@ -22,7 +22,7 @@ from rest_framework.request import Request
 from rest_framework.views import APIView
 
 from language_reader.core.explainer import OpenAIExplainer
-from language_reader.core.models import Breakdown, Document
+from language_reader.core.models import Document, Explanation
 
 
 def serialize_document(doc: Document) -> Dict[str, Any]:
@@ -30,10 +30,10 @@ def serialize_document(doc: Document) -> Dict[str, Any]:
         "id": str(doc.uuid),
         "title": doc.title,
         "content": doc.content,
-        "breakdowns": {
+        "explanations": {
             "items": [
-                {"id": breakdown.uuid, "content": breakdown.content}
-                for breakdown in doc.breakdown_set.all()
+                {"id": explanation.uuid, "content": explanation.content}
+                for explanation in doc.explanation_set.all()
             ]
         },
     }
@@ -45,17 +45,17 @@ GraphQLDocument = GraphQLObjectType(
         "id": GraphQLField(GraphQLNonNull(GraphQLID)),
         "title": GraphQLField(GraphQLNonNull(GraphQLString)),
         "content": GraphQLField(GraphQLNonNull(GraphQLString)),
-        "breakdowns": GraphQLField(
+        "explanations": GraphQLField(
             GraphQLNonNull(
                 GraphQLObjectType(
-                    "BreakdownList",
+                    "ExplanationList",
                     fields={
                         "items": GraphQLField(
                             GraphQLNonNull(
                                 GraphQLList(
                                     GraphQLNonNull(
                                         GraphQLObjectType(
-                                            "Breakdown",
+                                            "Explanation",
                                             fields={
                                                 "id": GraphQLField(GraphQLNonNull(GraphQLID)),
                                                 "content": GraphQLField(
@@ -77,7 +77,9 @@ GraphQLDocument = GraphQLObjectType(
 
 def resolve_explain_document(root: Any, info: GraphQLResolveInfo, documentId: str) -> bool:
     document = Document.objects.get(uuid=documentId)
-    Breakdown.objects.create(document=document, content=OpenAIExplainer().explain(document.content))
+    Explanation.objects.create(
+        document=document, content=OpenAIExplainer().explain(document.content)
+    )
     return True
 
 

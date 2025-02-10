@@ -21,8 +21,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
+from language_reader.core.explainer import OpenAIExplainer
 from language_reader.core.models import Breakdown, Document
-from language_reader.core.translator import OpenAITranslator
 
 
 def serialize_document(doc: Document) -> Dict[str, Any]:
@@ -75,11 +75,9 @@ GraphQLDocument = GraphQLObjectType(
 )
 
 
-def resolve_translate_document(root: Any, info: GraphQLResolveInfo, documentId: str) -> bool:
+def resolve_explain_document(root: Any, info: GraphQLResolveInfo, documentId: str) -> bool:
     document = Document.objects.get(uuid=documentId)
-    Breakdown.objects.create(
-        document=document, content=OpenAITranslator().translate(document.content)
-    )
+    Breakdown.objects.create(document=document, content=OpenAIExplainer().explain(document.content))
     return True
 
 
@@ -117,10 +115,10 @@ def generate_schema() -> GraphQLSchema:
                     Document.objects.create(title=title, content=content)
                 ),
             ),
-            "translateDocument": GraphQLField(
+            "explainDocument": GraphQLField(
                 GraphQLNonNull(GraphQLBoolean),
                 args={"documentId": GraphQLArgument(GraphQLNonNull(GraphQLID))},
-                resolve=resolve_translate_document,
+                resolve=resolve_explain_document,
             ),
         },
     )

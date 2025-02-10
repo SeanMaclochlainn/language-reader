@@ -6,6 +6,6 @@ mutation CreateDocument($title: String!, $content: String!) {
   }
 }
 
-mutation TranslateDocument($documentId: ID!) {
-  translateDocument(documentId: $documentId)
+mutation ExplainDocument($documentId: ID!) {
+  explainDocument(documentId: $documentId)
 }

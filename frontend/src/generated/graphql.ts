@@ -57,7 +57,7 @@ export type DocumentList = {
 export type Mutation = {
   __typename?: "Mutation";
   createDocument: Document;
-  translateDocument: Scalars["Boolean"]["output"];
+  explainDocument: Scalars["Boolean"]["output"];
 };
 
 export type MutationCreateDocumentArgs = {
@@ -65,7 +65,7 @@ export type MutationCreateDocumentArgs = {
   title: Scalars["String"]["input"];
 };
 
-export type MutationTranslateDocumentArgs = {
+export type MutationExplainDocumentArgs = {
   documentId: Scalars["ID"]["input"];
 };
 
@@ -89,13 +89,13 @@ export type CreateDocumentMutation = {
   };
 };
 
-export type TranslateDocumentMutationVariables = Exact<{
+export type ExplainDocumentMutationVariables = Exact<{
   documentId: Scalars["ID"]["input"];
 }>;
 
-export type TranslateDocumentMutation = {
+export type ExplainDocumentMutation = {
   __typename?: "Mutation";
-  translateDocument: boolean;
+  explainDocument: boolean;
 };
 
 export type GetDocumentsQueryVariables = Exact<{ [key: string]: never }>;
@@ -170,53 +170,53 @@ export type CreateDocumentMutationOptions = Apollo.BaseMutationOptions<
   CreateDocumentMutation,
   CreateDocumentMutationVariables
 >;
-export const TranslateDocumentDocument = gql`
-  mutation TranslateDocument($documentId: ID!) {
-    translateDocument(documentId: $documentId)
+export const ExplainDocumentDocument = gql`
+  mutation ExplainDocument($documentId: ID!) {
+    explainDocument(documentId: $documentId)
   }
 `;
-export type TranslateDocumentMutationFn = Apollo.MutationFunction<
-  TranslateDocumentMutation,
-  TranslateDocumentMutationVariables
+export type ExplainDocumentMutationFn = Apollo.MutationFunction<
+  ExplainDocumentMutation,
+  ExplainDocumentMutationVariables
 >;
 
 /**
- * __useTranslateDocumentMutation__
+ * __useExplainDocumentMutation__
  *
- * To run a mutation, you first call `useTranslateDocumentMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useTranslateDocumentMutation` returns a tuple that includes:
+ * To run a mutation, you first call `useExplainDocumentMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useExplainDocumentMutation` returns a tuple that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - An object with fields that represent the current status of the mutation's execution
  *
  * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
  *
  * @example
- * const [translateDocumentMutation, { data, loading, error }] = useTranslateDocumentMutation({
+ * const [explainDocumentMutation, { data, loading, error }] = useExplainDocumentMutation({
  *   variables: {
  *      documentId: // value for 'documentId'
  *   },
  * });
  */
-export function useTranslateDocumentMutation(
+export function useExplainDocumentMutation(
   baseOptions?: Apollo.MutationHookOptions<
-    TranslateDocumentMutation,
-    TranslateDocumentMutationVariables
+    ExplainDocumentMutation,
+    ExplainDocumentMutationVariables
   >,
 ) {
   const options = { ...defaultOptions, ...baseOptions };
   return Apollo.useMutation<
-    TranslateDocumentMutation,
-    TranslateDocumentMutationVariables
-  >(TranslateDocumentDocument, options);
+    ExplainDocumentMutation,
+    ExplainDocumentMutationVariables
+  >(ExplainDocumentDocument, options);
 }
-export type TranslateDocumentMutationHookResult = ReturnType<
-  typeof useTranslateDocumentMutation
+export type ExplainDocumentMutationHookResult = ReturnType<
+  typeof useExplainDocumentMutation
 >;
-export type TranslateDocumentMutationResult =
-  Apollo.MutationResult<TranslateDocumentMutation>;
-export type TranslateDocumentMutationOptions = Apollo.BaseMutationOptions<
-  TranslateDocumentMutation,
-  TranslateDocumentMutationVariables
+export type ExplainDocumentMutationResult =
+  Apollo.MutationResult<ExplainDocumentMutation>;
+export type ExplainDocumentMutationOptions = Apollo.BaseMutationOptions<
+  ExplainDocumentMutation,
+  ExplainDocumentMutationVariables
 >;
 export const GetDocumentsDocument = gql`
   query GetDocuments {

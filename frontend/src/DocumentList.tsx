@@ -1,14 +1,14 @@
 import "./DocumentList.css";
 import {
   useGetDocumentsQuery,
-  useTranslateDocumentMutation,
+  useExplainDocumentMutation,
 } from "./generated/graphql";
 import ReactMarkdown from "react-markdown";
 import { assert } from "./utils";
 
 const DocumentList = () => {
   const { loading, error, data } = useGetDocumentsQuery();
-  const [translateDocument] = useTranslateDocumentMutation();
+  const [explainDocument] = useExplainDocumentMutation();
 
   if (loading) return <p>Loading documents...</p>;
   if (error) return <p>Error loading documents: {error.message}</p>;
@@ -23,9 +23,9 @@ const DocumentList = () => {
             <h3>{doc.title}</h3>
             <p>{doc.content}</p>
             <button
-              className="translate-button"
+              className="explain-button"
               onClick={() =>
-                translateDocument({ variables: { documentId: doc.id } })
+                explainDocument({ variables: { documentId: doc.id } })
               }
             >
               Breakdown

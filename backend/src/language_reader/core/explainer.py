@@ -3,14 +3,14 @@ from abc import ABC, abstractmethod
 from openai import OpenAI
 
 
-class Translator(ABC):
+class Explainer(ABC):
     @abstractmethod
-    def translate(self, text: str) -> str:
+    def explain(self, text: str) -> str:
         raise NotImplementedError
 
 
-class OpenAITranslator(Translator):
-    def translate(self, text: str) -> str:
+class OpenAIExplainer(Explainer):
+    def explain(self, text: str) -> str:
         client = OpenAI()
         chat_response = client.chat.completions.create(
             model="gpt-4o-mini",
@@ -25,6 +25,6 @@ class OpenAITranslator(Translator):
                 {"role": "user", "content": text},
             ],
         )
-        translation = chat_response.choices[0].message.content
-        assert isinstance(translation, str)
-        return translation
+        explanation = chat_response.choices[0].message.content
+        assert isinstance(explanation, str)
+        return explanation

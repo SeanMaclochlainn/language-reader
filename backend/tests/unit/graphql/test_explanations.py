@@ -9,7 +9,9 @@ from language_reader.core.views.graphql import generate_schema
 
 class MockExplainer(Explainer):
     def explain(self, text: str) -> str:
-        return "Sample explanation"
+        if text == "こんにちは":
+            return "Hello"
+        raise ValueError()
 
 
 @pytest.fixture
@@ -17,12 +19,14 @@ def mock_explainer(mocker: MockerFixture) -> None:
     mocker.patch("language_reader.core.views.graphql.OpenAIExplainer", MockExplainer)
 
 
-def test_explain_document(db: None, mock_explainer: None) -> None:
+def test_explain_selection(db: None, mock_explainer: None) -> None:
+    """When we explain a selection in a document, the explanation should be persisted."""
     mutation = f"""
     mutation {{
-      explainDocument(documentId: "{Document.objects.create(content='Sample content').uuid}")
+      explainSelection(documentId: "{Document.objects.create(content='こんにちは、あめですね').uuid}",
+      startPosition: 1, endPosition: 5)
     }}
     """
     graphql_sync(generate_schema(), mutation)
 
-    Explanation.objects.get().content == "Sample explanation"
+    Explanation.objects.get().content == "Hello"

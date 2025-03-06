@@ -9,6 +9,7 @@ from graphql import (
     GraphQLBoolean,
     GraphQLField,
     GraphQLID,
+    GraphQLInt,
     GraphQLList,
     GraphQLNonNull,
     GraphQLObjectType,
@@ -75,10 +76,13 @@ GraphQLDocument = GraphQLObjectType(
 )
 
 
-def resolve_explain_document(root: Any, info: GraphQLResolveInfo, documentId: str) -> bool:
+def resolve_explain_document(
+    root: Any, info: GraphQLResolveInfo, documentId: str, startPosition: int, endPosition: int
+) -> bool:
     document = Document.objects.get(uuid=documentId)
     Explanation.objects.create(
-        document=document, content=OpenAIExplainer().explain(document.content)
+        document=document,
+        content=OpenAIExplainer().explain(document.content[startPosition - 1 : endPosition]),
     )
     return True
 
@@ -117,9 +121,13 @@ def generate_schema() -> GraphQLSchema:
                     Document.objects.create(title=title, content=content)
                 ),
             ),
-            "explainDocument": GraphQLField(
+            "explainSelection": GraphQLField(
                 GraphQLNonNull(GraphQLBoolean),
-                args={"documentId": GraphQLArgument(GraphQLNonNull(GraphQLID))},
+                args={
+                    "documentId": GraphQLArgument(GraphQLNonNull(GraphQLID)),
+                    "startPosition": GraphQLArgument(GraphQLNonNull(GraphQLInt)),
+                    "endPosition": GraphQLArgument(GraphQLNonNull(GraphQLInt)),
+                },
                 resolve=resolve_explain_document,
             ),
         },

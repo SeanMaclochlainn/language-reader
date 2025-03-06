@@ -24,5 +24,9 @@ type Explanation {
 
 type Mutation {
   createDocument(title: String!, content: String!): Document!
-  explainDocument(documentId: ID!): Boolean!
+  explainSelection(
+    documentId: ID!
+    startPosition: Int!
+    endPosition: Int!
+  ): Boolean!
 }

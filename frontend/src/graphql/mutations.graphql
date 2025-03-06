@@ -6,6 +6,14 @@ mutation CreateDocument($title: String!, $content: String!) {
   }
 }
 
-mutation ExplainDocument($documentId: ID!) {
-  explainDocument(documentId: $documentId)
+mutation ExplainSelection(
+  $documentId: ID!
+  $startPosition: Int!
+  $endPosition: Int!
+) {
+  explainSelection(
+    documentId: $documentId
+    startPosition: $startPosition
+    endPosition: $endPosition
+  )
 }

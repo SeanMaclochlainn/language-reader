@@ -17,3 +17,7 @@ mutation ExplainSelection(
     endPosition: $endPosition
   )
 }
+
+mutation DeleteDocument($id: ID!) {
+  deleteDocument(id: $id)
+}

@@ -121,6 +121,13 @@ def generate_schema() -> GraphQLSchema:
                     Document.objects.create(title=title, content=content)
                 ),
             ),
+            "deleteDocument": GraphQLField(
+                GraphQLNonNull(GraphQLBoolean),
+                args={
+                    "id": GraphQLArgument(GraphQLNonNull(GraphQLID)),
+                },
+                resolve=lambda root, info, id: Document.objects.get(uuid=id).delete()[0] > 0,
+            ),
             "explainSelection": GraphQLField(
                 GraphQLNonNull(GraphQLBoolean),
                 args={

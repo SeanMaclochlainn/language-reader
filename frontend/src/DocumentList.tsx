@@ -2,6 +2,8 @@ import "./DocumentList.css";
 import {
   useGetDocumentsQuery,
   useExplainSelectionMutation,
+  useDeleteDocumentMutation,
+  GetDocumentsDocument,
 } from "./generated/graphql";
 import ReactMarkdown from "react-markdown";
 import { assert } from "./utils";
@@ -9,6 +11,7 @@ import { assert } from "./utils";
 const DocumentList = () => {
   const { loading, error, data } = useGetDocumentsQuery();
   const [explainDocument] = useExplainSelectionMutation();
+  const [deleteDocument] = useDeleteDocumentMutation();
 
   if (loading) return <p>Loading documents...</p>;
   if (error) return <p>Error loading documents: {error.message}</p>;
@@ -33,6 +36,16 @@ const DocumentList = () => {
           return (
             <div key={doc.id} className="document-container">
               <h3>{doc.title}</h3>
+              <button
+                onClick={() =>
+                  deleteDocument({
+                    variables: { id: doc.id },
+                    refetchQueries: [{ query: GetDocumentsDocument }],
+                  })
+                }
+              >
+                Delete
+              </button>
               <div>
                 {lines.map((line, index) => (
                   <div key={index} className="line-container">

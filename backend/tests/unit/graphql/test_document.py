@@ -53,3 +53,18 @@ def test_create_document(db: None) -> None:
     graphql_sync(generate_schema(), mutation)
 
     assert Document.objects.get(title="Sample document", content="some content")
+
+
+def test_delete_document(db: None) -> None:
+    """When we call the deleteDocument mutation the document should be deleted"""
+    document = Document.objects.create(title="Sample document", content="some content")
+    assert Document.objects.count() == 1
+
+    mutation = f"""
+    mutation {{
+      deleteDocument(id: "{document.uuid}")
+    }}
+    """
+    graphql_sync(generate_schema(), mutation)
+
+    assert Document.objects.count() == 0

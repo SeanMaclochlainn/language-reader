@@ -57,12 +57,17 @@ export type ExplanationList = {
 export type Mutation = {
   __typename?: "Mutation";
   createDocument: Document;
+  deleteDocument: Scalars["Boolean"]["output"];
   explainSelection: Scalars["Boolean"]["output"];
 };
 
 export type MutationCreateDocumentArgs = {
   content: Scalars["String"]["input"];
   title: Scalars["String"]["input"];
+};
+
+export type MutationDeleteDocumentArgs = {
+  id: Scalars["ID"]["input"];
 };
 
 export type MutationExplainSelectionArgs = {
@@ -100,6 +105,15 @@ export type ExplainSelectionMutationVariables = Exact<{
 export type ExplainSelectionMutation = {
   __typename?: "Mutation";
   explainSelection: boolean;
+};
+
+export type DeleteDocumentMutationVariables = Exact<{
+  id: Scalars["ID"]["input"];
+}>;
+
+export type DeleteDocumentMutation = {
+  __typename?: "Mutation";
+  deleteDocument: boolean;
 };
 
 export type GetDocumentsQueryVariables = Exact<{ [key: string]: never }>;
@@ -235,6 +249,54 @@ export type ExplainSelectionMutationResult =
 export type ExplainSelectionMutationOptions = Apollo.BaseMutationOptions<
   ExplainSelectionMutation,
   ExplainSelectionMutationVariables
+>;
+export const DeleteDocumentDocument = gql`
+  mutation DeleteDocument($id: ID!) {
+    deleteDocument(id: $id)
+  }
+`;
+export type DeleteDocumentMutationFn = Apollo.MutationFunction<
+  DeleteDocumentMutation,
+  DeleteDocumentMutationVariables
+>;
+
+/**
+ * __useDeleteDocumentMutation__
+ *
+ * To run a mutation, you first call `useDeleteDocumentMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeleteDocumentMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deleteDocumentMutation, { data, loading, error }] = useDeleteDocumentMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useDeleteDocumentMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    DeleteDocumentMutation,
+    DeleteDocumentMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    DeleteDocumentMutation,
+    DeleteDocumentMutationVariables
+  >(DeleteDocumentDocument, options);
+}
+export type DeleteDocumentMutationHookResult = ReturnType<
+  typeof useDeleteDocumentMutation
+>;
+export type DeleteDocumentMutationResult =
+  Apollo.MutationResult<DeleteDocumentMutation>;
+export type DeleteDocumentMutationOptions = Apollo.BaseMutationOptions<
+  DeleteDocumentMutation,
+  DeleteDocumentMutationVariables
 >;
 export const GetDocumentsDocument = gql`
   query GetDocuments {

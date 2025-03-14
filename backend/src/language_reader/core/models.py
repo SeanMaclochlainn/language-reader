@@ -9,6 +9,9 @@ class Document(models.Model):
     content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def __str__(self) -> str:
+        return f"{self.title}"
+
 
 class Explanation(models.Model):
     uuid = models.UUIDField(default=uuid4, editable=False, unique=True)

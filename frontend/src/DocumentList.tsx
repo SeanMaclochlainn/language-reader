@@ -34,7 +34,7 @@ const DocumentList = () => {
         data.documents.items.map((doc) => {
           const lines = getLinePositions(doc.content);
           return (
-            <div key={doc.id} className="document-container">
+            <div key={doc.id} data-id={doc.id} className="document-container">
               <h3>{doc.title}</h3>
               <button
                 onClick={() =>

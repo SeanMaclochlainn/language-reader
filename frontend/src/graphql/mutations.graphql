@@ -10,11 +10,13 @@ mutation ExplainSelection(
   $documentId: ID!
   $startPosition: Int!
   $endPosition: Int!
+  $prompt: String!
 ) {
   explainSelection(
     documentId: $documentId
     startPosition: $startPosition
     endPosition: $endPosition
+    prompt: $prompt
   )
 }
 

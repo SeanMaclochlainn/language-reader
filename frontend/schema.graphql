@@ -29,5 +29,6 @@ type Mutation {
     documentId: ID!
     startPosition: Int!
     endPosition: Int!
+    prompt: String!
   ): Boolean!
 }

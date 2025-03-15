@@ -73,6 +73,7 @@ export type MutationDeleteDocumentArgs = {
 export type MutationExplainSelectionArgs = {
   documentId: Scalars["ID"]["input"];
   endPosition: Scalars["Int"]["input"];
+  prompt: Scalars["String"]["input"];
   startPosition: Scalars["Int"]["input"];
 };
 
@@ -100,6 +101,7 @@ export type ExplainSelectionMutationVariables = Exact<{
   documentId: Scalars["ID"]["input"];
   startPosition: Scalars["Int"]["input"];
   endPosition: Scalars["Int"]["input"];
+  prompt: Scalars["String"]["input"];
 }>;
 
 export type ExplainSelectionMutation = {
@@ -197,11 +199,13 @@ export const ExplainSelectionDocument = gql`
     $documentId: ID!
     $startPosition: Int!
     $endPosition: Int!
+    $prompt: String!
   ) {
     explainSelection(
       documentId: $documentId
       startPosition: $startPosition
       endPosition: $endPosition
+      prompt: $prompt
     )
   }
 `;
@@ -226,6 +230,7 @@ export type ExplainSelectionMutationFn = Apollo.MutationFunction<
  *      documentId: // value for 'documentId'
  *      startPosition: // value for 'startPosition'
  *      endPosition: // value for 'endPosition'
+ *      prompt: // value for 'prompt'
  *   },
  * });
  */

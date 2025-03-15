@@ -8,8 +8,8 @@ from language_reader.core.views.graphql import generate_schema
 
 
 class MockExplainer(Explainer):
-    def explain(self, text: str) -> str:
-        if text == "こんにちは":
+    def explain(self, text: str, prompt: str) -> str:
+        if text == "こんにちは" and prompt == "convert to english":
             return "Hello"
         raise ValueError()
 
@@ -24,7 +24,7 @@ def test_explain_selection(db: None, mock_explainer: None) -> None:
     mutation = f"""
     mutation {{
       explainSelection(documentId: "{Document.objects.create(content='こんにちは、あめですね').uuid}",
-      startPosition: 1, endPosition: 5)
+      startPosition: 1, endPosition: 5, prompt: "convert to english")
     }}
     """
     graphql_sync(generate_schema(), mutation)

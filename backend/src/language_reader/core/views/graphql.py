@@ -77,12 +77,19 @@ GraphQLDocument = GraphQLObjectType(
 
 
 def resolve_explain_document(
-    root: Any, info: GraphQLResolveInfo, documentId: str, startPosition: int, endPosition: int
+    root: Any,
+    info: GraphQLResolveInfo,
+    documentId: str,
+    startPosition: int,
+    endPosition: int,
+    prompt: str,
 ) -> bool:
     document = Document.objects.get(uuid=documentId)
     Explanation.objects.create(
         document=document,
-        content=OpenAIExplainer().explain(document.content[startPosition - 1 : endPosition]),
+        content=OpenAIExplainer().explain(
+            document.content[startPosition - 1 : endPosition], prompt
+        ),
     )
     return True
 
@@ -134,6 +141,7 @@ def generate_schema() -> GraphQLSchema:
                     "documentId": GraphQLArgument(GraphQLNonNull(GraphQLID)),
                     "startPosition": GraphQLArgument(GraphQLNonNull(GraphQLInt)),
                     "endPosition": GraphQLArgument(GraphQLNonNull(GraphQLInt)),
+                    "prompt": GraphQLArgument(GraphQLNonNull(GraphQLString)),
                 },
                 resolve=resolve_explain_document,
             ),

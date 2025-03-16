@@ -90,6 +90,8 @@ def resolve_explain_document(
         content=OpenAIExplainer().explain(
             document.content[startPosition - 1 : endPosition], prompt
         ),
+        start_position=startPosition,
+        end_position=endPosition,
     )
     return True
 

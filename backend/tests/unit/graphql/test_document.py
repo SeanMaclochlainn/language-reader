@@ -7,7 +7,9 @@ from language_reader.core.views.graphql import generate_schema
 def test_documents_endpoint(db: None) -> None:
     """When we call the documents endpoint a list of all documents should be returned"""
     doc = Document.objects.create(title="Sample document")
-    explanation = Explanation.objects.create(document=doc, content="Sample explanation")
+    explanation = Explanation.objects.create(
+        document=doc, content="Sample explanation", start_position=0, end_position=1
+    )
 
     query = """
     {

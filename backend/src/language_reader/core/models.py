@@ -17,6 +17,8 @@ class Explanation(models.Model):
     uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
     document = models.ForeignKey(Document, on_delete=models.CASCADE)
     content = models.TextField()
+    start_position = models.IntegerField()
+    end_position = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self) -> str:

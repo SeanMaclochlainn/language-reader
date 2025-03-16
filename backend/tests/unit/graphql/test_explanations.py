@@ -29,13 +29,17 @@ def test_explain_selection(db: None, mock_explainer: None) -> None:
     """
     graphql_sync(generate_schema(), mutation)
 
-    Explanation.objects.get().content == "Hello"
+    assert {(e.content, e.start_position, e.end_position) for e in Explanation.objects.all()} == {
+        ("Hello", 1, 5)
+    }
 
 
 def test_delete_explanation(db: None, mock_explainer: None) -> None:
     """When we have an explanation, we should be able to delete it."""
     document = Document.objects.create(content="こんにちは、あめですね")
-    explanation = Explanation.objects.create(document=document, content="hello")
+    explanation = Explanation.objects.create(
+        document=document, content="hello", start_position=1, end_position=6
+    )
     mutation = f"""
     mutation {{
       deleteExplanation(id: "{explanation.uuid}")

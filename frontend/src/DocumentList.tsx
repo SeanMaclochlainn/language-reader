@@ -48,7 +48,7 @@ const DocumentList = () => {
             />
           </label>
           {data.documents.items.map((doc) => {
-            const lines = getLinePositions(doc.content);
+            const linePositions = getLinePositions(doc.content);
             return (
               <div key={doc.id} data-id={doc.id} className="document-container">
                 <h3>{doc.title}</h3>
@@ -64,17 +64,17 @@ const DocumentList = () => {
                   Delete document
                 </button>
                 <div>
-                  {lines.map((line, index) => (
+                  {linePositions.map((linePosition, index) => (
                     <div key={index}>
-                      <p>{line.text}</p>
+                      <p>{linePosition.text}</p>
                       <button
                         className="explain-button"
                         onClick={() =>
                           explainDocument({
                             variables: {
                               documentId: doc.id,
-                              startPosition: line.start,
-                              endPosition: line.end,
+                              startPosition: linePosition.start,
+                              endPosition: linePosition.end,
                               prompt,
                             },
                           })

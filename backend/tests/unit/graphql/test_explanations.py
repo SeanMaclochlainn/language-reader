@@ -30,3 +30,18 @@ def test_explain_selection(db: None, mock_explainer: None) -> None:
     graphql_sync(generate_schema(), mutation)
 
     Explanation.objects.get().content == "Hello"
+
+
+def test_delete_explanation(db: None, mock_explainer: None) -> None:
+    """When we have an explanation, we should be able to delete it."""
+    document = Document.objects.create(content="こんにちは、あめですね")
+    explanation = Explanation.objects.create(document=document, content="hello")
+    mutation = f"""
+    mutation {{
+      deleteExplanation(id: "{explanation.uuid}")
+    }}
+    """
+
+    graphql_sync(generate_schema(), mutation)
+
+    assert Explanation.objects.count() == 0

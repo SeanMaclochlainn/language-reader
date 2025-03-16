@@ -5,6 +5,7 @@ import {
   useExplainSelectionMutation,
   useDeleteDocumentMutation,
   GetDocumentsDocument,
+  useDeleteExplanationMutation,
 } from "./generated/graphql";
 import ReactMarkdown from "react-markdown";
 import { assert } from "./utils";
@@ -13,6 +14,7 @@ const DocumentList = () => {
   const { loading, error, data } = useGetDocumentsQuery();
   const [explainDocument] = useExplainSelectionMutation();
   const [deleteDocument] = useDeleteDocumentMutation();
+  const [deleteExplanation] = useDeleteExplanationMutation();
   const [prompt, setPrompt] = useState(
     "Translate this as if I am an English speaker beginning to learn Japanese. Break down each word.",
   );
@@ -51,6 +53,7 @@ const DocumentList = () => {
               <div key={doc.id} data-id={doc.id} className="document-container">
                 <h3>{doc.title}</h3>
                 <button
+                  className="delete-button"
                   onClick={() =>
                     deleteDocument({
                       variables: { id: doc.id },
@@ -58,7 +61,7 @@ const DocumentList = () => {
                     })
                   }
                 >
-                  Delete
+                  Delete document
                 </button>
                 <div>
                   {lines.map((line, index) => (
@@ -86,9 +89,22 @@ const DocumentList = () => {
                   <div className="explanations-container">
                     <h4>Breakdowns:</h4>
                     <ul>
-                      {doc.explanations.items.map((b) => (
-                        <li key={b.id}>
-                          <ReactMarkdown>{b.content}</ReactMarkdown>
+                      {doc.explanations.items.map((e) => (
+                        <li key={e.id}>
+                          <ReactMarkdown>{e.content}</ReactMarkdown>
+                          <button
+                            onClick={() =>
+                              deleteExplanation({
+                                variables: { id: e.id },
+                                refetchQueries: [
+                                  { query: GetDocumentsDocument },
+                                ],
+                              })
+                            }
+                            className="delete-button"
+                          >
+                            Delete explanation
+                          </button>
                         </li>
                       ))}
                     </ul>

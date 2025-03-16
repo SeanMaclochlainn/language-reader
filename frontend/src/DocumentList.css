@@ -20,3 +20,9 @@
 .document-button:hover {
   background-color: #0056b3;
 }
+
+.delete-button {
+  background-color: red;
+  color: white;
+  border: none;
+}

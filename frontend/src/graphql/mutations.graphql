@@ -23,3 +23,7 @@ mutation ExplainSelection(
 mutation DeleteDocument($id: ID!) {
   deleteDocument(id: $id)
 }
+
+mutation DeleteExplanation($id: ID!) {
+  deleteExplanation(id: $id)
+}

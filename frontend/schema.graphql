@@ -31,4 +31,5 @@ type Mutation {
     endPosition: Int!
     prompt: String!
   ): Boolean!
+  deleteExplanation(id: ID!): Boolean!
 }

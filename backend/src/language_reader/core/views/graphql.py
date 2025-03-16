@@ -145,6 +145,13 @@ def generate_schema() -> GraphQLSchema:
                 },
                 resolve=resolve_explain_document,
             ),
+            "deleteExplanation": GraphQLField(
+                GraphQLNonNull(GraphQLBoolean),
+                args={
+                    "id": GraphQLArgument(GraphQLNonNull(GraphQLID)),
+                },
+                resolve=lambda root, info, id: Explanation.objects.get(uuid=id).delete()[0] > 0,
+            ),
         },
     )
     return GraphQLSchema(query=query, mutation=mutation)

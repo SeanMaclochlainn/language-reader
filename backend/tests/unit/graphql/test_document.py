@@ -22,6 +22,8 @@ def test_documents_endpoint(db: None) -> None:
             items{
               id
               content
+              startPosition
+              endPosition
             }
           }
         }
@@ -36,7 +38,14 @@ def test_documents_endpoint(db: None) -> None:
             "title": "Sample document",
             "content": "",
             "explanations": {
-                "items": [{"id": str(explanation.uuid), "content": "Sample explanation"}]
+                "items": [
+                    {
+                        "id": str(explanation.uuid),
+                        "content": "Sample explanation",
+                        "startPosition": 0,
+                        "endPosition": 1,
+                    }
+                ]
             },
         }
     ]

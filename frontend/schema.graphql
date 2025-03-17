@@ -20,6 +20,8 @@ type ExplanationList {
 type Explanation {
   id: ID!
   content: String!
+  startPosition: Int!
+  endPosition: Int!
 }
 
 type Mutation {

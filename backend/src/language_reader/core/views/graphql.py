@@ -33,7 +33,12 @@ def serialize_document(doc: Document) -> Dict[str, Any]:
         "content": doc.content,
         "explanations": {
             "items": [
-                {"id": explanation.uuid, "content": explanation.content}
+                {
+                    "id": explanation.uuid,
+                    "content": explanation.content,
+                    "startPosition": explanation.start_position,
+                    "endPosition": explanation.end_position,
+                }
                 for explanation in doc.explanation_set.all()
             ]
         },
@@ -61,6 +66,12 @@ GraphQLDocument = GraphQLObjectType(
                                                 "id": GraphQLField(GraphQLNonNull(GraphQLID)),
                                                 "content": GraphQLField(
                                                     GraphQLNonNull(GraphQLString)
+                                                ),
+                                                "startPosition": GraphQLField(
+                                                    GraphQLNonNull(GraphQLInt)
+                                                ),
+                                                "endPosition": GraphQLField(
+                                                    GraphQLNonNull(GraphQLInt)
                                                 ),
                                             },
                                         )

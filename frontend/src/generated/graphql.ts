@@ -46,7 +46,9 @@ export type DocumentList = {
 export type Explanation = {
   __typename?: "Explanation";
   content: Scalars["String"]["output"];
+  endPosition: Scalars["Int"]["output"];
   id: Scalars["ID"]["output"];
+  startPosition: Scalars["Int"]["output"];
 };
 
 export type ExplanationList = {

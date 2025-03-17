@@ -48,7 +48,6 @@ const DocumentList = () => {
             />
           </label>
           {data.documents.items.map((doc) => {
-            const linePositions = getLinePositions(doc.content);
             return (
               <div key={doc.id} data-id={doc.id} className="document-container">
                 <h3>{doc.title}</h3>
@@ -64,7 +63,7 @@ const DocumentList = () => {
                   Delete document
                 </button>
                 <div>
-                  {linePositions.map((linePosition, index) => (
+                  {getLinePositions(doc.content).map((linePosition, index) => (
                     <div key={index}>
                       <p>{linePosition.text}</p>
                       <button
@@ -85,7 +84,7 @@ const DocumentList = () => {
                     </div>
                   ))}
                 </div>
-                {doc.explanations.items.length > 0 ? (
+                {doc.explanations.items.length > 0 && (
                   <div className="explanations-container">
                     <h4>Breakdowns:</h4>
                     <ul>
@@ -109,8 +108,6 @@ const DocumentList = () => {
                       ))}
                     </ul>
                   </div>
-                ) : (
-                  <p>No breakdowns available.</p>
                 )}
               </div>
             );

@@ -5,11 +5,15 @@ import DocumentList from "./DocumentList";
 import {
   useGetDocumentsQuery,
   useExplainSelectionMutation,
+  useDeleteDocumentMutation,
+  useDeleteExplanationMutation,
 } from "./generated/graphql";
 
 vi.mock("./generated/graphql", () => ({
   useGetDocumentsQuery: vi.fn(),
   useExplainSelectionMutation: vi.fn(),
+  useDeleteDocumentMutation: vi.fn(),
+  useDeleteExplanationMutation: vi.fn(),
 }));
 
 describe("DocumentList", () => {
@@ -23,6 +27,18 @@ describe("DocumentList", () => {
       vi.fn(),
       { loading: false, error: undefined, data: null } as ReturnType<
         typeof useExplainSelectionMutation
+      >[1],
+    ]);
+    vi.mocked(useDeleteDocumentMutation).mockReturnValue([
+      vi.fn(),
+      { loading: false, error: undefined, data: null } as ReturnType<
+        typeof useDeleteDocumentMutation
+      >[1],
+    ]);
+    vi.mocked(useDeleteExplanationMutation).mockReturnValue([
+      vi.fn(),
+      { loading: false, error: undefined, data: null } as ReturnType<
+        typeof useDeleteExplanationMutation
       >[1],
     ]);
 
@@ -92,6 +108,8 @@ describe("DocumentList", () => {
         documentId: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
         startPosition: 1,
         endPosition: 6,
+        prompt:
+          "Translate this as if I am an English speaker beginning to learn Japanese. Break down each word.",
       },
     });
     expect(mockedExplainSelection).toHaveBeenCalledWith({
@@ -99,6 +117,8 @@ describe("DocumentList", () => {
         documentId: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
         startPosition: 9,
         endPosition: 14,
+        prompt:
+          "Translate this as if I am an English speaker beginning to learn Japanese. Break down each word.",
       },
     });
     expect(mockedExplainSelection).toHaveBeenCalledWith({
@@ -106,6 +126,8 @@ describe("DocumentList", () => {
         documentId: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
         startPosition: 17,
         endPosition: 22,
+        prompt:
+          "Translate this as if I am an English speaker beginning to learn Japanese. Break down each word.",
       },
     });
   });

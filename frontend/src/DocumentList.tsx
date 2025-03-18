@@ -33,88 +33,80 @@ const DocumentList = () => {
     });
   };
   return (
-    <div>
-      {data.documents.items.length === 0 ? (
-        <p>No documents found.</p>
-      ) : (
-        <>
-          <label>
-            Edit Prompt:
-            <textarea
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              rows={3}
-              cols={50}
-            />
-          </label>
-          {data.documents.items.map((doc) => {
-            return (
-              <div key={doc.id} data-id={doc.id} className="document-container">
-                <h3>{doc.title}</h3>
-                <button
-                  className="delete-button"
-                  onClick={() =>
-                    deleteDocument({
-                      variables: { id: doc.id },
-                      refetchQueries: [{ query: GetDocumentsDocument }],
-                    })
-                  }
-                >
-                  Delete document
-                </button>
-                <div>
-                  {getLinePositions(doc.content).map((linePosition, index) => (
-                    <div key={index}>
-                      <p>{linePosition.text}</p>
+    <>
+      <label>
+        Edit Prompt:
+        <textarea
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
+          rows={3}
+          cols={50}
+        />
+      </label>
+      {data.documents.items.map((doc) => {
+        return (
+          <div key={doc.id} data-id={doc.id} className="document-container">
+            <h3>{doc.title}</h3>
+            <button
+              className="delete-button"
+              onClick={() =>
+                deleteDocument({
+                  variables: { id: doc.id },
+                  refetchQueries: [{ query: GetDocumentsDocument }],
+                })
+              }
+            >
+              Delete document
+            </button>
+            <div>
+              {getLinePositions(doc.content).map((linePosition, index) => (
+                <div key={index}>
+                  <p>{linePosition.text}</p>
+                  <button
+                    className="explain-button"
+                    onClick={() =>
+                      explainDocument({
+                        variables: {
+                          documentId: doc.id,
+                          startPosition: linePosition.start,
+                          endPosition: linePosition.end,
+                          prompt,
+                        },
+                      })
+                    }
+                  >
+                    Breakdown
+                  </button>
+                </div>
+              ))}
+            </div>
+            {doc.explanations.items.length > 0 && (
+              <div className="explanations-container">
+                <h4>Breakdowns:</h4>
+                <ul>
+                  {doc.explanations.items.map((e) => (
+                    <li key={e.id}>
+                      <ReactMarkdown>{e.content}</ReactMarkdown>
                       <button
-                        className="explain-button"
                         onClick={() =>
-                          explainDocument({
-                            variables: {
-                              documentId: doc.id,
-                              startPosition: linePosition.start,
-                              endPosition: linePosition.end,
-                              prompt,
-                            },
+                          deleteExplanation({
+                            variables: { id: e.id },
+                            refetchQueries: [{ query: GetDocumentsDocument }],
                           })
                         }
+                        className="delete-button"
                       >
-                        Breakdown
+                        Delete explanation
                       </button>
-                    </div>
+                    </li>
                   ))}
-                </div>
-                {doc.explanations.items.length > 0 && (
-                  <div className="explanations-container">
-                    <h4>Breakdowns:</h4>
-                    <ul>
-                      {doc.explanations.items.map((e) => (
-                        <li key={e.id}>
-                          <ReactMarkdown>{e.content}</ReactMarkdown>
-                          <button
-                            onClick={() =>
-                              deleteExplanation({
-                                variables: { id: e.id },
-                                refetchQueries: [
-                                  { query: GetDocumentsDocument },
-                                ],
-                              })
-                            }
-                            className="delete-button"
-                          >
-                            Delete explanation
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                </ul>
               </div>
-            );
-          })}
-        </>
-      )}
-    </div>
+            )}
+          </div>
+        );
+      })}
+    </>
   );
 };
 

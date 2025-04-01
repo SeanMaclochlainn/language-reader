@@ -8,6 +8,8 @@ query GetDocuments {
         items {
           id
           content
+          startPosition
+          endPosition
         }
       }
     }

@@ -23,7 +23,7 @@ const DocumentList = () => {
   if (error) return <p>Error loading documents: {error.message}</p>;
   assert(data);
 
-  const getLinePositions = (content: string) => {
+  const getLines = (content: string) => {
     let currentPosition = 1;
     return content.split("\n").map((line) => {
       const start = currentPosition;
@@ -59,50 +59,54 @@ const DocumentList = () => {
               Delete document
             </button>
             <div>
-              {getLinePositions(doc.content).map((linePosition, index) => (
-                <div key={index}>
-                  <p>{linePosition.text}</p>
-                  <button
-                    className="explain-button"
-                    onClick={() =>
-                      explainDocument({
-                        variables: {
-                          documentId: doc.id,
-                          startPosition: linePosition.start,
-                          endPosition: linePosition.end,
-                          prompt,
-                        },
-                      })
-                    }
-                  >
-                    Breakdown
-                  </button>
-                </div>
-              ))}
-            </div>
-            {doc.explanations.items.length > 0 && (
-              <div className="explanations-container">
-                <h4>Breakdowns:</h4>
-                <ul>
-                  {doc.explanations.items.map((e) => (
-                    <li key={e.id}>
-                      <ReactMarkdown>{e.content}</ReactMarkdown>
+              {getLines(doc.content).map((line, index) => {
+                return (
+                  <>
+                    <div key={index}>
+                      <p>{line.text}</p>
                       <button
+                        className="explain-button"
                         onClick={() =>
-                          deleteExplanation({
-                            variables: { id: e.id },
-                            refetchQueries: [{ query: GetDocumentsDocument }],
+                          explainDocument({
+                            variables: {
+                              documentId: doc.id,
+                              startPosition: line.start,
+                              endPosition: line.end,
+                              prompt,
+                            },
                           })
                         }
-                        className="delete-button"
                       >
-                        Delete explanation
+                        Breakdown
                       </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+                    </div>
+                    <div className="explanations-container">
+                      <h4>Breakdowns:</h4>
+                      <ul>
+                        {doc.explanations.items.filter((e) => e.startPosition === line.start && e.endPosition === line.end).map((e) => (
+                          <li key={e.id}>
+                            <ReactMarkdown>{e.content}</ReactMarkdown>
+                            <button
+                              onClick={() =>
+                                deleteExplanation({
+                                  variables: { id: e.id },
+                                  refetchQueries: [
+                                    { query: GetDocumentsDocument },
+                                  ],
+                                })
+                              }
+                              className="delete-button"
+                            >
+                              Delete explanation
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </>
+                );
+              })}
+            </div>
           </div>
         );
       })}

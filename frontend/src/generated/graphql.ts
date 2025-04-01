@@ -151,6 +151,8 @@ export type GetDocumentsQuery = {
           __typename?: "Explanation";
           id: string;
           content: string;
+          startPosition: number;
+          endPosition: number;
         }>;
       };
     }>;
@@ -378,6 +380,8 @@ export const GetDocumentsDocument = gql`
           items {
             id
             content
+            startPosition
+            endPosition
           }
         }
       }

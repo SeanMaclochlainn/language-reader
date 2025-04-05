@@ -1,0 +1,18 @@
+import json
+from pathlib import Path
+from typing import Any
+
+from django.apps import apps
+from django.core.management import call_command
+from django.core.management.base import BaseCommand
+
+
+class Command(BaseCommand):
+    help = "Syncs fixture data"
+
+    def handle(self, *args: Any, **options: Any) -> None:
+        for file_path in (Path(__file__).resolve().parent.parent.parent / "fixtures").iterdir():
+            with Path(file_path).open("r", encoding="utf-8") as f:
+                for obj in json.load(f):
+                    apps.get_model(obj["model"]).objects.filter(uuid=obj["fields"]["uuid"]).delete()
+            call_command("loaddata", file_path.stem)

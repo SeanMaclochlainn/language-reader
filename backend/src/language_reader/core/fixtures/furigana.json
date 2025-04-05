@@ -1,0 +1,22 @@
+[
+{
+  "model": "reader_core.document",
+  "fields": {
+    "uuid": "511596c4-3805-44fe-8c38-9367fc6a94d7",
+    "title": "Furigana explanation",
+    "content": "（カネキ） なんで こんなことすんだよ…",
+    "created_at": "2025-04-05T14:39:36.632Z"
+  }
+},
+{
+  "model": "reader_core.explanation",
+  "fields": {
+    "uuid": "9a03c88a-91d6-4209-a6f5-c1e723af0366",
+    "document": ["511596c4-3805-44fe-8c38-9367fc6a94d7"],
+    "content": "Sure! Let's break down the sentence you provided:\n\n（カネキ） - (Kaneki) \nThis is a name, likely referring to a character from a story. \n\nなんで - (nande)\nThis means \"why.\" It's often used when someone is confused or questioning something.\n\nこんな - (konna)\nThis means \"this kind of\" or \"like this.\" It's used to refer to something specific that is close to the speaker.\n\nこと - (koto)\nThis means \"thing\" or \"matter.\" It’s often used to refer to an action or situation.\n\nすんだよ - (sunda yo)\nThis comes from the verb する (suru), which means \"to do.\" The んだ (nda) part adds an explanatory tone, and よ (yo) adds emphasis. So, this part expresses a sense of frustration about \"doing this (kind of thing).\"\n\nPutting it all together, the sentence roughly means: \n\"Kaneki, why are you doing this kind of thing...?\"\n\nIs there anything else you would like to know?",
+    "start_position": 1,
+    "end_position": 20,
+    "created_at": "2025-04-05T14:40:15.313Z"
+  }
+}
+]

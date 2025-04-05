@@ -1,13 +1,23 @@
-from uuid import uuid4
+from typing import Tuple
+from uuid import UUID, uuid4
 
 from django.db import models
 
 
+class DocumentManager(models.Manager["Document"]):
+    def get_by_natural_key(self, uuid: UUID) -> "Document":
+        return self.get(uuid=uuid)
+
+
 class Document(models.Model):
+    objects = DocumentManager()
     uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
     title = models.CharField(max_length=255)
     content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def natural_key(self) -> Tuple[str, ...]:
+        return (str(self.uuid),)
 
     def __str__(self) -> str:
         return f"{self.title}"

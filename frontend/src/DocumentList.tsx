@@ -1,4 +1,5 @@
 import "./DocumentList.css";
+import parse from "html-react-parser";
 import React from "react";
 import { useState } from "react";
 import {
@@ -89,9 +90,7 @@ const DocumentList = () => {
                           )
                           .map((e) => (
                             <li key={e.id}>
-                              <div
-                                dangerouslySetInnerHTML={{ __html: e.content }}
-                              ></div>
+                              <div>{parse(e.content)}</div>
                               <button
                                 onClick={() =>
                                   deleteExplanation({

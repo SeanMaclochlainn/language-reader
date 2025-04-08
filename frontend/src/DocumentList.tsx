@@ -17,7 +17,7 @@ const DocumentList = () => {
   const [deleteDocument] = useDeleteDocumentMutation();
   const [deleteExplanation] = useDeleteExplanationMutation();
   const [prompt, setPrompt] = useState(
-    "Translate this as if I am an English speaker beginning to learn Japanese. Break down each word.",
+    "Translate this as if I am an English speaker beginning to learn Japanese. Break down and explain each word. Use HTML <ruby> and <rt> tags for furigana. Do not include Markdown code blocks. Only output valid HTML.",
   );
 
   if (loading) return <p>Loading documents...</p>;

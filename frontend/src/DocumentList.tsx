@@ -1,4 +1,5 @@
 import "./DocumentList.css";
+import React from "react";
 import { useState } from "react";
 import {
   useGetDocumentsQuery,
@@ -7,7 +8,6 @@ import {
   GetDocumentsDocument,
   useDeleteExplanationMutation,
 } from "./generated/graphql";
-import ReactMarkdown from "react-markdown";
 import { assert } from "./utils";
 
 const DocumentList = () => {
@@ -61,49 +61,55 @@ const DocumentList = () => {
             <div>
               {getLines(doc.content).map((line, index) => {
                 return (
-                  <>
-                    <div key={index}>
-                      <p>{line.text}</p>
-                      <button
-                        className="explain-button"
-                        onClick={() =>
-                          explainDocument({
-                            variables: {
-                              documentId: doc.id,
-                              startPosition: line.start,
-                              endPosition: line.end,
-                              prompt,
-                            },
-                          })
-                        }
-                      >
-                        Breakdown
-                      </button>
-                    </div>
+                  <React.Fragment key={index}>
+                    <p>{line.text}</p>
+                    <button
+                      className="explain-button"
+                      onClick={() =>
+                        explainDocument({
+                          variables: {
+                            documentId: doc.id,
+                            startPosition: line.start,
+                            endPosition: line.end,
+                            prompt,
+                          },
+                        })
+                      }
+                    >
+                      Breakdown
+                    </button>
                     <div className="explanations-container">
                       <h4>Breakdowns:</h4>
                       <ul>
-                        {doc.explanations.items.filter((e) => e.startPosition === line.start && e.endPosition === line.end).map((e) => (
-                          <li key={e.id}>
-                            <ReactMarkdown>{e.content}</ReactMarkdown>
-                            <button
-                              onClick={() =>
-                                deleteExplanation({
-                                  variables: { id: e.id },
-                                  refetchQueries: [
-                                    { query: GetDocumentsDocument },
-                                  ],
-                                })
-                              }
-                              className="delete-button"
-                            >
-                              Delete explanation
-                            </button>
-                          </li>
-                        ))}
+                        {doc.explanations.items
+                          .filter(
+                            (e) =>
+                              e.startPosition === line.start &&
+                              e.endPosition === line.end,
+                          )
+                          .map((e) => (
+                            <li key={e.id}>
+                              <div
+                                dangerouslySetInnerHTML={{ __html: e.content }}
+                              ></div>
+                              <button
+                                onClick={() =>
+                                  deleteExplanation({
+                                    variables: { id: e.id },
+                                    refetchQueries: [
+                                      { query: GetDocumentsDocument },
+                                    ],
+                                  })
+                                }
+                                className="delete-button"
+                              >
+                                Delete explanation
+                              </button>
+                            </li>
+                          ))}
                       </ul>
                     </div>
-                  </>
+                  </React.Fragment>
                 );
               })}
             </div>

@@ -92,32 +92,30 @@ Do not include Markdown code blocks.`,
                     </button>
                     <div className="explanations-container">
                       <h4>Explanations:</h4>
-                      <ul>
-                        {doc.explanations.items
-                          .filter(
-                            (e) =>
-                              e.startPosition === line.start &&
-                              e.endPosition === line.end,
-                          )
-                          .map((e) => (
-                            <li key={e.id}>
-                              <div>{parse(e.content)}</div>
-                              <button
-                                onClick={() =>
-                                  deleteExplanation({
-                                    variables: { id: e.id },
-                                    refetchQueries: [
-                                      { query: GetDocumentsDocument },
-                                    ],
-                                  })
-                                }
-                                className="delete-button"
-                              >
-                                Delete explanation
-                              </button>
-                            </li>
-                          ))}
-                      </ul>
+                      {doc.explanations.items
+                        .filter(
+                          (e) =>
+                            e.startPosition === line.start &&
+                            e.endPosition === line.end,
+                        )
+                        .map((e) => (
+                          <React.Fragment key={e.id}>
+                            <div>{parse(e.content)}</div>
+                            <button
+                              onClick={() =>
+                                deleteExplanation({
+                                  variables: { id: e.id },
+                                  refetchQueries: [
+                                    { query: GetDocumentsDocument },
+                                  ],
+                                })
+                              }
+                              className="delete-button"
+                            >
+                              Delete explanation
+                            </button>
+                          </React.Fragment>
+                        ))}
                     </div>
                   </React.Fragment>
                 );

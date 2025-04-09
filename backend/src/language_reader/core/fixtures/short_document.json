@@ -1,7 +1,6 @@
 [
 {
   "model": "reader_core.document",
-  "pk": 38,
   "fields": {
     "uuid": "d2da0eff-4b4a-43a3-ac6a-3012bb581873",
     "title": "Short document",
@@ -11,10 +10,11 @@
 },
 {
   "model": "reader_core.explanation",
-  "pk": 36,
   "fields": {
     "uuid": "9fbde653-7496-4b9f-97e4-97bb91957e2a",
-    "document": 38,
+    "document": [
+      "d2da0eff-4b4a-43a3-ac6a-3012bb581873"
+    ],
     "content": "<p>\n  <ruby>僕<rt>ぼく</rt></ruby>は <ruby>人間<rt>にんげん</rt></ruby>だ <ruby>お前ら<rt>おまえら</rt></ruby> <ruby>バケモン<rt>ばけもん</rt></ruby>とは <ruby>違<rt>ちが</rt></ruby>うんだ！\n</p>\n\n<p>\n  <strong>僕<rt>ぼく</rt></strong>: I (used by males, informal)<br>\n  <strong>は</strong>: Topic marker, similar to \"is\" in English.<br>\n  <strong>人間<rt>にんげん</rt></strong>: human.<br>\n  <strong>だ</strong>: copula (to be).<br>\n  <strong>お前ら<rt>おまえら</rt></strong>: you all (informal, often used in a casual or confrontational manner).<br>\n  <strong>バケモン<rt>ばけもん</rt></strong>: monster.<br>\n  <strong>とは</strong>: indicates a contrast or difference, similar to \"is\" or \"as for\".<br>\n  <strong>違<rt>ちが</rt></strong>: to be different.<br>\n  <strong>うんだ</strong>: a colloquial way to confirm something, indicating a strong assertion or declaration.\n</p>\n\n<p>\n  Literal Translation: \"I am a human. You all are different from monsters!\"\n</p>",
     "start_position": 1,
     "end_position": 20,

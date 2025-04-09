@@ -77,10 +77,10 @@ const DocumentList = () => {
                         })
                       }
                     >
-                      Breakdown
+                      Explain
                     </button>
                     <div className="explanations-container">
-                      <h4>Breakdowns:</h4>
+                      <h4>Explanations:</h4>
                       <ul>
                         {doc.explanations.items
                           .filter(

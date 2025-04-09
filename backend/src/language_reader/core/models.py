@@ -31,5 +31,8 @@ class Explanation(models.Model):
     end_position = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def natural_key(self) -> Tuple[str, ...]:
+        return (str(self.uuid),)
+
     def __str__(self) -> str:
         return f"{self.content[:10]}..." if self.content else "No content"

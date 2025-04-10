@@ -29,9 +29,9 @@ def test_explain_selection(db: None, mock_explainer: None) -> None:
     """
     graphql_sync(generate_schema(), mutation)
 
-    assert {(e.content, e.start_position, e.end_position) for e in Explanation.objects.all()} == {
-        ("Hello", 1, 5)
-    }
+    assert {
+        (e.content, e.start_position, e.end_position, e.prompt) for e in Explanation.objects.all()
+    } == {("Hello", 1, 5, "convert to english")}
 
 
 def test_delete_explanation(db: None, mock_explainer: None) -> None:

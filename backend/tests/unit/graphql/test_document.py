@@ -8,7 +8,11 @@ def test_documents_endpoint(db: None) -> None:
     """When we call the documents endpoint a list of all documents should be returned"""
     doc = Document.objects.create(title="Sample document")
     explanation = Explanation.objects.create(
-        document=doc, content="Sample explanation", start_position=0, end_position=1
+        document=doc,
+        content="Sample explanation",
+        start_position=0,
+        end_position=1,
+        prompt="Sample prompt",
     )
 
     query = """
@@ -24,6 +28,7 @@ def test_documents_endpoint(db: None) -> None:
               content
               startPosition
               endPosition
+              prompt
             }
           }
         }
@@ -44,6 +49,7 @@ def test_documents_endpoint(db: None) -> None:
                         "content": "Sample explanation",
                         "startPosition": 0,
                         "endPosition": 1,
+                        "prompt": "Sample prompt",
                     }
                 ]
             },

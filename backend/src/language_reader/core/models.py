@@ -30,6 +30,7 @@ class Explanation(models.Model):
     start_position = models.IntegerField()
     end_position = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
+    prompt = models.TextField()
 
     def natural_key(self) -> Tuple[str, ...]:
         return (str(self.uuid),)

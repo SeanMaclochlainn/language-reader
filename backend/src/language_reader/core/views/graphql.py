@@ -38,6 +38,7 @@ def serialize_document(doc: Document) -> Dict[str, Any]:
                     "content": explanation.content,
                     "startPosition": explanation.start_position,
                     "endPosition": explanation.end_position,
+                    "prompt": explanation.prompt,
                 }
                 for explanation in doc.explanation_set.all()
             ]
@@ -73,6 +74,9 @@ GraphQLDocument = GraphQLObjectType(
                                                 "endPosition": GraphQLField(
                                                     GraphQLNonNull(GraphQLInt)
                                                 ),
+                                                "prompt": GraphQLField(
+                                                    GraphQLNonNull(GraphQLString)
+                                                ),
                                             },
                                         )
                                     )
@@ -103,6 +107,7 @@ def resolve_explain_document(
         ),
         start_position=startPosition,
         end_position=endPosition,
+        prompt=prompt,
     )
     return True
 

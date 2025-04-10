@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { render, screen } from "@testing-library/react";
-import DocumentList from "./DocumentList";
+import DocumentList, { DEFAULT_PROMPT } from "./DocumentList";
 import {
   useGetDocumentsQuery,
   useExplainSelectionMutation,
@@ -69,7 +69,7 @@ describe("DocumentList", () => {
 
     expect(
       container.outerHTML.match(
-        /<button class="explain-button">Breakdown<\/button>/g,
+        /<button class="explain-button">Explain<\/button>/g,
       ),
     ).toHaveLength(2);
   });
@@ -99,17 +99,16 @@ describe("DocumentList", () => {
     userEvent.setup();
 
     render(<DocumentList />);
-    await userEvent.click(screen.getAllByText("Breakdown")[0]);
-    await userEvent.click(screen.getAllByText("Breakdown")[1]);
-    await userEvent.click(screen.getAllByText("Breakdown")[2]);
+    await userEvent.click(screen.getAllByText("Explain")[0]);
+    await userEvent.click(screen.getAllByText("Explain")[1]);
+    await userEvent.click(screen.getAllByText("Explain")[2]);
 
     expect(mockedExplainSelection).toHaveBeenCalledWith({
       variables: {
         documentId: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
         startPosition: 1,
         endPosition: 6,
-        prompt:
-          "Translate this as if I am an English speaker beginning to learn Japanese. Break down each word.",
+        prompt: DEFAULT_PROMPT,
       },
     });
     expect(mockedExplainSelection).toHaveBeenCalledWith({
@@ -117,8 +116,7 @@ describe("DocumentList", () => {
         documentId: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
         startPosition: 9,
         endPosition: 14,
-        prompt:
-          "Translate this as if I am an English speaker beginning to learn Japanese. Break down each word.",
+        prompt: DEFAULT_PROMPT,
       },
     });
     expect(mockedExplainSelection).toHaveBeenCalledWith({
@@ -126,8 +124,7 @@ describe("DocumentList", () => {
         documentId: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
         startPosition: 17,
         endPosition: 22,
-        prompt:
-          "Translate this as if I am an English speaker beginning to learn Japanese. Break down each word.",
+        prompt: DEFAULT_PROMPT,
       },
     });
   });

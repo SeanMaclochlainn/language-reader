@@ -11,13 +11,7 @@ import {
 } from "./generated/graphql";
 import { assert } from "./utils";
 
-const DocumentList = () => {
-  const { loading, error, data } = useGetDocumentsQuery();
-  const [explainDocument] = useExplainSelectionMutation();
-  const [deleteDocument] = useDeleteDocumentMutation();
-  const [deleteExplanation] = useDeleteExplanationMutation();
-  const [prompt, setPrompt] = useState(
-    `
+export const DEFAULT_PROMPT = `
 Translate this as if I am an English speaker beginning to learn Japanese. Break down and explain each word.
 
 Output only a valid HTML fragment.
@@ -28,9 +22,14 @@ Output a single <ul>.
 For each word, use one <li> containing a <ruby> tag and a plain text explanation.
 Do not nest <ul> tags inside list items.
 
-Do not include Markdown code blocks.`,
-  );
+Do not include Markdown code blocks.`;
 
+const DocumentList = () => {
+  const { loading, error, data } = useGetDocumentsQuery();
+  const [explainDocument] = useExplainSelectionMutation();
+  const [deleteDocument] = useDeleteDocumentMutation();
+  const [deleteExplanation] = useDeleteExplanationMutation();
+  const [prompt, setPrompt] = useState(DEFAULT_PROMPT);
   if (loading) return <p>Loading documents...</p>;
   if (error) return <p>Error loading documents: {error.message}</p>;
   assert(data);

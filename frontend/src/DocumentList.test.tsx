@@ -17,9 +17,9 @@ vi.mock("./generated/graphql", () => ({
 }));
 
 describe("DocumentList", () => {
-  it("displays loading state", () => {
+  beforeEach(() => {
     vi.mocked(useGetDocumentsQuery).mockReturnValue({
-      loading: true,
+      loading: false,
       error: undefined,
       data: undefined,
     } as ReturnType<typeof useGetDocumentsQuery>);
@@ -41,6 +41,14 @@ describe("DocumentList", () => {
         typeof useDeleteExplanationMutation
       >[1],
     ]);
+  });
+
+  it("displays loading state", () => {
+    vi.mocked(useGetDocumentsQuery).mockReturnValue({
+      loading: true,
+      error: undefined,
+      data: undefined,
+    } as ReturnType<typeof useGetDocumentsQuery>);
 
     render(<DocumentList />);
 

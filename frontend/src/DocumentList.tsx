@@ -11,6 +11,12 @@ import {
 } from "./generated/graphql";
 import { assert } from "./utils";
 
+interface Line {
+  text: string;
+  start: number;
+  end: number;
+}
+
 export const DEFAULT_PROMPT = `
 Translate this as if I am an English speaker beginning to learn Japanese. Break down and explain each word.
 
@@ -34,12 +40,12 @@ const DocumentList = () => {
   if (error) return <p>Error loading documents: {error.message}</p>;
   assert(data);
 
-  const getLines = (content: string) => {
+  const getLines = (content: string): Line[] => {
     let currentPosition = 1;
     return content.split("\n").map((line) => {
       const start = currentPosition;
       const end = start + line.length - 1;
-      currentPosition = end + 3;
+      currentPosition = end + "\n".length + 1;
       return { text: line, start, end };
     });
   };

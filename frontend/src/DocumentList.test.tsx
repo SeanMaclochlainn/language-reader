@@ -122,16 +122,16 @@ describe("DocumentList", () => {
     expect(mockedExplainSelection).toHaveBeenCalledWith({
       variables: {
         documentId: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
-        startPosition: 9,
-        endPosition: 14,
+        startPosition: 15,
+        endPosition: 20,
         prompt: DEFAULT_PROMPT,
       },
     });
     expect(mockedExplainSelection).toHaveBeenCalledWith({
       variables: {
         documentId: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
-        startPosition: 17,
-        endPosition: 22,
+        startPosition: 15,
+        endPosition: 20,
         prompt: DEFAULT_PROMPT,
       },
     });

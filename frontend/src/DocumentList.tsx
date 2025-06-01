@@ -77,6 +77,11 @@ const DocumentList = () => {
             </button>
             <div>
               {getLines(doc.content).map((line, index) => {
+                const explanations = doc.explanations.items.filter(
+                  (e) =>
+                    e.startPosition === line.start &&
+                    e.endPosition === line.end,
+                );
                 return (
                   <React.Fragment key={index}>
                     <p>{line.text}</p>
@@ -95,15 +100,10 @@ const DocumentList = () => {
                     >
                       Explain
                     </button>
-                    <div className="explanations-container">
-                      <h4>Explanations:</h4>
-                      {doc.explanations.items
-                        .filter(
-                          (e) =>
-                            e.startPosition === line.start &&
-                            e.endPosition === line.end,
-                        )
-                        .map((e) => (
+                    {explanations.length > 0 && (
+                      <div className="explanations-container">
+                        <h4>Explanations:</h4>
+                        {explanations.map((e) => (
                           <React.Fragment key={e.id}>
                             <div>{parse(e.content)}</div>
                             <button
@@ -121,7 +121,8 @@ const DocumentList = () => {
                             </button>
                           </React.Fragment>
                         ))}
-                    </div>
+                      </div>
+                    )}
                   </React.Fragment>
                 );
               })}

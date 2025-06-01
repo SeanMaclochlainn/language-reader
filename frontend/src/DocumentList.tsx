@@ -10,6 +10,7 @@ import {
   useDeleteExplanationMutation,
 } from "./generated/graphql";
 import { assert } from "./utils";
+import { FaTrashAlt } from "react-icons/fa";
 
 interface Line {
   text: string;
@@ -105,20 +106,25 @@ const DocumentList = () => {
                         <h4>Explanations:</h4>
                         {explanations.map((e) => (
                           <React.Fragment key={e.id}>
-                            <div>{parse(e.content)}</div>
-                            <button
-                              onClick={() =>
-                                deleteExplanation({
-                                  variables: { id: e.id },
-                                  refetchQueries: [
-                                    { query: GetDocumentsDocument },
-                                  ],
-                                })
-                              }
-                              className="delete-button"
-                            >
-                              Delete explanation
-                            </button>
+                            <div className="explanation-box">
+                              {parse(e.content)}
+                              <button
+                                onClick={() =>
+                                  deleteExplanation({
+                                    variables: { id: e.id },
+                                    refetchQueries: [
+                                      { query: GetDocumentsDocument },
+                                    ],
+                                  })
+                                }
+                                className="delete-explanation-button"
+                              >
+                                <FaTrashAlt
+                                  size={14}
+                                  title="Delete explanation"
+                                />
+                              </button>
+                            </div>
                           </React.Fragment>
                         ))}
                       </div>

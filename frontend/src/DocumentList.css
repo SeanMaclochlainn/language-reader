@@ -26,3 +26,16 @@
   color: white;
   border: none;
 }
+
+.delete-explanation-button {
+  cursor: pointer;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background-color: white;
+}
+
+.explanation-box {
+  position: relative;
+  padding: 11px;
+}

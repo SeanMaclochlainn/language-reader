@@ -38,4 +38,7 @@
 .explanation-box {
   position: relative;
   padding: 11px;
+  border: solid 0.5px;
+  margin: 2px;
+  border-radius: 2px;
 }

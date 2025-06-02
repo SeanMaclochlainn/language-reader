@@ -1,18 +1,19 @@
 from graphql import graphql_sync
 
-from language_reader.core.models import Document, Explanation
+from language_reader.core.models import Document, Explanation, Prompt
 from language_reader.core.views.graphql import generate_schema
 
 
 def test_documents_endpoint(db: None) -> None:
     """When we call the documents endpoint a list of all documents should be returned"""
     doc = Document.objects.create(title="Sample document")
+    prompt = Prompt.objects.create(text="Sample prompt")
     explanation = Explanation.objects.create(
         document=doc,
         content="Sample explanation",
         start_position=0,
         end_position=1,
-        prompt="Sample prompt",
+        prompt=prompt,
     )
 
     query = """
@@ -28,7 +29,10 @@ def test_documents_endpoint(db: None) -> None:
               content
               startPosition
               endPosition
-              prompt
+              prompt{
+                id
+                text
+              }
             }
           }
         }
@@ -49,7 +53,10 @@ def test_documents_endpoint(db: None) -> None:
                         "content": "Sample explanation",
                         "startPosition": 0,
                         "endPosition": 1,
-                        "prompt": "Sample prompt",
+                        "prompt": {
+                            "id": str(prompt.uuid),
+                            "text": prompt.text,
+                        },
                     }
                 ]
             },

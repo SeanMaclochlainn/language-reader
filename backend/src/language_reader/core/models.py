@@ -23,6 +23,17 @@ class Document(models.Model):
         return f"{self.title}"
 
 
+class Prompt(models.Model):
+    uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
+    text = models.TextField()
+
+    def natural_key(self) -> Tuple[str, ...]:
+        return (str(self.uuid),)
+
+    def __str__(self) -> str:
+        return f"{self.text[:10]}..."
+
+
 class Explanation(models.Model):
     uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
     document = models.ForeignKey(Document, on_delete=models.CASCADE)
@@ -30,7 +41,7 @@ class Explanation(models.Model):
     start_position = models.IntegerField()
     end_position = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
-    prompt = models.TextField()
+    prompt = models.ForeignKey(Prompt, on_delete=models.CASCADE)
 
     def natural_key(self) -> Tuple[str, ...]:
         return (str(self.uuid),)

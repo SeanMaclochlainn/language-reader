@@ -23,7 +23,14 @@ from rest_framework.request import Request
 from rest_framework.views import APIView
 
 from language_reader.core.explainer import OpenAIExplainer
-from language_reader.core.models import Document, Explanation
+from language_reader.core.models import Document, Explanation, Prompt
+
+
+def serialize_prompt(prompt: Prompt) -> Dict[str, Any]:
+    return {
+        "id": str(prompt.uuid),
+        "text": prompt.text,
+    }
 
 
 def serialize_document(doc: Document) -> Dict[str, Any]:
@@ -38,13 +45,21 @@ def serialize_document(doc: Document) -> Dict[str, Any]:
                     "content": explanation.content,
                     "startPosition": explanation.start_position,
                     "endPosition": explanation.end_position,
-                    "prompt": explanation.prompt,
+                    "prompt": serialize_prompt(explanation.prompt),
                 }
                 for explanation in doc.explanation_set.all()
             ]
         },
     }
 
+
+GraphQLPrompt = GraphQLObjectType(
+    "Prompt",
+    fields={
+        "id": GraphQLField(GraphQLNonNull(GraphQLID)),
+        "text": GraphQLField(GraphQLNonNull(GraphQLString)),
+    },
+)
 
 GraphQLDocument = GraphQLObjectType(
     "Document",
@@ -75,7 +90,7 @@ GraphQLDocument = GraphQLObjectType(
                                                     GraphQLNonNull(GraphQLInt)
                                                 ),
                                                 "prompt": GraphQLField(
-                                                    GraphQLNonNull(GraphQLString)
+                                                    GraphQLNonNull(GraphQLPrompt)
                                                 ),
                                             },
                                         )
@@ -97,13 +112,14 @@ def resolve_explain_document(
     documentId: str,
     startPosition: int,
     endPosition: int,
-    prompt: str,
+    promptId: str,
 ) -> bool:
     document = Document.objects.get(uuid=documentId)
+    prompt = Prompt.objects.get(uuid=promptId)
     Explanation.objects.create(
         document=document,
         content=OpenAIExplainer().explain(
-            document.content[startPosition - 1 : endPosition], prompt
+            document.content[startPosition - 1 : endPosition], prompt.text
         ),
         start_position=startPosition,
         end_position=endPosition,
@@ -130,7 +146,22 @@ def generate_schema() -> GraphQLSchema:
                 resolve=lambda root, info: {
                     "items": [serialize_document(doc) for doc in Document.objects.all()]
                 },
-            )
+            ),
+            "prompts": GraphQLField(
+                GraphQLNonNull(
+                    GraphQLObjectType(
+                        "PromptList",
+                        fields={
+                            "items": GraphQLField(
+                                GraphQLNonNull(GraphQLList(GraphQLNonNull(GraphQLPrompt))),
+                            )
+                        },
+                    )
+                ),
+                resolve=lambda root, info: {
+                    "items": [serialize_prompt(prompt) for prompt in Prompt.objects.all()]
+                },
+            ),
         },
     )
     mutation = GraphQLObjectType(
@@ -159,7 +190,7 @@ def generate_schema() -> GraphQLSchema:
                     "documentId": GraphQLArgument(GraphQLNonNull(GraphQLID)),
                     "startPosition": GraphQLArgument(GraphQLNonNull(GraphQLInt)),
                     "endPosition": GraphQLArgument(GraphQLNonNull(GraphQLInt)),
-                    "prompt": GraphQLArgument(GraphQLNonNull(GraphQLString)),
+                    "promptId": GraphQLArgument(GraphQLNonNull(GraphQLID)),
                 },
                 resolve=resolve_explain_document,
             ),

@@ -1,9 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { render, screen } from "@testing-library/react";
-import DocumentList, { DEFAULT_PROMPT } from "./DocumentList";
+import DocumentListContainer from "./DocumentListContainer";
 import {
   useGetDocumentsQuery,
+  useGetPromptsQuery,
   useExplainSelectionMutation,
   useDeleteDocumentMutation,
   useDeleteExplanationMutation,
@@ -11,18 +12,24 @@ import {
 
 vi.mock("./generated/graphql", () => ({
   useGetDocumentsQuery: vi.fn(),
+  useGetPromptsQuery: vi.fn(),
   useExplainSelectionMutation: vi.fn(),
   useDeleteDocumentMutation: vi.fn(),
   useDeleteExplanationMutation: vi.fn(),
 }));
 
-describe("DocumentList", () => {
+describe("DocumentListContainer", () => {
   beforeEach(() => {
     vi.mocked(useGetDocumentsQuery).mockReturnValue({
       loading: false,
       error: undefined,
       data: undefined,
     } as ReturnType<typeof useGetDocumentsQuery>);
+    vi.mocked(useGetPromptsQuery).mockReturnValue({
+      loading: false,
+      error: undefined,
+      data: undefined,
+    } as ReturnType<typeof useGetPromptsQuery>);
     vi.mocked(useExplainSelectionMutation).mockReturnValue([
       vi.fn(),
       { loading: false, error: undefined, data: null } as ReturnType<
@@ -43,19 +50,68 @@ describe("DocumentList", () => {
     ]);
   });
 
-  it("displays loading state", () => {
+  it("displays loading state for prompts", () => {
+    vi.mocked(useGetPromptsQuery).mockReturnValue({
+      loading: true,
+      error: undefined,
+      data: undefined,
+    } as ReturnType<typeof useGetPromptsQuery>);
+
     vi.mocked(useGetDocumentsQuery).mockReturnValue({
       loading: true,
       error: undefined,
       data: undefined,
     } as ReturnType<typeof useGetDocumentsQuery>);
 
-    render(<DocumentList />);
+    render(<DocumentListContainer />);
 
-    expect(screen.getByText("Loading documents...")).toBeInTheDocument();
+    expect(screen.getByText("Loading prompts…")).toBeInTheDocument();
+  });
+
+  it("displays loading state for documents", () => {
+    vi.mocked(useGetPromptsQuery).mockReturnValue({
+      loading: false,
+      error: undefined,
+      data: {
+        prompts: {
+          items: [
+            {
+              id: "0d59f895-c267-46b3-8d79-7fb86e0253f1",
+              title: "Test Prompt",
+              text: "Explain this document",
+            },
+          ],
+        },
+      },
+    } as ReturnType<typeof useGetPromptsQuery>);
+
+    vi.mocked(useGetDocumentsQuery).mockReturnValue({
+      loading: true,
+      error: undefined,
+      data: undefined,
+    } as ReturnType<typeof useGetDocumentsQuery>);
+
+    render(<DocumentListContainer />);
+
+    expect(screen.getByText("Loading documents…")).toBeInTheDocument();
   });
 
   it("renders explain buttons", () => {
+    vi.mocked(useGetPromptsQuery).mockReturnValue({
+      loading: false,
+      error: undefined,
+      data: {
+        prompts: {
+          items: [
+            {
+              id: "0d59f895-c267-46b3-8d79-7fb86e0253f1",
+              title: "Test Prompt",
+              text: "Explain this document",
+            },
+          ],
+        },
+      },
+    } as ReturnType<typeof useGetPromptsQuery>);
     vi.mocked(useGetDocumentsQuery).mockReturnValue({
       loading: false,
       error: undefined,
@@ -73,7 +129,7 @@ describe("DocumentList", () => {
       },
     } as unknown as ReturnType<typeof useGetDocumentsQuery>);
 
-    const { container } = render(<DocumentList />);
+    const { container } = render(<DocumentListContainer />);
 
     expect(
       container.outerHTML.match(
@@ -83,6 +139,21 @@ describe("DocumentList", () => {
   });
 
   it("calls explain mutation with start and end of line as arguments", async () => {
+    vi.mocked(useGetPromptsQuery).mockReturnValue({
+      loading: false,
+      error: undefined,
+      data: {
+        prompts: {
+          items: [
+            {
+              id: "0d59f895-c267-46b3-8d79-7fb86e0253f1",
+              title: "Test Prompt",
+              text: "Explain this document",
+            },
+          ],
+        },
+      },
+    } as ReturnType<typeof useGetPromptsQuery>);
     vi.mocked(useGetDocumentsQuery).mockReturnValue({
       loading: false,
       error: undefined,
@@ -106,7 +177,7 @@ describe("DocumentList", () => {
     ]);
     userEvent.setup();
 
-    render(<DocumentList />);
+    render(<DocumentListContainer />);
     await userEvent.click(screen.getAllByText("Explain")[0]);
     await userEvent.click(screen.getAllByText("Explain")[1]);
     await userEvent.click(screen.getAllByText("Explain")[2]);
@@ -116,7 +187,7 @@ describe("DocumentList", () => {
         documentId: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
         startPosition: 1,
         endPosition: 6,
-        prompt: DEFAULT_PROMPT,
+        promptId: "0d59f895-c267-46b3-8d79-7fb86e0253f1",
       },
     });
     expect(mockedExplainSelection).toHaveBeenCalledWith({
@@ -124,7 +195,7 @@ describe("DocumentList", () => {
         documentId: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
         startPosition: 15,
         endPosition: 20,
-        prompt: DEFAULT_PROMPT,
+        promptId: "0d59f895-c267-46b3-8d79-7fb86e0253f1",
       },
     });
     expect(mockedExplainSelection).toHaveBeenCalledWith({
@@ -132,7 +203,7 @@ describe("DocumentList", () => {
         documentId: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
         startPosition: 15,
         endPosition: 20,
-        prompt: DEFAULT_PROMPT,
+        promptId: "0d59f895-c267-46b3-8d79-7fb86e0253f1",
       },
     });
   });

@@ -48,6 +48,7 @@ export type Explanation = {
   content: Scalars["String"]["output"];
   endPosition: Scalars["Int"]["output"];
   id: Scalars["ID"]["output"];
+  prompt: Prompt;
   startPosition: Scalars["Int"]["output"];
 };
 
@@ -80,13 +81,26 @@ export type MutationDeleteExplanationArgs = {
 export type MutationExplainSelectionArgs = {
   documentId: Scalars["ID"]["input"];
   endPosition: Scalars["Int"]["input"];
-  prompt: Scalars["String"]["input"];
+  promptId: Scalars["ID"]["input"];
   startPosition: Scalars["Int"]["input"];
+};
+
+export type Prompt = {
+  __typename?: "Prompt";
+  id: Scalars["ID"]["output"];
+  text: Scalars["String"]["output"];
+  title: Scalars["String"]["output"];
+};
+
+export type PromptList = {
+  __typename?: "PromptList";
+  items: Array<Prompt>;
 };
 
 export type Query = {
   __typename?: "Query";
   documents: DocumentList;
+  prompts: PromptList;
 };
 
 export type CreateDocumentMutationVariables = Exact<{
@@ -108,7 +122,7 @@ export type ExplainSelectionMutationVariables = Exact<{
   documentId: Scalars["ID"]["input"];
   startPosition: Scalars["Int"]["input"];
   endPosition: Scalars["Int"]["input"];
-  prompt: Scalars["String"]["input"];
+  promptId: Scalars["ID"]["input"];
 }>;
 
 export type ExplainSelectionMutation = {
@@ -155,6 +169,21 @@ export type GetDocumentsQuery = {
           endPosition: number;
         }>;
       };
+    }>;
+  };
+};
+
+export type GetPromptsQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetPromptsQuery = {
+  __typename?: "Query";
+  prompts: {
+    __typename?: "PromptList";
+    items: Array<{
+      __typename?: "Prompt";
+      id: string;
+      title: string;
+      text: string;
     }>;
   };
 };
@@ -217,13 +246,13 @@ export const ExplainSelectionDocument = gql`
     $documentId: ID!
     $startPosition: Int!
     $endPosition: Int!
-    $prompt: String!
+    $promptId: ID!
   ) {
     explainSelection(
       documentId: $documentId
       startPosition: $startPosition
       endPosition: $endPosition
-      prompt: $prompt
+      promptId: $promptId
     )
   }
 `;
@@ -248,7 +277,7 @@ export type ExplainSelectionMutationFn = Apollo.MutationFunction<
  *      documentId: // value for 'documentId'
  *      startPosition: // value for 'startPosition'
  *      endPosition: // value for 'endPosition'
- *      prompt: // value for 'prompt'
+ *      promptId: // value for 'promptId'
  *   },
  * });
  */
@@ -457,4 +486,83 @@ export type GetDocumentsSuspenseQueryHookResult = ReturnType<
 export type GetDocumentsQueryResult = Apollo.QueryResult<
   GetDocumentsQuery,
   GetDocumentsQueryVariables
+>;
+export const GetPromptsDocument = gql`
+  query GetPrompts {
+    prompts {
+      items {
+        id
+        title
+        text
+      }
+    }
+  }
+`;
+
+/**
+ * __useGetPromptsQuery__
+ *
+ * To run a query within a React component, call `useGetPromptsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPromptsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPromptsQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useGetPromptsQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    GetPromptsQuery,
+    GetPromptsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useQuery<GetPromptsQuery, GetPromptsQueryVariables>(
+    GetPromptsDocument,
+    options,
+  );
+}
+export function useGetPromptsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    GetPromptsQuery,
+    GetPromptsQueryVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useLazyQuery<GetPromptsQuery, GetPromptsQueryVariables>(
+    GetPromptsDocument,
+    options,
+  );
+}
+export function useGetPromptsSuspenseQuery(
+  baseOptions?:
+    | Apollo.SkipToken
+    | Apollo.SuspenseQueryHookOptions<
+        GetPromptsQuery,
+        GetPromptsQueryVariables
+      >,
+) {
+  const options =
+    baseOptions === Apollo.skipToken
+      ? baseOptions
+      : { ...defaultOptions, ...baseOptions };
+  return Apollo.useSuspenseQuery<GetPromptsQuery, GetPromptsQueryVariables>(
+    GetPromptsDocument,
+    options,
+  );
+}
+export type GetPromptsQueryHookResult = ReturnType<typeof useGetPromptsQuery>;
+export type GetPromptsLazyQueryHookResult = ReturnType<
+  typeof useGetPromptsLazyQuery
+>;
+export type GetPromptsSuspenseQueryHookResult = ReturnType<
+  typeof useGetPromptsSuspenseQuery
+>;
+export type GetPromptsQueryResult = Apollo.QueryResult<
+  GetPromptsQuery,
+  GetPromptsQueryVariables
 >;

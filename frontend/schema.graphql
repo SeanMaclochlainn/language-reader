@@ -1,5 +1,6 @@
 type Query {
   documents: DocumentList!
+  prompts: PromptList!
 }
 
 type DocumentList {
@@ -22,6 +23,17 @@ type Explanation {
   content: String!
   startPosition: Int!
   endPosition: Int!
+  prompt: Prompt!
+}
+
+type Prompt {
+  id: ID!
+  title: String!
+  text: String!
+}
+
+type PromptList {
+  items: [Prompt!]!
 }
 
 type Mutation {
@@ -31,7 +43,7 @@ type Mutation {
     documentId: ID!
     startPosition: Int!
     endPosition: Int!
-    prompt: String!
+    promptId: ID!
   ): Boolean!
   deleteExplanation(id: ID!): Boolean!
 }

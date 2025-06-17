@@ -1,11 +1,11 @@
 import "./DocumentPage.css";
-import DocumentList from "./DocumentList";
+import DocumentListContainer from "./DocumentListContainer";
 import DocumentUploader from "./DocumentUploader";
 
 const DocumentPage = () => {
   return (
     <div className="document-page">
-      <DocumentList />
+      <DocumentListContainer />
       <div className="document-uploader-container">
         <DocumentUploader />
       </div>

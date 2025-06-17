@@ -29,6 +29,7 @@ from language_reader.core.models import Document, Explanation, Prompt
 def serialize_prompt(prompt: Prompt) -> Dict[str, Any]:
     return {
         "id": str(prompt.uuid),
+        "title": prompt.title,
         "text": prompt.text,
     }
 
@@ -57,6 +58,7 @@ GraphQLPrompt = GraphQLObjectType(
     "Prompt",
     fields={
         "id": GraphQLField(GraphQLNonNull(GraphQLID)),
+        "title": GraphQLField(GraphQLNonNull(GraphQLString)),
         "text": GraphQLField(GraphQLNonNull(GraphQLString)),
     },
 )

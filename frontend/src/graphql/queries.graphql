@@ -15,3 +15,13 @@ query GetDocuments {
     }
   }
 }
+
+query GetPrompts {
+  prompts {
+    items {
+      id
+      title
+      text
+    }
+  }
+}

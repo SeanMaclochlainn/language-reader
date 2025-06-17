@@ -1,6 +1,7 @@
 import "./DocumentList.css";
 import parse from "html-react-parser";
 import React from "react";
+import { Prompt } from "./generated/graphql";
 import { useState } from "react";
 import {
   useGetDocumentsQuery,
@@ -8,6 +9,7 @@ import {
   useDeleteDocumentMutation,
   GetDocumentsDocument,
   useDeleteExplanationMutation,
+  useGetPromptsQuery,
 } from "./generated/graphql";
 import { assert } from "./utils";
 import { FaTrashAlt } from "react-icons/fa";
@@ -31,15 +33,30 @@ Do not nest <ul> tags inside list items.
 
 Do not include Markdown code blocks.`;
 
-const DocumentList = () => {
-  const { loading, error, data } = useGetDocumentsQuery();
+const DocumentList = ({ prompts }: { prompts: Prompt[] }) => {
+  const {
+    loading: documentsLoading,
+    error: documentsError,
+    data: documentsData,
+  } = useGetDocumentsQuery();
+  const {
+    loading: promptsLoading,
+    error: promptsError,
+    data: promptsData,
+  } = useGetPromptsQuery();
+  const [selectedPromptId, setSelectedPromptId] = useState<string>(
+    prompts[0].id,
+  );
   const [explainDocument] = useExplainSelectionMutation();
   const [deleteDocument] = useDeleteDocumentMutation();
   const [deleteExplanation] = useDeleteExplanationMutation();
-  const [prompt, setPrompt] = useState(DEFAULT_PROMPT);
-  if (loading) return <p>Loading documents...</p>;
-  if (error) return <p>Error loading documents: {error.message}</p>;
-  assert(data);
+  if (documentsLoading || promptsLoading) return <p>Loading documents…</p>;
+  if (documentsError)
+    return <p>Error loading documents: {documentsError.message}</p>;
+  if (promptsError)
+    return <p>Error loading documents: {promptsError.message}</p>;
+  assert(documentsData);
+  assert(promptsData);
 
   const getLines = (content: string): Line[] => {
     let currentPosition = 1;
@@ -53,15 +70,19 @@ const DocumentList = () => {
   return (
     <>
       <label>
-        Edit Prompt:
-        <textarea
-          value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
-          rows={3}
-          cols={50}
-        />
+        Select Prompt:
+        <select
+          value={selectedPromptId}
+          onChange={(e) => setSelectedPromptId(e.target.value)}
+        >
+          {promptsData.prompts.items.map((prompt) => (
+            <option key={prompt.id} value={prompt.id}>
+              {prompt.title}
+            </option>
+          ))}
+        </select>
       </label>
-      {data.documents.items.map((doc) => {
+      {documentsData.documents.items.map((doc) => {
         return (
           <div key={doc.id} data-id={doc.id} className="document-container">
             <h3>{doc.title}</h3>
@@ -94,7 +115,7 @@ const DocumentList = () => {
                             documentId: doc.id,
                             startPosition: line.start,
                             endPosition: line.end,
-                            prompt,
+                            promptId: selectedPromptId,
                           },
                         })
                       }

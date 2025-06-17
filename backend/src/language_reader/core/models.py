@@ -25,6 +25,7 @@ class Document(models.Model):
 
 class Prompt(models.Model):
     uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
+    title = models.CharField(max_length=100)
     text = models.TextField()
 
     def natural_key(self) -> Tuple[str, ...]:

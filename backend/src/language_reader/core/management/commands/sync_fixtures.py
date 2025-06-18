@@ -11,8 +11,13 @@ class Command(BaseCommand):
     help = "Syncs fixture data"
 
     def handle(self, *args: Any, **options: Any) -> None:
-        for file_path in (Path(__file__).resolve().parent.parent.parent / "fixtures").iterdir():
+        fixtures = list((Path(__file__).resolve().parent.parent.parent / "fixtures").iterdir())
+        for file_path in fixtures:
             with Path(file_path).open("r", encoding="utf-8") as f:
                 for obj in json.load(f):
                     apps.get_model(obj["model"]).objects.filter(uuid=obj["fields"]["uuid"]).delete()
+        prompts_fixture = next(f for f in fixtures if f.name == "prompts.json")
+        call_command("loaddata", prompts_fixture.stem)
+        fixtures.remove(prompts_fixture)
+        for file_path in fixtures:
             call_command("loaddata", file_path.stem)

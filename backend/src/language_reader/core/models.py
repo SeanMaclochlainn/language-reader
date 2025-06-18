@@ -23,7 +23,13 @@ class Document(models.Model):
         return f"{self.title}"
 
 
+class PromptManager(models.Manager["Prompt"]):
+    def get_by_natural_key(self, uuid: UUID) -> "Prompt":
+        return self.get(uuid=uuid)
+
+
 class Prompt(models.Model):
+    objects = PromptManager()
     uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
     title = models.CharField(max_length=100)
     text = models.TextField()

@@ -10,10 +10,18 @@ import "./DocumentList.css";
 
 const DocumentList = () => {
   const { loading, error, data } = useGetDocumentsQuery();
+  const [deleteDocument] = useDeleteDocumentMutation();
 
   if (loading) return <p>Loading documents…</p>;
   if (error) return <p>Error loading documents: {error.message}</p>;
   assert(data);
+
+  const handleDelete = (docId: string) => {
+    deleteDocument({
+      variables: { id: docId },
+      refetchQueries: [{ query: GetDocumentsDocument }],
+    });
+  };
 
   return (
     <div className="document-list-page">
@@ -31,6 +39,16 @@ const DocumentList = () => {
                 {doc.content.length > 100 ? "..." : ""}
               </p>
             </Link>
+            <button
+              className="delete-document-icon"
+              onClick={(e) => {
+                e.preventDefault();
+                handleDelete(doc.id);
+              }}
+              title="Delete document"
+            >
+              <FaTrash size={12} />
+            </button>
           </div>
         ))}
       </div>

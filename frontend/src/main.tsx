@@ -8,7 +8,7 @@ import {
   createHttpLink,
 } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
-import DocumentPage from "./DocumentPage.tsx";
+import App from "./App.tsx";
 
 const client = new ApolloClient({
   link: setContext((_, { headers }) => ({
@@ -23,7 +23,7 @@ const client = new ApolloClient({
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ApolloProvider client={client}>
-      <DocumentPage />
+      <App />
     </ApolloProvider>
   </React.StrictMode>,
 );

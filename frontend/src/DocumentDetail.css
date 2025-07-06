@@ -1,0 +1,140 @@
+.document-detail-page {
+  padding: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.document-header {
+  margin-bottom: 30px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #007bff;
+  text-decoration: none;
+  margin-bottom: 20px;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.document-header h1 {
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.prompt-selector {
+  margin-bottom: 20px;
+}
+
+.prompt-selector label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.prompt-selector select {
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  min-width: 200px;
+}
+
+.document-content {
+  background-color: #f9f9f9;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.line-container {
+  margin-bottom: 20px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 20px;
+}
+
+.line-container:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.line-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+
+.line-text {
+  flex: 1;
+  margin: 0;
+  padding: 10px;
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.explain-button {
+  padding: 8px 16px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.explain-button:hover {
+  background-color: #218838;
+}
+
+.explain-button:disabled {
+  background-color: #6c757d;
+  cursor: not-allowed;
+}
+
+.explanations-container {
+  margin-top: 15px;
+}
+
+.explanations-container h4 {
+  margin-bottom: 10px;
+  color: #333;
+  font-size: 16px;
+}
+
+.explanation-box {
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 15px;
+  margin-bottom: 10px;
+  position: relative;
+}
+
+
+.delete-explanation-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.delete-explanation-button:hover {
+  background-color: #c82333;
+}

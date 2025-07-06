@@ -1,47 +1,65 @@
-import { describe, it, expect, vi } from "vitest";
-import userEvent from "@testing-library/user-event";
 import { render, screen } from "@testing-library/react";
-import DocumentListContainer from "./DocumentListContainer";
+import { BrowserRouter } from "react-router-dom";
+import { vi } from "vitest";
+import userEvent from "@testing-library/user-event";
+import DocumentDetail from "./DocumentDetail";
 import {
   useGetDocumentsQuery,
   useGetPromptsQuery,
   useExplainSelectionMutation,
-  useDeleteDocumentMutation,
   useDeleteExplanationMutation,
 } from "./generated/graphql";
+
+vi.mock("react-router-dom", async () => {
+  const actual = await vi.importActual("react-router-dom");
+  return {
+    ...actual,
+    useParams: vi.fn(),
+  };
+});
 
 vi.mock("./generated/graphql", () => ({
   useGetDocumentsQuery: vi.fn(),
   useGetPromptsQuery: vi.fn(),
   useExplainSelectionMutation: vi.fn(),
-  useDeleteDocumentMutation: vi.fn(),
   useDeleteExplanationMutation: vi.fn(),
+  GetDocumentsDocument: {},
 }));
 
-describe("DocumentListContainer", () => {
+const { useParams } = await import("react-router-dom");
+const mockUseParams = vi.mocked(useParams);
+
+const renderDocumentDetail = () => {
+  return render(
+    <BrowserRouter>
+      <DocumentDetail />
+    </BrowserRouter>,
+  );
+};
+
+describe("DocumentDetail", () => {
   beforeEach(() => {
+    mockUseParams.mockReturnValue({ id: "test-doc-id" });
+
     vi.mocked(useGetDocumentsQuery).mockReturnValue({
       loading: false,
       error: undefined,
       data: undefined,
     } as ReturnType<typeof useGetDocumentsQuery>);
+
     vi.mocked(useGetPromptsQuery).mockReturnValue({
       loading: false,
       error: undefined,
       data: undefined,
     } as ReturnType<typeof useGetPromptsQuery>);
+
     vi.mocked(useExplainSelectionMutation).mockReturnValue([
       vi.fn(),
       { loading: false, error: undefined, data: null } as ReturnType<
         typeof useExplainSelectionMutation
       >[1],
     ]);
-    vi.mocked(useDeleteDocumentMutation).mockReturnValue([
-      vi.fn(),
-      { loading: false, error: undefined, data: null } as ReturnType<
-        typeof useDeleteDocumentMutation
-      >[1],
-    ]);
+
     vi.mocked(useDeleteExplanationMutation).mockReturnValue([
       vi.fn(),
       { loading: false, error: undefined, data: null } as ReturnType<
@@ -50,25 +68,31 @@ describe("DocumentListContainer", () => {
     ]);
   });
 
-  it("displays loading state for prompts", () => {
+  test('shows "Loading…" when prompts are being loaded', () => {
     vi.mocked(useGetPromptsQuery).mockReturnValue({
       loading: true,
       error: undefined,
       data: undefined,
     } as ReturnType<typeof useGetPromptsQuery>);
 
+    renderDocumentDetail();
+
+    expect(screen.getByText("Loading…")).toBeInTheDocument();
+  });
+
+  test('shows "Loading…" when documents are being loaded', () => {
     vi.mocked(useGetDocumentsQuery).mockReturnValue({
       loading: true,
       error: undefined,
       data: undefined,
     } as ReturnType<typeof useGetDocumentsQuery>);
 
-    render(<DocumentListContainer />);
+    renderDocumentDetail();
 
-    expect(screen.getByText("Loading prompts…")).toBeInTheDocument();
+    expect(screen.getByText("Loading…")).toBeInTheDocument();
   });
 
-  it("displays loading state for documents", () => {
+  test("renders explain buttons for each line", () => {
     vi.mocked(useGetPromptsQuery).mockReturnValue({
       loading: false,
       error: undefined,
@@ -85,33 +109,6 @@ describe("DocumentListContainer", () => {
       },
     } as ReturnType<typeof useGetPromptsQuery>);
 
-    vi.mocked(useGetDocumentsQuery).mockReturnValue({
-      loading: true,
-      error: undefined,
-      data: undefined,
-    } as ReturnType<typeof useGetDocumentsQuery>);
-
-    render(<DocumentListContainer />);
-
-    expect(screen.getByText("Loading documents…")).toBeInTheDocument();
-  });
-
-  it("renders explain buttons", () => {
-    vi.mocked(useGetPromptsQuery).mockReturnValue({
-      loading: false,
-      error: undefined,
-      data: {
-        prompts: {
-          items: [
-            {
-              id: "0d59f895-c267-46b3-8d79-7fb86e0253f1",
-              title: "Test Prompt",
-              text: "Explain this document",
-            },
-          ],
-        },
-      },
-    } as ReturnType<typeof useGetPromptsQuery>);
     vi.mocked(useGetDocumentsQuery).mockReturnValue({
       loading: false,
       error: undefined,
@@ -119,7 +116,7 @@ describe("DocumentListContainer", () => {
         documents: {
           items: [
             {
-              id: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
+              id: "test-doc-id",
               title: "Test Document",
               content: "Line 1\nLine 2",
               explanations: { items: [] },
@@ -129,16 +126,12 @@ describe("DocumentListContainer", () => {
       },
     } as unknown as ReturnType<typeof useGetDocumentsQuery>);
 
-    const { container } = render(<DocumentListContainer />);
+    renderDocumentDetail();
 
-    expect(
-      container.outerHTML.match(
-        /<button class="explain-button">Explain<\/button>/g,
-      ),
-    ).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Explain" })).toHaveLength(2);
   });
 
-  it("calls explain mutation with start and end of line as arguments", async () => {
+  test("calls explain mutation with start and end of line as arguments", async () => {
     vi.mocked(useGetPromptsQuery).mockReturnValue({
       loading: false,
       error: undefined,
@@ -154,6 +147,7 @@ describe("DocumentListContainer", () => {
         },
       },
     } as ReturnType<typeof useGetPromptsQuery>);
+
     vi.mocked(useGetDocumentsQuery).mockReturnValue({
       loading: false,
       error: undefined,
@@ -161,7 +155,7 @@ describe("DocumentListContainer", () => {
         documents: {
           items: [
             {
-              id: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
+              id: "test-doc-id",
               title: "Test Document",
               content: "Line 1\nLine 2\nLine 3",
               explanations: { items: [] },
@@ -170,41 +164,48 @@ describe("DocumentListContainer", () => {
         },
       },
     } as unknown as ReturnType<typeof useGetDocumentsQuery>);
+
     const mockedExplainSelection = vi.fn();
     vi.mocked(useExplainSelectionMutation).mockReturnValue([
       mockedExplainSelection,
       {} as ReturnType<typeof useExplainSelectionMutation>[1],
     ]);
-    userEvent.setup();
 
-    render(<DocumentListContainer />);
-    await userEvent.click(screen.getAllByText("Explain")[0]);
-    await userEvent.click(screen.getAllByText("Explain")[1]);
-    await userEvent.click(screen.getAllByText("Explain")[2]);
+    const user = userEvent.setup();
+
+    renderDocumentDetail();
+
+    const explainButtons = screen.getAllByRole("button", { name: "Explain" });
+    await user.click(explainButtons[0]);
+    await user.click(explainButtons[1]);
+    await user.click(explainButtons[2]);
 
     expect(mockedExplainSelection).toHaveBeenCalledWith({
       variables: {
-        documentId: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
+        documentId: "test-doc-id",
         startPosition: 1,
         endPosition: 6,
         promptId: "0d59f895-c267-46b3-8d79-7fb86e0253f1",
       },
+      refetchQueries: [{ query: {} }],
     });
     expect(mockedExplainSelection).toHaveBeenCalledWith({
       variables: {
-        documentId: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
+        documentId: "test-doc-id",
+        startPosition: 8,
+        endPosition: 13,
+        promptId: "0d59f895-c267-46b3-8d79-7fb86e0253f1",
+      },
+      refetchQueries: [{ query: {} }],
+    });
+    expect(mockedExplainSelection).toHaveBeenCalledWith({
+      variables: {
+        documentId: "test-doc-id",
         startPosition: 15,
         endPosition: 20,
         promptId: "0d59f895-c267-46b3-8d79-7fb86e0253f1",
       },
-    });
-    expect(mockedExplainSelection).toHaveBeenCalledWith({
-      variables: {
-        documentId: "3642f355-01a3-4ecc-a160-8de296f0a3c7",
-        startPosition: 15,
-        endPosition: 20,
-        promptId: "0d59f895-c267-46b3-8d79-7fb86e0253f1",
-      },
+      refetchQueries: [{ query: {} }],
     });
   });
 });

@@ -1,26 +1,36 @@
 import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { FaArrowLeft } from "react-icons/fa";
 import "./DocumentUploader.css";
-import { useCreateDocumentMutation } from "./generated/graphql";
+import {
+  useCreateDocumentMutation,
+  GetDocumentsDocument,
+} from "./generated/graphql";
 
 const DocumentUploader = () => {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [message, setMessage] = useState("");
+  const navigate = useNavigate();
 
   const [createDocument, { loading }] = useCreateDocumentMutation();
 
   const handleUpload = async () => {
-    await createDocument({
-      variables: { title, content },
+    const result = await createDocument({
+      variables: { title: title || "Untitled Document", content },
+      refetchQueries: [{ query: GetDocumentsDocument }],
+      awaitRefetchQueries: true,
     });
-    setMessage("Document uploaded successfully");
-    setTitle("");
-    setContent("");
+    if (result.data?.createDocument) {
+      navigate(`/document/${result.data.createDocument.id}`);
+    }
   };
 
   return (
     <div className="document-uploader-container">
-      <h2>Upload Document</h2>
+      <Link to="/" className="back-link">
+        <FaArrowLeft /> Back to Documents
+      </Link>
+      <h1>Upload New Document</h1>
       <div className="form-group">
         <label htmlFor="title" className="form-label">
           Title (optional):
@@ -50,11 +60,10 @@ const DocumentUploader = () => {
       <button
         onClick={handleUpload}
         className="upload-button"
-        disabled={loading}
+        disabled={loading || !content.trim()}
       >
-        Upload
+        {loading ? "Uploading..." : "Upload"}
       </button>
-      {message && <p className="message">{message}</p>}
     </div>
   );
 };

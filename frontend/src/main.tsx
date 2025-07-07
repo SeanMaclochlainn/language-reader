@@ -14,7 +14,7 @@ const client = new ApolloClient({
   link: setContext((_, { headers }) => ({
     headers: {
       ...headers,
-      Authorization: `Token 63e69fb0de90ee6235c80fbb0c4404b8a4024213`,
+      Authorization: `Token ${import.meta.env.VITE_AUTH_TOKEN}`,
     },
   })).concat(createHttpLink({ uri: "http://localhost:8000/graphql/" })),
   cache: new InMemoryCache(),

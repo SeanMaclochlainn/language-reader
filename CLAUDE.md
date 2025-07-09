@@ -105,3 +105,7 @@ Text explanations are generated using OpenAI's GPT-4o model through the `OpenAIE
 - Customizable prompts for different explanation types
 - Text selection with start/end positions
 - Explanation persistence with document relationships
+
+## Development Best Practices
+
+- Always use pytest for python tests

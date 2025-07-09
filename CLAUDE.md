@@ -109,3 +109,7 @@ Text explanations are generated using OpenAI's GPT-4o model through the `OpenAIE
 ## Development Best Practices
 
 - Always use pytest for python tests
+
+## Import Guidelines
+
+- Use absolute imports rather than relative imports

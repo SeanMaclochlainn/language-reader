@@ -41,14 +41,22 @@ class Prompt(models.Model):
         return f"{self.text[:10]}..."
 
 
+class ExplanationStatus(models.TextChoices):
+    GENERATING = "generating"
+    COMPLETED = "completed"
+
+
 class Explanation(models.Model):
     uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
     document = models.ForeignKey(Document, on_delete=models.CASCADE)
-    content = models.TextField()
+    content = models.TextField(blank=True, null=True)
     start_position = models.IntegerField()
     end_position = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
     prompt = models.ForeignKey(Prompt, on_delete=models.CASCADE)
+    status = models.CharField(
+        max_length=20, choices=ExplanationStatus.choices, default=ExplanationStatus.GENERATING
+    )
 
     def natural_key(self) -> Tuple[str, ...]:
         return (str(self.uuid),)

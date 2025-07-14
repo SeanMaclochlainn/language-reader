@@ -22,6 +22,8 @@ run:
 	tmux send-keys -t dev:1 "direnv exec . django-admin runserver" C-m
 	tmux new-window -t dev:2
 	tmux send-keys -t dev:2 "cd ../frontend && npm run dev && exit" C-m
+	tmux new-window -t dev:3
+	tmux send-keys -t dev:3 "direnv exec . ./etc/run_worker.sh" C-m
 	tmux attach -t dev
 
 stop:

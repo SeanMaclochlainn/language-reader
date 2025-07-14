@@ -7,6 +7,7 @@ from django.shortcuts import render
 from graphql import (
     GraphQLArgument,
     GraphQLBoolean,
+    GraphQLEnumType,
     GraphQLField,
     GraphQLID,
     GraphQLInt,
@@ -22,8 +23,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
-from language_reader.core.explainer import OpenAIExplainer
-from language_reader.core.models import Document, Explanation, Prompt
+from language_reader.core.models import Document, Explanation, ExplanationStatus, Prompt
+from language_reader.core.tasks import populate_explanation
 
 
 def serialize_prompt(prompt: Prompt) -> Dict[str, Any]:
@@ -47,12 +48,18 @@ def serialize_document(doc: Document) -> Dict[str, Any]:
                     "startPosition": explanation.start_position,
                     "endPosition": explanation.end_position,
                     "prompt": serialize_prompt(explanation.prompt),
+                    "status": explanation.status,
                 }
                 for explanation in doc.explanation_set.all()
             ]
         },
     }
 
+
+GraphQLExplanationStatus = GraphQLEnumType(
+    "ExplanationStatus",
+    {name: value for name, value in ExplanationStatus.__members__.items()},
+)
 
 GraphQLPrompt = GraphQLObjectType(
     "Prompt",
@@ -82,9 +89,7 @@ GraphQLDocument = GraphQLObjectType(
                                             "Explanation",
                                             fields={
                                                 "id": GraphQLField(GraphQLNonNull(GraphQLID)),
-                                                "content": GraphQLField(
-                                                    GraphQLNonNull(GraphQLString)
-                                                ),
+                                                "content": GraphQLField(GraphQLString),
                                                 "startPosition": GraphQLField(
                                                     GraphQLNonNull(GraphQLInt)
                                                 ),
@@ -93,6 +98,9 @@ GraphQLDocument = GraphQLObjectType(
                                                 ),
                                                 "prompt": GraphQLField(
                                                     GraphQLNonNull(GraphQLPrompt)
+                                                ),
+                                                "status": GraphQLField(
+                                                    GraphQLNonNull(GraphQLExplanationStatus)
                                                 ),
                                             },
                                         )
@@ -108,7 +116,7 @@ GraphQLDocument = GraphQLObjectType(
 )
 
 
-def resolve_explain_document(
+def resolve_explain_selection(
     root: Any,
     info: GraphQLResolveInfo,
     documentId: str,
@@ -118,15 +126,17 @@ def resolve_explain_document(
 ) -> bool:
     document = Document.objects.get(uuid=documentId)
     prompt = Prompt.objects.get(uuid=promptId)
-    Explanation.objects.create(
+    explanation = Explanation.objects.create(
         document=document,
-        content=OpenAIExplainer().explain(
-            document.content[startPosition - 1 : endPosition], prompt.text
-        ),
+        content=None,
         start_position=startPosition,
         end_position=endPosition,
         prompt=prompt,
+        status=ExplanationStatus.GENERATING,
     )
+
+    populate_explanation.delay(explanation.uuid)
+
     return True
 
 
@@ -194,7 +204,7 @@ def generate_schema() -> GraphQLSchema:
                     "endPosition": GraphQLArgument(GraphQLNonNull(GraphQLInt)),
                     "promptId": GraphQLArgument(GraphQLNonNull(GraphQLID)),
                 },
-                resolve=resolve_explain_document,
+                resolve=resolve_explain_selection,
             ),
             "deleteExplanation": GraphQLField(
                 GraphQLNonNull(GraphQLBoolean),

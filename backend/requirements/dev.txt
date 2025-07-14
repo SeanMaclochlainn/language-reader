@@ -8,5 +8,6 @@ mypy
 types-setuptools
 django-stubs[compatible-mypy]
 djangorestframework-stubs[compatible-mypy]
+celery-types
 pytest-django
 pytest-mock

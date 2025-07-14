@@ -29,6 +29,7 @@ def test_documents_endpoint(db: None) -> None:
               content
               startPosition
               endPosition
+              status
               prompt{
                 id
                 text
@@ -53,6 +54,7 @@ def test_documents_endpoint(db: None) -> None:
                         "content": "Sample explanation",
                         "startPosition": 0,
                         "endPosition": 1,
+                        "status": "GENERATING",
                         "prompt": {
                             "id": str(prompt.uuid),
                             "text": prompt.text,

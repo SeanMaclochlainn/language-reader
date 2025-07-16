@@ -45,17 +45,23 @@ export type DocumentList = {
 
 export type Explanation = {
   __typename?: "Explanation";
-  content: Scalars["String"]["output"];
+  content?: Maybe<Scalars["String"]["output"]>;
   endPosition: Scalars["Int"]["output"];
   id: Scalars["ID"]["output"];
   prompt: Prompt;
   startPosition: Scalars["Int"]["output"];
+  status: ExplanationStatus;
 };
 
 export type ExplanationList = {
   __typename?: "ExplanationList";
   items: Array<Explanation>;
 };
+
+export enum ExplanationStatus {
+  Completed = "COMPLETED",
+  Generating = "GENERATING",
+}
 
 export type Mutation = {
   __typename?: "Mutation";
@@ -164,9 +170,10 @@ export type GetDocumentsQuery = {
         items: Array<{
           __typename?: "Explanation";
           id: string;
-          content: string;
+          content?: string | null;
           startPosition: number;
           endPosition: number;
+          status: ExplanationStatus;
         }>;
       };
     }>;
@@ -411,6 +418,7 @@ export const GetDocumentsDocument = gql`
             content
             startPosition
             endPosition
+            status
           }
         }
       }

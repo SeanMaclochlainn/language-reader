@@ -10,6 +10,7 @@ query GetDocuments {
           content
           startPosition
           endPosition
+          status
         }
       }
     }

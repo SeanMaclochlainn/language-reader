@@ -20,16 +20,22 @@ type ExplanationList {
 
 type Explanation {
   id: ID!
-  content: String!
+  content: String
   startPosition: Int!
   endPosition: Int!
   prompt: Prompt!
+  status: ExplanationStatus!
 }
 
 type Prompt {
   id: ID!
   title: String!
   text: String!
+}
+
+enum ExplanationStatus {
+  GENERATING
+  COMPLETED
 }
 
 type PromptList {

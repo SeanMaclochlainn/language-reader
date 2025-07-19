@@ -63,7 +63,7 @@ const createMockPromptsData = (
   }) as ReturnType<typeof useGetPromptsQuery>;
 
 const createMockDocumentsData = (
-  content = "Line 1",
+  content: string,
   explanations: Explanation[] = [],
 ) =>
   ({
@@ -201,21 +201,26 @@ describe("DocumentDetail", () => {
     });
   });
 
-  test("When the explain button is clicked, the button should display 'generating' and be disabled", async () => {
-    const mockedExplainSelection = vi.fn().mockResolvedValue({});
+  test("When an explanation is generating, the button should display 'Generating...' and be disabled", () => {
     vi.mocked(useGetPromptsQuery).mockReturnValue(createMockPromptsData());
-    vi.mocked(useGetDocumentsQuery).mockReturnValue(createMockDocumentsData());
-    vi.mocked(useExplainSelectionMutation).mockReturnValue([
-      mockedExplainSelection,
-      {} as ReturnType<typeof useExplainSelectionMutation>[1],
-    ]);
+    vi.mocked(useGetDocumentsQuery).mockReturnValue(
+      createMockDocumentsData("Line 1", [
+        {
+          id: "c2a14641-b5f8-4f74-ab30-278b3a206178",
+          content: null,
+          startPosition: 1,
+          endPosition: 6,
+          status: ExplanationStatus.Generating,
+          prompt: {
+            id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+            title: "Test Prompt",
+            text: "Explain this document",
+          },
+        },
+      ]),
+    );
 
     renderDocumentDetail();
-
-    const explainButton = screen.getByRole("button", { name: "Explain" });
-    expect(explainButton).not.toBeDisabled();
-
-    await userEvent.setup().click(explainButton);
 
     expect(
       screen.getByRole("button", { name: "Generating..." }),

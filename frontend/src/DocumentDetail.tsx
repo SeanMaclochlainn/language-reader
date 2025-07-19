@@ -31,8 +31,9 @@ const DocumentDetail = () => {
     loading: documentsLoading,
     error: documentsError,
     data: documentsData,
-    refetch: documentsRefetch,
-  } = useGetDocumentsQuery();
+  } = useGetDocumentsQuery({
+    pollInterval: 2000,
+  });
   const {
     loading: promptsLoading,
     error: promptsError,
@@ -41,9 +42,6 @@ const DocumentDetail = () => {
   const [explainDocument] = useExplainSelectionMutation();
   const [deleteExplanation] = useDeleteExplanationMutation();
   const [selectedPromptId, setSelectedPromptId] = useState<string>("");
-  const [processingExplanations, setProcessingExplanations] = useState<
-    Set<string>
-  >(new Set());
 
   if (documentsLoading || promptsLoading) return <p>Loading…</p>;
   if (documentsError)
@@ -78,36 +76,6 @@ const DocumentDetail = () => {
         promptId: selectedPromptId,
       },
     });
-
-    setProcessingExplanations((prev) => new Set(prev).add(line.lineKey));
-    startPolling(line.lineKey);
-  };
-
-  const startPolling = (lineKey: string) => {
-    const pollInterval = setInterval(() => {
-      documentsRefetch().then((result) => {
-        assert(result.data);
-        const updatedDoc = result.data.documents.items.find(
-          (doc) => doc.id === id,
-        );
-        assert(updatedDoc);
-        const [start, end] = lineKey.split("-").map(Number);
-        const explanation = updatedDoc.explanations.items.find(
-          (e) =>
-            e.startPosition === start &&
-            e.endPosition === end &&
-            e.status === ExplanationStatus.Completed,
-        );
-        if (explanation) {
-          clearInterval(pollInterval);
-          setProcessingExplanations((prev) => {
-            const newSet = new Set(prev);
-            newSet.delete(lineKey);
-            return newSet;
-          });
-        }
-      });
-    }, 2000);
   };
 
   return (
@@ -143,7 +111,12 @@ const DocumentDetail = () => {
               e.endPosition === line.end &&
               e.status === ExplanationStatus.Completed,
           );
-          const isGenerating = processingExplanations.has(line.lineKey);
+          const hasPendingExplanation = document.explanations.items.some(
+            (e) =>
+              e.startPosition === line.start &&
+              e.endPosition === line.end &&
+              e.status === ExplanationStatus.Generating,
+          );
 
           return (
             <div key={index} className="line-container">
@@ -152,9 +125,9 @@ const DocumentDetail = () => {
                 <button
                   className="explain-button"
                   onClick={() => handleExplain(line)}
-                  disabled={isGenerating}
+                  disabled={hasPendingExplanation}
                 >
-                  {isGenerating ? "Generating..." : "Explain"}
+                  {hasPendingExplanation ? "Generating..." : "Explain"}
                 </button>
               </div>
               {explanations.length > 0 && (

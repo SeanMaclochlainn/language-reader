@@ -1,0 +1,77 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    branches: [ master ]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    services:
+      postgres:
+        image: postgres
+        env:
+          POSTGRES_USER: seanadmin
+          POSTGRES_PASSWORD: letmein
+          POSTGRES_DB: language_reader
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+      
+      redis:
+        image: redis:alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+    
+    defaults:
+      run:
+        working-directory: backend
+    
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.13'
+        cache: "pip"
+        cache-dependency-path: |
+          requirements/dev.txt
+          requirements/main.txt
+
+    - name: Setup environment
+      run: make env
+
+    - name: Install dependencies
+      run: make install
+
+    - name: Lint
+      run: |
+        source venv/bin/activate
+        make lint
+
+    - name: Test
+      run: |
+        source venv/bin/activate
+        make test

@@ -11,3 +11,4 @@ djangorestframework-stubs[compatible-mypy]
 celery-types
 pytest-django
 pytest-mock
+awsebcli

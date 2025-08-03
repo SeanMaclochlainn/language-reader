@@ -11,6 +11,6 @@ import os
 
 from django.core.wsgi import get_wsgi_application
 
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "language_reader.settings")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "language_reader.site.settings")
 
 application = get_wsgi_application()

@@ -27,7 +27,9 @@ SECRET_KEY = "django-insecure-cj!k+23**4uxwsmb$(0s&i^y5(^gkr$1e$5t+)y#!x41^=9n+x
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS: List[str] = os.environ["ALLOWED_HOSTS"].split(",") if "ALLOWED_HOSTS" in os.environ else []
+ALLOWED_HOSTS: List[str] = (
+    os.environ["ALLOWED_HOSTS"].split(",") if "ALLOWED_HOSTS" in os.environ else []
+)
 
 
 # Application definition

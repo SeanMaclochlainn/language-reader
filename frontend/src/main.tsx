@@ -16,7 +16,11 @@ const client = new ApolloClient({
       ...headers,
       Authorization: `Token ${import.meta.env.VITE_AUTH_TOKEN}`,
     },
-  })).concat(createHttpLink({ uri: "http://localhost:8000/graphql/" })),
+  })).concat(
+    createHttpLink({
+      uri: `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/graphql/`,
+    }),
+  ),
   cache: new InMemoryCache(),
 });
 

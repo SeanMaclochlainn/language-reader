@@ -1,0 +1,10 @@
+branch-defaults:
+  default:
+    environment: language-reader-backend-prod
+  master:
+    environment: language-reader-backend-prod
+global:
+  application_name: language-reader-app
+  default_platform: Python 3.13
+  default_region: eu-west-1
+  workspace_type: Application

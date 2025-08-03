@@ -113,3 +113,8 @@ Text explanations are generated using OpenAI's GPT-4o model through the `OpenAIE
 ## Import Guidelines
 
 - Use absolute imports rather than relative imports
+
+
+## Elastic Beanstalk
+
+- The Elastic Beanstalk CLI binary (eb) is in the virtual environment in the backend directory. To run eb commands you need to append --profile AdministratorAccess-475822812687 to each command

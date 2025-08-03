@@ -109,6 +109,8 @@ Text explanations are generated using OpenAI's GPT-4o model through the `OpenAIE
 ## Development Best Practices
 
 - Always use pytest for python tests
+- Don't use test case clases
+- Don't overtest - when writing a test for something, a single test that fails without the code change is generally sufficient. Use the existing tests as inspiration for how the test should be written/formatted
 
 ## Import Guidelines
 

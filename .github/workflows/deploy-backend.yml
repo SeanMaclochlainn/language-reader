@@ -1,12 +1,8 @@
 name: Deploy Backend to AWS Elastic Beanstalk
 
 on:
-  push:
-    branches: [ master ]
-    paths:
-      - 'backend/**'
-      - 'backend/.ebextensions/**'
-      - 'backend/requirements/main.txt'
+  release:
+    types: [published]
   workflow_dispatch:
 
 env:

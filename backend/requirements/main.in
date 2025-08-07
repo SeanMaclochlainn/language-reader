@@ -10,3 +10,4 @@ dj-rest-auth
 # See: https://github.com/iMerica/dj-rest-auth/issues (multiple issues with allauth 65.x)
 django-allauth>=64.0.0,<65.0.0
 djangorestframework-simplejwt
+drf-spectacular

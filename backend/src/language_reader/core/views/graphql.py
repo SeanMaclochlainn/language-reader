@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
 from django.http import HttpResponse, HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import render
+from drf_spectacular.utils import extend_schema
 from graphql import (
     GraphQLArgument,
     GraphQLBoolean,
@@ -218,6 +219,7 @@ def generate_schema() -> GraphQLSchema:
     return GraphQLSchema(query=query, mutation=mutation)
 
 
+@extend_schema(exclude=True)
 class GraphQLView(APIView):
     http_method_names = ["get", "post", "options"]
     template_name = "graphql_playground.html"

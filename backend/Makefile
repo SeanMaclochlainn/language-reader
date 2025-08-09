@@ -23,3 +23,5 @@ fixup:
 	isort .
 	black --preview .
 
+rest-schema:
+	django-admin spectacular --file ../frontend/openapi.json --format openapi-json --validate

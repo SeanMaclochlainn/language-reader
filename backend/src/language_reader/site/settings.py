@@ -120,6 +120,8 @@ REST_FRAMEWORK = {
 
 REST_AUTH = {
     "USE_JWT": True,
+    "JWT_AUTH_COOKIE": "language-reader-auth",
+    "JWT_AUTH_REFRESH_COOKIE": "language-reader-refresh-token",
 }
 
 if "CORS_ALLOWED_ORIGINS" in os.environ:

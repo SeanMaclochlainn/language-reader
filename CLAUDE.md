@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a full-stack language learning application that allows users to upload documents, select text passages, and get AI-powered explanations using customizable prompts. The application consists of:
 
-- **Backend**: Django with GraphQL API using SQLite database
+- **Backend**: Django with GraphQL API using a PostgreSQL database
 - **Frontend**: React with TypeScript, Vite, and Apollo Client for GraphQL
 - **AI Integration**: OpenAI GPT-4o for text explanations
 
@@ -16,7 +16,7 @@ This is a full-stack language learning application that allows users to upload d
 - **Models**: Document, Prompt, Explanation with UUID-based identification
 - **GraphQL API**: Custom GraphQL schema with queries and mutations
 - **Explainer Pattern**: Abstract base class with OpenAI implementation
-- **Database**: SQLite with Django ORM
+- **Database**: PostgreSQL with Django ORM
 
 ### Frontend (React + TypeScript)
 - **GraphQL Client**: Apollo Client for data fetching
@@ -63,7 +63,7 @@ npm run lint
 npm run prettier
 
 # GraphQL code generation
-npm run generate-graphql
+npm run graphql:generate-types
 ```
 
 ## Key Files and Patterns
@@ -83,7 +83,7 @@ npm run generate-graphql
 
 - Uses Django's natural key system for consistent UUID-based fixtures
 - Fixtures are managed via `sync_fixtures` management command
-- Development database is SQLite in `backend/src/language_reader/db.sqlite3`
+- Development database runs in a docker postgres container
 
 ## Code Quality Standards
 
@@ -93,7 +93,7 @@ npm run generate-graphql
 
 ## GraphQL Integration
 
-The application uses a custom GraphQL implementation (not Django-GraphQL) with:
+The application uses the graphql_core pip package
 - Document CRUD operations
 - Prompt management
 - Text explanation generation with position tracking
@@ -106,15 +106,18 @@ Text explanations are generated using OpenAI's GPT-4o model through the `OpenAIE
 - Text selection with start/end positions
 - Explanation persistence with document relationships
 
-## Development Best Practices
+## Development tips
 
-- Always use pytest for python tests
-- Don't use test case clases
-- Don't overtest - when writing a test for something, a single test that fails without the code change is generally sufficient. Use the existing tests as inspiration for how the test should be written/formatted
+- Use `direnv exec . django-admin <command>` for all Django management commands
 
-## Import Guidelines
+## Coding style
 
 - Use absolute imports rather than relative imports
+- Only add comments when its not obvious what the code is doing
+- Code should be written concisely
+- Always use pytest for python tests
+- Don't use test case classes
+- Don't overtest - when writing a test for something, a single test that fails without the code change is generally sufficient. Use the existing tests as inspiration for how the test should be written/formatted
 
 
 ## Elastic Beanstalk

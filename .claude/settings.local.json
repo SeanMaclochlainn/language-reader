@@ -61,7 +61,14 @@
       "Bash(aws sts get-caller-identity:*)",
       "WebFetch(domain:github.com)",
       "Bash(black:*)",
-      "Bash(awk:*)"
+      "Bash(awk:*)",
+      "Bash(cat:*)",
+      "Bash(venv/bin/pip list:*)",
+      "Bash(pip show:*)",
+      "WebFetch(domain:docs.allauth.org)",
+      "Bash(direnv exec:*)",
+      "Bash(pip-compile:*)",
+      "Bash(curl:*)"
     ],
     "deny": []
   }

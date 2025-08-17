@@ -4,6 +4,7 @@ import DocumentDetail from "./DocumentDetail";
 import DocumentUploader from "./DocumentUploader";
 import { RegisterForm } from "./components/auth/RegisterForm";
 import { LoginForm } from "./components/auth/LoginForm";
+import { Layout } from "./components/Layout";
 import "./App.css";
 
 function App() {
@@ -13,9 +14,30 @@ function App() {
         <Routes>
           <Route path="/register" element={<RegisterForm />} />
           <Route path="/login" element={<LoginForm />} />
-          <Route path="/" element={<DocumentList />} />
-          <Route path="/document/:id" element={<DocumentDetail />} />
-          <Route path="/upload" element={<DocumentUploader />} />
+          <Route
+            path="/"
+            element={
+              <Layout>
+                <DocumentList />
+              </Layout>
+            }
+          />
+          <Route
+            path="/document/:id"
+            element={
+              <Layout>
+                <DocumentDetail />
+              </Layout>
+            }
+          />
+          <Route
+            path="/upload"
+            element={
+              <Layout>
+                <DocumentUploader />
+              </Layout>
+            }
+          />
         </Routes>
       </div>
     </Router>

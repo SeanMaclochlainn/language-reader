@@ -6,5 +6,7 @@ test("documents are viewable on homepage when registered", async ({ page }) => {
 
   await registerUser(page, testUser);
 
-  await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Language Reader" }),
+  ).toBeVisible();
 });

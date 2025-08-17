@@ -11,5 +11,7 @@ test("user can login", async ({ page }) => {
   await page.click('button[type="submit"]');
 
   await expect(page).toHaveURL("/");
-  await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Language Reader" }),
+  ).toBeVisible();
 });

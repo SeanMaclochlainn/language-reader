@@ -1,8 +1,9 @@
 import { expect, Page } from "@playwright/test";
+import { randomUUID } from "crypto";
 
 export function createTestUser() {
   return {
-    email: `test_${Date.now()}@example.com`,
+    email: `test_${randomUUID()}@example.com`,
     password: "SecureTestPassword123!",
   };
 }

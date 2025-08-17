@@ -44,9 +44,8 @@ const DocumentDetail = () => {
   const [selectedPromptId, setSelectedPromptId] = useState<string>("");
 
   if (documentsLoading || promptsLoading) return <p>Loading…</p>;
-  if (documentsError)
-    return <p>Error loading document: {documentsError.message}</p>;
-  if (promptsError) return <p>Error loading prompts: {promptsError.message}</p>;
+  if (documentsError) return <p>Error loading document. Please try again</p>;
+  if (promptsError) return <p>Error loading prompts. Please try again</p>;
   assert(documentsData);
   assert(promptsData);
 

@@ -13,7 +13,9 @@ const DocumentList = () => {
   const [deleteDocument] = useDeleteDocumentMutation();
 
   if (loading) return <p>Loading documents…</p>;
-  if (error) return <p>Error loading documents: {error.message}</p>;
+  if (error) {
+    return <p>Error loading documents. Please try again</p>;
+  }
   assert(data);
 
   const handleDelete = (docId: string) => {

@@ -2,6 +2,15 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "allow": [
+      "WebFetch(domain:localhost)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:stackoverflow.com)",
+      "WebFetch(domain:docs.aws.amazon.com)",
+      "WebFetch(domain:docs.allauth.org)",
+      "WebFetch(domain:www.apollographql.com)",
+      "WebFetch(domain:heyapi.vercel.app)",
+      "WebFetch(domain:heyapi.dev)",
+      "WebFetch(domain:vitest.dev)",
       "Bash(npm run lint)",
       "Bash(npm run dev:*)",
       "Bash(npm run build:*)",
@@ -21,7 +30,6 @@
       "Bash(git stash show:*)",
       "Bash(npx vitest run:*)",
       "Bash(./node_modules/.bin/vitest:*)",
-      "WebFetch(domain:localhost)",
       "Bash(npm run prettier:check:*)",
       "Bash(ls:*)",
       "Bash(npm run prettier:*)",
@@ -50,8 +58,6 @@
       "Bash(aws elasticbeanstalk request-environment-info:*)",
       "Bash(aws elasticbeanstalk retrieve-environment-info:*)",
       "Bash(git check-ignore:*)",
-      "WebFetch(domain:stackoverflow.com)",
-      "WebFetch(domain:docs.aws.amazon.com)",
       "Bash(aws elasticbeanstalk describe-platform-version:*)",
       "Bash(aws elasticbeanstalk list-platform-versions:*)",
       "Bash(aws elasticbeanstalk describe-environment-health:*)",
@@ -59,17 +65,21 @@
       "Bash(aws elasticbeanstalk describe-configuration-settings:*)",
       "Bash(aws elasticbeanstalk abort-environment-update:*)",
       "Bash(aws sts get-caller-identity:*)",
-      "WebFetch(domain:github.com)",
       "Bash(black:*)",
       "Bash(awk:*)",
       "Bash(cat:*)",
       "Bash(venv/bin/pip list:*)",
       "Bash(pip show:*)",
-      "WebFetch(domain:docs.allauth.org)",
       "Bash(direnv exec:*)",
       "Bash(pip-compile:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "Bash(mkdir:*)",
+      "WebSearch",
+      "Bash(docker compose down:*)",
+      "Bash(npm run:*)",
+      "Bash(mv:*)"
     ],
-    "deny": []
+    "deny": [],
+    "defaultMode": "acceptEdits"
   }
 }

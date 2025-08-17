@@ -15,13 +15,10 @@ import App from "./App.tsx";
 export const apolloClient = new ApolloClient({
   link: setContext((_, { headers }) => {
     const token = getAuthToken();
-    if (!token) {
-      throw new Error("No auth token found in localStorage.");
-    }
     return {
       headers: {
         ...headers,
-        Authorization: `Bearer ${token}`,
+        ...(token && { Authorization: `Bearer ${token}` }),
       },
     };
   }).concat(

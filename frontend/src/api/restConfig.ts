@@ -5,7 +5,7 @@ client.setConfig({
   baseUrl: import.meta.env.VITE_API_URL,
 });
 
-client.interceptors.request.use((request, _) => {
+client.interceptors.request.use((request) => {
   const token = getAuthToken();
   if (token) {
     request.headers.set("Authorization", `Bearer ${token}`);

@@ -19,3 +19,8 @@ export async function registerUser(
   await page.click('button[type="submit"]');
   await expect(page).toHaveURL("/");
 }
+
+export async function logout(page: Page) {
+  await page.click('button:has-text("Logout")');
+  await expect(page).toHaveURL("/login");
+}

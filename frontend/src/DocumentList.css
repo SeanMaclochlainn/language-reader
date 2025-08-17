@@ -2,8 +2,21 @@
   padding: 20px;
 }
 
-.document-list-page h1 {
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 20px;
+}
+
+.header h1 {
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
 }
 
 .upload-link {
@@ -13,7 +26,6 @@
   color: white;
   text-decoration: none;
   border-radius: 5px;
-  margin-bottom: 20px;
 }
 
 .upload-link:hover {

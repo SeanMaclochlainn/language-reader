@@ -5,6 +5,7 @@ import {
   useDeleteDocumentMutation,
   GetDocumentsDocument,
 } from "./generated/graphql";
+import { LogoutButton } from "./components/auth/LogoutButton";
 import { assert } from "./utils";
 import "./DocumentList.css";
 
@@ -27,10 +28,15 @@ const DocumentList = () => {
 
   return (
     <div className="document-list-page">
-      <h1>Documents</h1>
-      <Link to="/upload" className="upload-link">
-        Upload New Document
-      </Link>
+      <div className="header">
+        <h1>Documents</h1>
+        <div className="header-actions">
+          <Link to="/upload" className="upload-link">
+            Upload New Document
+          </Link>
+          <LogoutButton />
+        </div>
+      </div>
       <div className="document-list">
         {data.documents.items.map((doc) => (
           <div key={doc.id} className="document-item">

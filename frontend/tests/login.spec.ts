@@ -1,16 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { createTestUser, registerUser } from "./helpers/auth";
+import { createTestUser, registerUser, logout } from "./helpers/auth";
 
 test("user can login", async ({ page }) => {
   const testUser = createTestUser();
-
   await registerUser(page, testUser);
-
-  // TODO use logout once added
-  await page.evaluate(() => localStorage.removeItem("authToken"));
-
-  await page.goto("/login");
-  await expect(page.locator("h2")).toContainText("Sign In");
+  await logout(page);
 
   await page.fill('input[name="email"]', testUser.email);
   await page.fill('input[name="password"]', testUser.password);

@@ -12,7 +12,7 @@ import { setContext } from "@apollo/client/link/context";
 import { getAuthToken } from "./api/auth";
 import App from "./App.tsx";
 
-const client = new ApolloClient({
+export const apolloClient = new ApolloClient({
   link: setContext((_, { headers }) => {
     const token = getAuthToken();
     if (!token) {
@@ -32,7 +32,7 @@ const client = new ApolloClient({
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <ApolloProvider client={client}>
+    <ApolloProvider client={apolloClient}>
       <App />
     </ApolloProvider>
   </React.StrictMode>,

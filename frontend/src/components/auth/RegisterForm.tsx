@@ -1,13 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authRegistrationCreate } from "../../generated/rest/sdk.gen";
-import type { RegisterRequest } from "../../generated/rest/types.gen";
 import "./RegisterForm.css";
 
 export function RegisterForm() {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState<RegisterRequest>({
-    username: "",
+  const [formData, setFormData] = useState({
     email: "",
     password1: "",
     password2: "",
@@ -15,7 +13,7 @@ export function RegisterForm() {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData((prev: RegisterRequest) => ({
+    setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
@@ -24,7 +22,10 @@ export function RegisterForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const response = await authRegistrationCreate({
-      body: formData,
+      body: {
+        ...formData,
+        username: formData.email, // Use email as username
+      },
       throwOnError: true,
     });
     localStorage.setItem("authToken", response.data.access);
@@ -34,18 +35,6 @@ export function RegisterForm() {
   return (
     <form onSubmit={handleSubmit} className="register-form">
       <h2>Create Account</h2>
-
-      <div className="form-group">
-        <label htmlFor="username">Username</label>
-        <input
-          id="username"
-          name="username"
-          type="text"
-          value={formData.username}
-          onChange={handleInputChange}
-          required
-        />
-      </div>
 
       <div className="form-group">
         <label htmlFor="email">Email</label>

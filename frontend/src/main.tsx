@@ -9,11 +9,12 @@ import {
   createHttpLink,
 } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
+import { getAuthToken } from "./api/auth";
 import App from "./App.tsx";
 
 const client = new ApolloClient({
   link: setContext((_, { headers }) => {
-    const token = localStorage.getItem("authToken");
+    const token = getAuthToken();
     if (!token) {
       throw new Error("No auth token found in localStorage.");
     }

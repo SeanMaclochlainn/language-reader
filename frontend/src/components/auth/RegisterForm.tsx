@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authRegistrationCreate } from "../../generated/rest/sdk.gen";
+import { setAuthToken } from "../../api/auth";
 import "./RegisterForm.css";
 
 export function RegisterForm() {
@@ -28,7 +29,7 @@ export function RegisterForm() {
       },
       throwOnError: true,
     });
-    localStorage.setItem("authToken", response.data.access);
+    setAuthToken(response.data.access);
     navigate("/");
   };
 
@@ -73,6 +74,10 @@ export function RegisterForm() {
       </div>
 
       <button type="submit">Register</button>
+
+      <div className="auth-link">
+        Already have an account? <a href="/login">Sign in</a>
+      </div>
     </form>
   );
 }

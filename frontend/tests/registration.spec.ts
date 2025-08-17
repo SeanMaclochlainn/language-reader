@@ -2,7 +2,6 @@ import { test, expect } from "@playwright/test";
 
 test("documents are viewable on homepage when registered", async ({ page }) => {
   const testUser = {
-    username: `testuser_${Date.now()}`,
     email: `test_${Date.now()}@example.com`,
     password: "SecureTestPassword123!",
   };
@@ -11,7 +10,6 @@ test("documents are viewable on homepage when registered", async ({ page }) => {
 
   await expect(page.locator("h2")).toContainText("Create Account");
 
-  await page.fill('input[name="username"]', testUser.username);
   await page.fill('input[name="email"]', testUser.email);
   await page.fill('input[name="password1"]', testUser.password);
   await page.fill('input[name="password2"]', testUser.password);

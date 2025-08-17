@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
+import "./api/restConfig";
 import {
   ApolloClient,
   InMemoryCache,
@@ -11,15 +12,19 @@ import { setContext } from "@apollo/client/link/context";
 import App from "./App.tsx";
 
 const client = new ApolloClient({
-  link: setContext((_, { headers }) => ({
-    headers: {
-      ...headers,
-      Authorization: `Token ${import.meta.env.VITE_AUTH_TOKEN}`,
-    },
-  })).concat(
-    createHttpLink({
-      uri: `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/graphql/`,
-    }),
+  link: setContext((_, { headers }) => {
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      throw new Error("No auth token found in localStorage.");
+    }
+    return {
+      headers: {
+        ...headers,
+        Authorization: `Bearer ${token}`,
+      },
+    };
+  }).concat(
+    createHttpLink({ uri: `${import.meta.env.VITE_API_URL}/graphql/` }),
   ),
   cache: new InMemoryCache(),
 });

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authRegistrationCreate } from "../../generated/rest/sdk.gen";
-import { setAuthToken } from "../../api/auth";
+import { startAuthSession } from "../../api/auth";
 import "./RegisterForm.css";
 
 export function RegisterForm() {
@@ -25,11 +25,11 @@ export function RegisterForm() {
     const response = await authRegistrationCreate({
       body: {
         ...formData,
-        username: formData.email, // Use email as username
+        username: formData.email,
       },
       throwOnError: true,
     });
-    setAuthToken(response.data.access);
+    startAuthSession(response.data.access, response.data.refresh);
     navigate("/");
   };
 

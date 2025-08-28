@@ -9,8 +9,10 @@ import {
   createHttpLink,
 } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
-import { getAuthToken } from "./api/auth";
+import { getAuthToken, initAuth } from "./api/auth";
 import App from "./App.tsx";
+
+initAuth();
 
 export const apolloClient = new ApolloClient({
   link: setContext((_, { headers }) => {

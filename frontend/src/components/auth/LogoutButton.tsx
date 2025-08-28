@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { clearAuthToken } from "../../api/auth";
+import { clearAuthSession } from "../../api/auth";
 import { apolloClient } from "../../main";
 import "./LogoutButton.css";
 
@@ -7,7 +7,7 @@ export function LogoutButton() {
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    clearAuthToken();
+    clearAuthSession();
     await apolloClient.clearStore();
     navigate("/login");
   };

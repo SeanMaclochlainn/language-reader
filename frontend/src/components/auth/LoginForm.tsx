@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authLoginCreate } from "../../generated/rest/sdk.gen";
-import { setAuthToken } from "../../api/auth";
+import { startAuthSession } from "../../api/auth";
 import "./LoginForm.css";
 
 export function LoginForm() {
@@ -28,7 +28,7 @@ export function LoginForm() {
       },
       throwOnError: true,
     });
-    setAuthToken(response.data.access);
+    startAuthSession(response.data.access, response.data.refresh);
     navigate("/");
   };
 

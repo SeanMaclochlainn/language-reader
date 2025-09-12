@@ -15,3 +15,17 @@ test("user can login", async ({ page }) => {
     page.getByRole("heading", { name: "Language Reader" }),
   ).toBeVisible();
 });
+
+test("shows an error for wrong credentials", async ({ page }) => {
+  await page.goto("/login");
+
+  await page.fill('input[name="email"]', "nonexistent@example.com");
+  await page.fill('input[name="password"]', "WrongPassword!123");
+  await page.click('button[type="submit"]');
+
+  await expect(page).toHaveURL(/\/login\/?$/);
+
+  await expect(page.getByRole("alert")).toContainText(
+    "Unable to log in with provided credentials.",
+  );
+});

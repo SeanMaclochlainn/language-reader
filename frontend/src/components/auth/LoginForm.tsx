@@ -4,6 +4,16 @@ import { authLoginCreate } from "../../generated/rest/sdk.gen";
 import { startAuthSession } from "../../api/auth";
 import "./LoginForm.css";
 
+type WithSingleNonFieldError = { non_field_errors: [string] };
+
+const hasSingleNonFieldError = (v: unknown): v is WithSingleNonFieldError => {
+  if (typeof v !== "object" || v === null || !("non_field_errors" in v)) {
+    return false;
+  }
+  const nfe = (v as Record<string, unknown>).non_field_errors;
+  return Array.isArray(nfe) && nfe.length === 1 && typeof nfe[0] === "string";
+};
+
 export function LoginForm() {
   const navigate = useNavigate();
   const GENERIC_LOGIN_ERROR = "We couldn't sign you in. Please try again.";
@@ -13,15 +23,6 @@ export function LoginForm() {
   });
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  type WithSingleNonFieldError = { non_field_errors: [string] };
-  const hasSingleNonFieldError = (v: unknown): v is WithSingleNonFieldError => {
-    if (typeof v !== "object" || v === null || !("non_field_errors" in v)) {
-      return false;
-    }
-    const nfe = (v as Record<string, unknown>).non_field_errors;
-    return Array.isArray(nfe) && nfe.length === 1 && typeof nfe[0] === "string";
-  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;

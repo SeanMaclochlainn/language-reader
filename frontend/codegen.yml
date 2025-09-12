@@ -6,3 +6,8 @@ generates:
       - "typescript"
       - "typescript-operations"
       - "typescript-react-apollo"
+    config:
+      apolloReactHooksImportFrom: "@apollo/client/react"
+      apolloReactCommonImportFrom: "@apollo/client/react"
+      withMutationFn: false
+      withMutationOptionsType: false

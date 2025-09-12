@@ -1,5 +1,6 @@
 import { gql } from "@apollo/client";
-import * as Apollo from "@apollo/client";
+import * as ApolloReactCommon from "@apollo/client/react";
+import * as ApolloReactHooks from "@apollo/client/react";
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = {
@@ -204,10 +205,6 @@ export const CreateDocumentDocument = gql`
     }
   }
 `;
-export type CreateDocumentMutationFn = Apollo.MutationFunction<
-  CreateDocumentMutation,
-  CreateDocumentMutationVariables
->;
 
 /**
  * __useCreateDocumentMutation__
@@ -228,13 +225,13 @@ export type CreateDocumentMutationFn = Apollo.MutationFunction<
  * });
  */
 export function useCreateDocumentMutation(
-  baseOptions?: Apollo.MutationHookOptions<
+  baseOptions?: ApolloReactHooks.MutationHookOptions<
     CreateDocumentMutation,
     CreateDocumentMutationVariables
   >,
 ) {
   const options = { ...defaultOptions, ...baseOptions };
-  return Apollo.useMutation<
+  return ApolloReactHooks.useMutation<
     CreateDocumentMutation,
     CreateDocumentMutationVariables
   >(CreateDocumentDocument, options);
@@ -243,11 +240,7 @@ export type CreateDocumentMutationHookResult = ReturnType<
   typeof useCreateDocumentMutation
 >;
 export type CreateDocumentMutationResult =
-  Apollo.MutationResult<CreateDocumentMutation>;
-export type CreateDocumentMutationOptions = Apollo.BaseMutationOptions<
-  CreateDocumentMutation,
-  CreateDocumentMutationVariables
->;
+  ApolloReactCommon.MutationResult<CreateDocumentMutation>;
 export const ExplainSelectionDocument = gql`
   mutation ExplainSelection(
     $documentId: ID!
@@ -263,10 +256,6 @@ export const ExplainSelectionDocument = gql`
     )
   }
 `;
-export type ExplainSelectionMutationFn = Apollo.MutationFunction<
-  ExplainSelectionMutation,
-  ExplainSelectionMutationVariables
->;
 
 /**
  * __useExplainSelectionMutation__
@@ -289,13 +278,13 @@ export type ExplainSelectionMutationFn = Apollo.MutationFunction<
  * });
  */
 export function useExplainSelectionMutation(
-  baseOptions?: Apollo.MutationHookOptions<
+  baseOptions?: ApolloReactHooks.MutationHookOptions<
     ExplainSelectionMutation,
     ExplainSelectionMutationVariables
   >,
 ) {
   const options = { ...defaultOptions, ...baseOptions };
-  return Apollo.useMutation<
+  return ApolloReactHooks.useMutation<
     ExplainSelectionMutation,
     ExplainSelectionMutationVariables
   >(ExplainSelectionDocument, options);
@@ -304,20 +293,12 @@ export type ExplainSelectionMutationHookResult = ReturnType<
   typeof useExplainSelectionMutation
 >;
 export type ExplainSelectionMutationResult =
-  Apollo.MutationResult<ExplainSelectionMutation>;
-export type ExplainSelectionMutationOptions = Apollo.BaseMutationOptions<
-  ExplainSelectionMutation,
-  ExplainSelectionMutationVariables
->;
+  ApolloReactCommon.MutationResult<ExplainSelectionMutation>;
 export const DeleteDocumentDocument = gql`
   mutation DeleteDocument($id: ID!) {
     deleteDocument(id: $id)
   }
 `;
-export type DeleteDocumentMutationFn = Apollo.MutationFunction<
-  DeleteDocumentMutation,
-  DeleteDocumentMutationVariables
->;
 
 /**
  * __useDeleteDocumentMutation__
@@ -337,13 +318,13 @@ export type DeleteDocumentMutationFn = Apollo.MutationFunction<
  * });
  */
 export function useDeleteDocumentMutation(
-  baseOptions?: Apollo.MutationHookOptions<
+  baseOptions?: ApolloReactHooks.MutationHookOptions<
     DeleteDocumentMutation,
     DeleteDocumentMutationVariables
   >,
 ) {
   const options = { ...defaultOptions, ...baseOptions };
-  return Apollo.useMutation<
+  return ApolloReactHooks.useMutation<
     DeleteDocumentMutation,
     DeleteDocumentMutationVariables
   >(DeleteDocumentDocument, options);
@@ -352,20 +333,12 @@ export type DeleteDocumentMutationHookResult = ReturnType<
   typeof useDeleteDocumentMutation
 >;
 export type DeleteDocumentMutationResult =
-  Apollo.MutationResult<DeleteDocumentMutation>;
-export type DeleteDocumentMutationOptions = Apollo.BaseMutationOptions<
-  DeleteDocumentMutation,
-  DeleteDocumentMutationVariables
->;
+  ApolloReactCommon.MutationResult<DeleteDocumentMutation>;
 export const DeleteExplanationDocument = gql`
   mutation DeleteExplanation($id: ID!) {
     deleteExplanation(id: $id)
   }
 `;
-export type DeleteExplanationMutationFn = Apollo.MutationFunction<
-  DeleteExplanationMutation,
-  DeleteExplanationMutationVariables
->;
 
 /**
  * __useDeleteExplanationMutation__
@@ -385,13 +358,13 @@ export type DeleteExplanationMutationFn = Apollo.MutationFunction<
  * });
  */
 export function useDeleteExplanationMutation(
-  baseOptions?: Apollo.MutationHookOptions<
+  baseOptions?: ApolloReactHooks.MutationHookOptions<
     DeleteExplanationMutation,
     DeleteExplanationMutationVariables
   >,
 ) {
   const options = { ...defaultOptions, ...baseOptions };
-  return Apollo.useMutation<
+  return ApolloReactHooks.useMutation<
     DeleteExplanationMutation,
     DeleteExplanationMutationVariables
   >(DeleteExplanationDocument, options);
@@ -400,11 +373,7 @@ export type DeleteExplanationMutationHookResult = ReturnType<
   typeof useDeleteExplanationMutation
 >;
 export type DeleteExplanationMutationResult =
-  Apollo.MutationResult<DeleteExplanationMutation>;
-export type DeleteExplanationMutationOptions = Apollo.BaseMutationOptions<
-  DeleteExplanationMutation,
-  DeleteExplanationMutationVariables
->;
+  ApolloReactCommon.MutationResult<DeleteExplanationMutation>;
 export const GetDocumentsDocument = gql`
   query GetDocuments {
     documents {
@@ -442,45 +411,45 @@ export const GetDocumentsDocument = gql`
  * });
  */
 export function useGetDocumentsQuery(
-  baseOptions?: Apollo.QueryHookOptions<
+  baseOptions?: ApolloReactHooks.QueryHookOptions<
     GetDocumentsQuery,
     GetDocumentsQueryVariables
   >,
 ) {
   const options = { ...defaultOptions, ...baseOptions };
-  return Apollo.useQuery<GetDocumentsQuery, GetDocumentsQueryVariables>(
-    GetDocumentsDocument,
-    options,
-  );
+  return ApolloReactHooks.useQuery<
+    GetDocumentsQuery,
+    GetDocumentsQueryVariables
+  >(GetDocumentsDocument, options);
 }
 export function useGetDocumentsLazyQuery(
-  baseOptions?: Apollo.LazyQueryHookOptions<
+  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
     GetDocumentsQuery,
     GetDocumentsQueryVariables
   >,
 ) {
   const options = { ...defaultOptions, ...baseOptions };
-  return Apollo.useLazyQuery<GetDocumentsQuery, GetDocumentsQueryVariables>(
-    GetDocumentsDocument,
-    options,
-  );
+  return ApolloReactHooks.useLazyQuery<
+    GetDocumentsQuery,
+    GetDocumentsQueryVariables
+  >(GetDocumentsDocument, options);
 }
 export function useGetDocumentsSuspenseQuery(
   baseOptions?:
-    | Apollo.SkipToken
-    | Apollo.SuspenseQueryHookOptions<
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
         GetDocumentsQuery,
         GetDocumentsQueryVariables
       >,
 ) {
   const options =
-    baseOptions === Apollo.skipToken
+    baseOptions === ApolloReactHooks.skipToken
       ? baseOptions
       : { ...defaultOptions, ...baseOptions };
-  return Apollo.useSuspenseQuery<GetDocumentsQuery, GetDocumentsQueryVariables>(
-    GetDocumentsDocument,
-    options,
-  );
+  return ApolloReactHooks.useSuspenseQuery<
+    GetDocumentsQuery,
+    GetDocumentsQueryVariables
+  >(GetDocumentsDocument, options);
 }
 export type GetDocumentsQueryHookResult = ReturnType<
   typeof useGetDocumentsQuery
@@ -491,7 +460,7 @@ export type GetDocumentsLazyQueryHookResult = ReturnType<
 export type GetDocumentsSuspenseQueryHookResult = ReturnType<
   typeof useGetDocumentsSuspenseQuery
 >;
-export type GetDocumentsQueryResult = Apollo.QueryResult<
+export type GetDocumentsQueryResult = ApolloReactCommon.QueryResult<
   GetDocumentsQuery,
   GetDocumentsQueryVariables
 >;
@@ -523,45 +492,45 @@ export const GetPromptsDocument = gql`
  * });
  */
 export function useGetPromptsQuery(
-  baseOptions?: Apollo.QueryHookOptions<
+  baseOptions?: ApolloReactHooks.QueryHookOptions<
     GetPromptsQuery,
     GetPromptsQueryVariables
   >,
 ) {
   const options = { ...defaultOptions, ...baseOptions };
-  return Apollo.useQuery<GetPromptsQuery, GetPromptsQueryVariables>(
+  return ApolloReactHooks.useQuery<GetPromptsQuery, GetPromptsQueryVariables>(
     GetPromptsDocument,
     options,
   );
 }
 export function useGetPromptsLazyQuery(
-  baseOptions?: Apollo.LazyQueryHookOptions<
+  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
     GetPromptsQuery,
     GetPromptsQueryVariables
   >,
 ) {
   const options = { ...defaultOptions, ...baseOptions };
-  return Apollo.useLazyQuery<GetPromptsQuery, GetPromptsQueryVariables>(
-    GetPromptsDocument,
-    options,
-  );
+  return ApolloReactHooks.useLazyQuery<
+    GetPromptsQuery,
+    GetPromptsQueryVariables
+  >(GetPromptsDocument, options);
 }
 export function useGetPromptsSuspenseQuery(
   baseOptions?:
-    | Apollo.SkipToken
-    | Apollo.SuspenseQueryHookOptions<
+    | ApolloReactHooks.SkipToken
+    | ApolloReactHooks.SuspenseQueryHookOptions<
         GetPromptsQuery,
         GetPromptsQueryVariables
       >,
 ) {
   const options =
-    baseOptions === Apollo.skipToken
+    baseOptions === ApolloReactHooks.skipToken
       ? baseOptions
       : { ...defaultOptions, ...baseOptions };
-  return Apollo.useSuspenseQuery<GetPromptsQuery, GetPromptsQueryVariables>(
-    GetPromptsDocument,
-    options,
-  );
+  return ApolloReactHooks.useSuspenseQuery<
+    GetPromptsQuery,
+    GetPromptsQueryVariables
+  >(GetPromptsDocument, options);
 }
 export type GetPromptsQueryHookResult = ReturnType<typeof useGetPromptsQuery>;
 export type GetPromptsLazyQueryHookResult = ReturnType<
@@ -570,7 +539,7 @@ export type GetPromptsLazyQueryHookResult = ReturnType<
 export type GetPromptsSuspenseQueryHookResult = ReturnType<
   typeof useGetPromptsSuspenseQuery
 >;
-export type GetPromptsQueryResult = Apollo.QueryResult<
+export type GetPromptsQueryResult = ApolloReactCommon.QueryResult<
   GetPromptsQuery,
   GetPromptsQueryVariables
 >;

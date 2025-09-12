@@ -21,7 +21,7 @@
     "rest:generate-types": "openapi-ts -i openapi.json -o src/generated/rest"
   },
   "dependencies": {
-    "@apollo/client": "^3.12.9",
+    "@apollo/client": "^4.0.4",
     "graphql": "^16.10.0",
     "html-react-parser": "^5.2.3",
     "react": "^18.2.0",

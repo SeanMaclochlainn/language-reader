@@ -11,3 +11,4 @@ dj-rest-auth
 django-allauth>=64.0.0,<65.0.0
 djangorestframework-simplejwt
 drf-spectacular
+requests

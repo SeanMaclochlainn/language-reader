@@ -16,6 +16,7 @@
     "test:e2e": "docker compose run --rm playwright",
     "check": "npm run lint && npm run prettier:check && npm run typecheck && npm test",
     "commit": "npm run prettier && npm run lint && npm run typecheck && npm test",
+    "commit:full": "npm run commit && npm run test:e2e",
     "graphql:generate-types": "npx graphql-codegen",
     "rest:generate-types": "openapi-ts -i openapi.json -o src/generated/rest"
   },

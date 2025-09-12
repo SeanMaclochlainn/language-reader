@@ -28,7 +28,11 @@ describe("LoginForm", () => {
     const access = makeAccessToken();
     const refresh = "refresh-token";
 
-    mockAuthLoginCreate.mockResolvedValue({ data: { access, refresh } });
+    mockAuthLoginCreate.mockResolvedValue({
+      data: { access, refresh },
+      error: undefined,
+      response: new Response(null, { status: 200 }),
+    });
 
     render(<LoginForm />);
 

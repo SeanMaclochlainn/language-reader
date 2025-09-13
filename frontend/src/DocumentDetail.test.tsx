@@ -3,14 +3,12 @@ import { BrowserRouter } from "react-router-dom";
 import { vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import DocumentDetail from "./DocumentDetail";
-
+import { useQuery, useMutation } from "@apollo/client/react";
 import {
-  useGetDocumentsQuery,
-  useGetPromptsQuery,
-  useExplainSelectionMutation,
-  useDeleteExplanationMutation,
   Explanation,
   ExplanationStatus,
+  GetDocumentsDocument,
+  GetPromptsDocument,
 } from "./generated/graphql";
 
 vi.mock("react-router-dom", async () => {
@@ -21,14 +19,12 @@ vi.mock("react-router-dom", async () => {
   };
 });
 
-vi.mock("./generated/graphql", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./generated/graphql")>();
+vi.mock("@apollo/client/react", async () => {
+  const actual = await vi.importActual("@apollo/client/react");
   return {
     ...actual,
-    useGetDocumentsQuery: vi.fn(),
-    useGetPromptsQuery: vi.fn(),
-    useExplainSelectionMutation: vi.fn(),
-    useDeleteExplanationMutation: vi.fn(),
+    useQuery: vi.fn(),
+    useMutation: vi.fn(),
   };
 });
 
@@ -60,7 +56,7 @@ const createMockPromptsData = (
         ],
       },
     },
-  }) as ReturnType<typeof useGetPromptsQuery>;
+  }) as unknown as ReturnType<typeof useQuery>;
 
 const createMockDocumentsData = (
   content: string,
@@ -82,7 +78,31 @@ const createMockDocumentsData = (
       },
     },
     refetch: vi.fn().mockResolvedValue({}),
-  }) as unknown as ReturnType<typeof useGetDocumentsQuery>;
+  }) as unknown as ReturnType<typeof useQuery>;
+
+function mockQueryResult(
+  partial: Partial<ReturnType<typeof useQuery>>,
+): ReturnType<typeof useQuery> {
+  return partial as unknown as ReturnType<typeof useQuery>;
+}
+
+function setUseQueryMock(
+  options: {
+    documents?: ReturnType<typeof useQuery>;
+    prompts?: ReturnType<typeof useQuery>;
+  } = {},
+) {
+  const defaultRes = mockQueryResult({
+    loading: false,
+    error: undefined,
+    data: undefined,
+  });
+  vi.mocked(useQuery).mockImplementation((query: unknown) => {
+    if (query === GetDocumentsDocument) return options.documents ?? defaultRes;
+    if (query === GetPromptsDocument) return options.prompts ?? defaultRes;
+    return defaultRes;
+  });
+}
 
 describe("DocumentDetail", () => {
   beforeEach(() => {
@@ -90,39 +110,24 @@ describe("DocumentDetail", () => {
       id: "c2a14641-b5f8-4f74-ab30-278b3a206178",
     });
 
-    vi.mocked(useGetDocumentsQuery).mockReturnValue({
-      loading: false,
-      error: undefined,
-      data: undefined,
-    } as ReturnType<typeof useGetDocumentsQuery>);
+    vi.mocked(useQuery).mockReset();
+    vi.mocked(useMutation).mockReset();
+    setUseQueryMock();
 
-    vi.mocked(useGetPromptsQuery).mockReturnValue({
-      loading: false,
-      error: undefined,
-      data: undefined,
-    } as ReturnType<typeof useGetPromptsQuery>);
-
-    vi.mocked(useExplainSelectionMutation).mockReturnValue([
+    vi.mocked(useMutation).mockReturnValue([
       vi.fn(),
-      { loading: false, error: undefined, data: null } as ReturnType<
-        typeof useExplainSelectionMutation
-      >[1],
-    ]);
-
-    vi.mocked(useDeleteExplanationMutation).mockReturnValue([
-      vi.fn(),
-      { loading: false, error: undefined, data: null } as ReturnType<
-        typeof useDeleteExplanationMutation
-      >[1],
-    ]);
+      { loading: false, error: undefined, data: null },
+    ] as unknown as ReturnType<typeof useMutation>);
   });
 
   test('shows "Loading…" when prompts are being loaded', () => {
-    vi.mocked(useGetPromptsQuery).mockReturnValue({
-      loading: true,
-      error: undefined,
-      data: undefined,
-    } as ReturnType<typeof useGetPromptsQuery>);
+    setUseQueryMock({
+      prompts: mockQueryResult({
+        loading: true,
+        error: undefined,
+        data: undefined,
+      }),
+    });
 
     renderDocumentDetail();
 
@@ -130,11 +135,13 @@ describe("DocumentDetail", () => {
   });
 
   test('shows "Loading…" when documents are being loaded', () => {
-    vi.mocked(useGetDocumentsQuery).mockReturnValue({
-      loading: true,
-      error: undefined,
-      data: undefined,
-    } as ReturnType<typeof useGetDocumentsQuery>);
+    setUseQueryMock({
+      documents: mockQueryResult({
+        loading: true,
+        error: undefined,
+        data: undefined,
+      }),
+    });
 
     renderDocumentDetail();
 
@@ -142,12 +149,10 @@ describe("DocumentDetail", () => {
   });
 
   test("renders explain buttons for each line", () => {
-    vi.mocked(useGetPromptsQuery).mockReturnValue(
-      createMockPromptsData("0d59f895-c267-46b3-8d79-7fb86e0253f1"),
-    );
-    vi.mocked(useGetDocumentsQuery).mockReturnValue(
-      createMockDocumentsData("Line 1\nLine 2"),
-    );
+    setUseQueryMock({
+      documents: createMockDocumentsData("Line 1\nLine 2"),
+      prompts: createMockPromptsData("0d59f895-c267-46b3-8d79-7fb86e0253f1"),
+    });
 
     renderDocumentDetail();
 
@@ -155,16 +160,16 @@ describe("DocumentDetail", () => {
   });
 
   test("calls explain mutation with start and end of line as arguments", async () => {
-    vi.mocked(useGetPromptsQuery).mockReturnValue(createMockPromptsData());
-    vi.mocked(useGetDocumentsQuery).mockReturnValue(
-      createMockDocumentsData("Line 1\nLine 2\nLine 3"),
-    );
+    setUseQueryMock({
+      documents: createMockDocumentsData("Line 1\nLine 2\nLine 3"),
+      prompts: createMockPromptsData(),
+    });
 
     const mockedExplainSelection = vi.fn();
-    vi.mocked(useExplainSelectionMutation).mockReturnValue([
+    vi.mocked(useMutation).mockReturnValue([
       mockedExplainSelection,
-      {} as ReturnType<typeof useExplainSelectionMutation>[1],
-    ]);
+      {},
+    ] as unknown as ReturnType<typeof useMutation>);
 
     const user = userEvent.setup();
 
@@ -202,9 +207,8 @@ describe("DocumentDetail", () => {
   });
 
   test("When an explanation is generating, the button should display 'Generating...' and be disabled", () => {
-    vi.mocked(useGetPromptsQuery).mockReturnValue(createMockPromptsData());
-    vi.mocked(useGetDocumentsQuery).mockReturnValue(
-      createMockDocumentsData("Line 1", [
+    setUseQueryMock({
+      documents: createMockDocumentsData("Line 1", [
         {
           id: "c2a14641-b5f8-4f74-ab30-278b3a206178",
           content: null,
@@ -218,7 +222,8 @@ describe("DocumentDetail", () => {
           },
         },
       ]),
-    );
+      prompts: createMockPromptsData(),
+    });
 
     renderDocumentDetail();
 
@@ -228,9 +233,8 @@ describe("DocumentDetail", () => {
   });
 
   test("displays completed explanation and shows normal button state", () => {
-    vi.mocked(useGetPromptsQuery).mockReturnValue(createMockPromptsData());
-    vi.mocked(useGetDocumentsQuery).mockReturnValue(
-      createMockDocumentsData("Line 1", [
+    setUseQueryMock({
+      documents: createMockDocumentsData("Line 1", [
         {
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759ad",
           content: "This is the completed explanation",
@@ -244,7 +248,8 @@ describe("DocumentDetail", () => {
           },
         },
       ]),
-    );
+      prompts: createMockPromptsData(),
+    });
 
     renderDocumentDetail();
 

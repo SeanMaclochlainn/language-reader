@@ -34,7 +34,7 @@
     "@graphql-codegen/cli": "^6.0.0",
     "@graphql-codegen/typescript": "^5.0.0",
     "@graphql-codegen/typescript-operations": "^5.0.0",
-    "@graphql-codegen/typescript-react-apollo": "^4.3.2",
+    "@graphql-codegen/typed-document-node": "^6.0.0",
     "@hey-api/openapi-ts": "^0.83.1",
     "@playwright/test": "^1.54.2",
     "@testing-library/jest-dom": "^6.6.3",

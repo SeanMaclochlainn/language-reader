@@ -1,6 +1,4 @@
-import { gql } from "@apollo/client";
-import * as ApolloReactCommon from "@apollo/client/react";
-import * as ApolloReactHooks from "@apollo/client/react";
+import { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/core";
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = {
@@ -21,7 +19,6 @@ export type Incremental<T> =
   | {
       [P in keyof T]?: P extends " $fragmentName" | "__typename" ? T[P] : never;
     };
-const defaultOptions = {} as const;
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
   ID: { input: string; output: string };
@@ -196,350 +193,386 @@ export type GetPromptsQuery = {
   };
 };
 
-export const CreateDocumentDocument = gql`
-  mutation CreateDocument($title: String!, $content: String!) {
-    createDocument(title: $title, content: $content) {
-      id
-      title
-      content
-    }
-  }
-`;
-
-/**
- * __useCreateDocumentMutation__
- *
- * To run a mutation, you first call `useCreateDocumentMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useCreateDocumentMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [createDocumentMutation, { data, loading, error }] = useCreateDocumentMutation({
- *   variables: {
- *      title: // value for 'title'
- *      content: // value for 'content'
- *   },
- * });
- */
-export function useCreateDocumentMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    CreateDocumentMutation,
-    CreateDocumentMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    CreateDocumentMutation,
-    CreateDocumentMutationVariables
-  >(CreateDocumentDocument, options);
-}
-export type CreateDocumentMutationHookResult = ReturnType<
-  typeof useCreateDocumentMutation
+export const CreateDocumentDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateDocument" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "title" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "content" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createDocument" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "title" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "title" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "content" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "content" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "content" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateDocumentMutation,
+  CreateDocumentMutationVariables
 >;
-export type CreateDocumentMutationResult =
-  ApolloReactCommon.MutationResult<CreateDocumentMutation>;
-export const ExplainSelectionDocument = gql`
-  mutation ExplainSelection(
-    $documentId: ID!
-    $startPosition: Int!
-    $endPosition: Int!
-    $promptId: ID!
-  ) {
-    explainSelection(
-      documentId: $documentId
-      startPosition: $startPosition
-      endPosition: $endPosition
-      promptId: $promptId
-    )
-  }
-`;
-
-/**
- * __useExplainSelectionMutation__
- *
- * To run a mutation, you first call `useExplainSelectionMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useExplainSelectionMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [explainSelectionMutation, { data, loading, error }] = useExplainSelectionMutation({
- *   variables: {
- *      documentId: // value for 'documentId'
- *      startPosition: // value for 'startPosition'
- *      endPosition: // value for 'endPosition'
- *      promptId: // value for 'promptId'
- *   },
- * });
- */
-export function useExplainSelectionMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    ExplainSelectionMutation,
-    ExplainSelectionMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    ExplainSelectionMutation,
-    ExplainSelectionMutationVariables
-  >(ExplainSelectionDocument, options);
-}
-export type ExplainSelectionMutationHookResult = ReturnType<
-  typeof useExplainSelectionMutation
+export const ExplainSelectionDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "ExplainSelection" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "documentId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "startPosition" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "endPosition" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "promptId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "explainSelection" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "documentId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "documentId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "startPosition" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "startPosition" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "endPosition" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "endPosition" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "promptId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "promptId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ExplainSelectionMutation,
+  ExplainSelectionMutationVariables
 >;
-export type ExplainSelectionMutationResult =
-  ApolloReactCommon.MutationResult<ExplainSelectionMutation>;
-export const DeleteDocumentDocument = gql`
-  mutation DeleteDocument($id: ID!) {
-    deleteDocument(id: $id)
-  }
-`;
-
-/**
- * __useDeleteDocumentMutation__
- *
- * To run a mutation, you first call `useDeleteDocumentMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useDeleteDocumentMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [deleteDocumentMutation, { data, loading, error }] = useDeleteDocumentMutation({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useDeleteDocumentMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    DeleteDocumentMutation,
-    DeleteDocumentMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    DeleteDocumentMutation,
-    DeleteDocumentMutationVariables
-  >(DeleteDocumentDocument, options);
-}
-export type DeleteDocumentMutationHookResult = ReturnType<
-  typeof useDeleteDocumentMutation
+export const DeleteDocumentDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DeleteDocument" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "deleteDocument" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeleteDocumentMutation,
+  DeleteDocumentMutationVariables
 >;
-export type DeleteDocumentMutationResult =
-  ApolloReactCommon.MutationResult<DeleteDocumentMutation>;
-export const DeleteExplanationDocument = gql`
-  mutation DeleteExplanation($id: ID!) {
-    deleteExplanation(id: $id)
-  }
-`;
-
-/**
- * __useDeleteExplanationMutation__
- *
- * To run a mutation, you first call `useDeleteExplanationMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useDeleteExplanationMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [deleteExplanationMutation, { data, loading, error }] = useDeleteExplanationMutation({
- *   variables: {
- *      id: // value for 'id'
- *   },
- * });
- */
-export function useDeleteExplanationMutation(
-  baseOptions?: ApolloReactHooks.MutationHookOptions<
-    DeleteExplanationMutation,
-    DeleteExplanationMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useMutation<
-    DeleteExplanationMutation,
-    DeleteExplanationMutationVariables
-  >(DeleteExplanationDocument, options);
-}
-export type DeleteExplanationMutationHookResult = ReturnType<
-  typeof useDeleteExplanationMutation
+export const DeleteExplanationDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DeleteExplanation" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "deleteExplanation" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeleteExplanationMutation,
+  DeleteExplanationMutationVariables
 >;
-export type DeleteExplanationMutationResult =
-  ApolloReactCommon.MutationResult<DeleteExplanationMutation>;
-export const GetDocumentsDocument = gql`
-  query GetDocuments {
-    documents {
-      items {
-        id
-        title
-        content
-        explanations {
-          items {
-            id
-            content
-            startPosition
-            endPosition
-            status
-          }
-        }
-      }
-    }
-  }
-`;
-
-/**
- * __useGetDocumentsQuery__
- *
- * To run a query within a React component, call `useGetDocumentsQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetDocumentsQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useGetDocumentsQuery({
- *   variables: {
- *   },
- * });
- */
-export function useGetDocumentsQuery(
-  baseOptions?: ApolloReactHooks.QueryHookOptions<
-    GetDocumentsQuery,
-    GetDocumentsQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<
-    GetDocumentsQuery,
-    GetDocumentsQueryVariables
-  >(GetDocumentsDocument, options);
-}
-export function useGetDocumentsLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    GetDocumentsQuery,
-    GetDocumentsQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<
-    GetDocumentsQuery,
-    GetDocumentsQueryVariables
-  >(GetDocumentsDocument, options);
-}
-export function useGetDocumentsSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        GetDocumentsQuery,
-        GetDocumentsQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<
-    GetDocumentsQuery,
-    GetDocumentsQueryVariables
-  >(GetDocumentsDocument, options);
-}
-export type GetDocumentsQueryHookResult = ReturnType<
-  typeof useGetDocumentsQuery
->;
-export type GetDocumentsLazyQueryHookResult = ReturnType<
-  typeof useGetDocumentsLazyQuery
->;
-export type GetDocumentsSuspenseQueryHookResult = ReturnType<
-  typeof useGetDocumentsSuspenseQuery
->;
-export type GetDocumentsQueryResult = ApolloReactCommon.QueryResult<
-  GetDocumentsQuery,
-  GetDocumentsQueryVariables
->;
-export const GetPromptsDocument = gql`
-  query GetPrompts {
-    prompts {
-      items {
-        id
-        title
-        text
-      }
-    }
-  }
-`;
-
-/**
- * __useGetPromptsQuery__
- *
- * To run a query within a React component, call `useGetPromptsQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetPromptsQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useGetPromptsQuery({
- *   variables: {
- *   },
- * });
- */
-export function useGetPromptsQuery(
-  baseOptions?: ApolloReactHooks.QueryHookOptions<
-    GetPromptsQuery,
-    GetPromptsQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useQuery<GetPromptsQuery, GetPromptsQueryVariables>(
-    GetPromptsDocument,
-    options,
-  );
-}
-export function useGetPromptsLazyQuery(
-  baseOptions?: ApolloReactHooks.LazyQueryHookOptions<
-    GetPromptsQuery,
-    GetPromptsQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useLazyQuery<
-    GetPromptsQuery,
-    GetPromptsQueryVariables
-  >(GetPromptsDocument, options);
-}
-export function useGetPromptsSuspenseQuery(
-  baseOptions?:
-    | ApolloReactHooks.SkipToken
-    | ApolloReactHooks.SuspenseQueryHookOptions<
-        GetPromptsQuery,
-        GetPromptsQueryVariables
-      >,
-) {
-  const options =
-    baseOptions === ApolloReactHooks.skipToken
-      ? baseOptions
-      : { ...defaultOptions, ...baseOptions };
-  return ApolloReactHooks.useSuspenseQuery<
-    GetPromptsQuery,
-    GetPromptsQueryVariables
-  >(GetPromptsDocument, options);
-}
-export type GetPromptsQueryHookResult = ReturnType<typeof useGetPromptsQuery>;
-export type GetPromptsLazyQueryHookResult = ReturnType<
-  typeof useGetPromptsLazyQuery
->;
-export type GetPromptsSuspenseQueryHookResult = ReturnType<
-  typeof useGetPromptsSuspenseQuery
->;
-export type GetPromptsQueryResult = ApolloReactCommon.QueryResult<
-  GetPromptsQuery,
-  GetPromptsQueryVariables
->;
+export const GetDocumentsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetDocuments" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "documents" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "items" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "id" } },
+                      { kind: "Field", name: { kind: "Name", value: "title" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "content" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "explanations" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "items" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "id" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "content" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "startPosition",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "endPosition",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "status" },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetDocumentsQuery, GetDocumentsQueryVariables>;
+export const GetPromptsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetPrompts" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "prompts" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "items" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "id" } },
+                      { kind: "Field", name: { kind: "Name", value: "title" } },
+                      { kind: "Field", name: { kind: "Name", value: "text" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetPromptsQuery, GetPromptsQueryVariables>;

@@ -2,13 +2,21 @@ import { useParams, Link } from "react-router-dom";
 import { useState } from "react";
 import parse from "html-react-parser";
 import { FaTrashAlt, FaArrowLeft } from "react-icons/fa";
+import { useQuery, useMutation } from "@apollo/client/react";
 import {
-  useGetDocumentsQuery,
-  useGetPromptsQuery,
-  useExplainSelectionMutation,
-  useDeleteExplanationMutation,
   GetDocumentsDocument,
+  GetPromptsDocument,
+  ExplainSelectionDocument,
+  DeleteExplanationDocument,
   ExplanationStatus,
+  type GetDocumentsQuery,
+  type GetDocumentsQueryVariables,
+  type GetPromptsQuery,
+  type GetPromptsQueryVariables,
+  type ExplainSelectionMutation,
+  type ExplainSelectionMutationVariables,
+  type DeleteExplanationMutation,
+  type DeleteExplanationMutationVariables,
 } from "./generated/graphql";
 import { assert } from "./utils";
 import "./DocumentDetail.css";
@@ -31,16 +39,23 @@ const DocumentDetail = () => {
     loading: documentsLoading,
     error: documentsError,
     data: documentsData,
-  } = useGetDocumentsQuery({
-    pollInterval: 2000,
-  });
+  } = useQuery<GetDocumentsQuery, GetDocumentsQueryVariables>(
+    GetDocumentsDocument,
+    { pollInterval: 2000 },
+  );
   const {
     loading: promptsLoading,
     error: promptsError,
     data: promptsData,
-  } = useGetPromptsQuery();
-  const [explainDocument] = useExplainSelectionMutation();
-  const [deleteExplanation] = useDeleteExplanationMutation();
+  } = useQuery<GetPromptsQuery, GetPromptsQueryVariables>(GetPromptsDocument);
+  const [explainDocument] = useMutation<
+    ExplainSelectionMutation,
+    ExplainSelectionMutationVariables
+  >(ExplainSelectionDocument);
+  const [deleteExplanation] = useMutation<
+    DeleteExplanationMutation,
+    DeleteExplanationMutationVariables
+  >(DeleteExplanationDocument);
   const [selectedPromptId, setSelectedPromptId] = useState<string>("");
 
   if (documentsLoading || promptsLoading) return <p>Loading…</p>;

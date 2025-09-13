@@ -1,16 +1,26 @@
 import { Link } from "react-router-dom";
 import { FaTrash } from "react-icons/fa";
+import { useQuery, useMutation } from "@apollo/client/react";
 import {
-  useGetDocumentsQuery,
-  useDeleteDocumentMutation,
   GetDocumentsDocument,
+  DeleteDocumentDocument,
+  type GetDocumentsQuery,
+  type GetDocumentsQueryVariables,
+  type DeleteDocumentMutation,
+  type DeleteDocumentMutationVariables,
 } from "./generated/graphql";
 import { assert } from "./utils";
 import "./DocumentList.css";
 
 const DocumentList = () => {
-  const { loading, error, data } = useGetDocumentsQuery();
-  const [deleteDocument] = useDeleteDocumentMutation();
+  const { loading, error, data } = useQuery<
+    GetDocumentsQuery,
+    GetDocumentsQueryVariables
+  >(GetDocumentsDocument);
+  const [deleteDocument] = useMutation<
+    DeleteDocumentMutation,
+    DeleteDocumentMutationVariables
+  >(DeleteDocumentDocument);
 
   if (loading) return <p>Loading documents…</p>;
   if (error) {

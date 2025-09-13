@@ -75,7 +75,7 @@ npm run graphql:generate-types
 - `fixtures/`: JSON fixtures for development data
 
 ### Frontend
-- `generated/graphql.ts`: Auto-generated GraphQL types and hooks
+- `generated/graphql.ts`: Auto-generated GraphQL types and TypedDocumentNodes (no generated React hooks)
 - `graphql/`: GraphQL queries and mutations
 - Component pattern: Each component has its own CSS file
 

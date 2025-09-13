@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
+import { useMutation } from "@apollo/client/react";
 import "./DocumentUploader.css";
 import {
-  useCreateDocumentMutation,
   GetDocumentsDocument,
+  CreateDocumentDocument,
+  type CreateDocumentMutation,
+  type CreateDocumentMutationVariables,
 } from "./generated/graphql";
 
 const DocumentUploader = () => {
@@ -12,7 +15,10 @@ const DocumentUploader = () => {
   const [content, setContent] = useState("");
   const navigate = useNavigate();
 
-  const [createDocument, { loading }] = useCreateDocumentMutation();
+  const [createDocument, { loading }] = useMutation<
+    CreateDocumentMutation,
+    CreateDocumentMutationVariables
+  >(CreateDocumentDocument);
 
   const handleUpload = async () => {
     const result = await createDocument({

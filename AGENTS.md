@@ -1,33 +1,29 @@
 # Repository Guidelines
 
-## Project Structure & Modules
-- Backend (Django + Celery): `backend/src/language_reader/...`, tests in `backend/tests`, configs in `backend/etc`, static in `backend/src/language_reader/site/static`.
-- Frontend (React + Vite + TS): app code in `frontend/src`, unit tests alongside (e.g., `*.test.tsx`), E2E tests in `frontend/tests`.
-- Integration: OpenAPI JSON lives at `frontend/openapi.json`; GraphQL documents in `frontend/src/graphql`.
+## Project Structure & Module Organization
+- Backend Django code lives in `backend/src/language_reader`; Celery tasks and configs reside in `backend/etc` and tests mirror apps under `backend/tests`.
+- Frontend React + Vite sources sit in `frontend/src`, with colocated unit tests (`*.test.tsx`) and E2E specs in `frontend/tests`.
+- Shared assets: Django static files in `backend/src/language_reader/site/static`, templates under `.../site/templates`, and generated REST/GraphQL types in `frontend/src/generated`.
 
-## Build, Test, and Dev Commands
-- Root dev tmux stack: `make run` (spins up backend docker, Django, frontend dev, worker). Stop with `make stop`.
-- Backend env: `cd backend && make env && make install`.
-- Backend lint/tests: `cd backend && make lint && make test`.
-- Backend schema export: `cd backend && make rest-schema` (updates `frontend/openapi.json`).
-- Frontend dev: `cd frontend && npm run dev`.
-- Frontend build/start: `npm run build` then `npm run start`.
-- Frontend lint/format/types: `npm run lint`, `npm run prettier:check`, `npm run typecheck`.
-- Frontend tests: unit `npm test`; E2E `npm run test:e2e`.
+## Build, Test, and Development Commands
+- `cd backend && make env && make install`: bootstrap the Python virtualenv and dependencies.
+- `cd backend && docker compose up`: launch Postgres and Redis for local development.
+- `make run`: start the tmux-driven full stack (Docker services, Django, frontend, Celery).
+- `cd backend && make lint && make test`: run backend linters and pytest suite.
+- `cd frontend && npm run check`: execute ESLint, Prettier check, type-checks, and unit tests.
 
-## Coding Style & Naming
-- Python: Black (line length 100), isort (black profile), Flake8, mypy. Use 4‑space indent, snake_case for functions/modules, PascalCase for classes.
-- TypeScript/React: ESLint + Prettier. Components PascalCase (`DocumentDetail.tsx`), hooks camelCase, CSS per component (`Component.css`). Prefer explicit types and `async/await`.
+## Coding Style & Naming Conventions
+- Python: Black formatting (line length 100), isort (black profile), Flake8, mypy; use 4-space indentation and snake_case modules/functions.
+- TypeScript/React: ESLint + Prettier, explicit types, PascalCase components, camelCase hooks/utilities; one CSS module per component.
+- Prefer absolute imports in both stacks.
 
 ## Testing Guidelines
-- Backend: pytest with `cd backend && make test`. Place tests under `backend/tests` mirroring module paths.
-- Frontend: Vitest unit tests colocated (`*.test.tsx`). Use Testing Library + JSDOM.
-- E2E: Playwright specs in `frontend/tests/*.spec.ts`. Keep tests idempotent and fast; add screenshots for UI regressions when helpful.
+- Backend tests live next to their app counterparts; run via `cd backend && make test`.
+- Frontend unit tests use Testing Library; rely on role-based queries and store fixtures beside components.
+- End-to-end suite uses Playwright: `cd frontend && npm run test:e2e` (Docker-based on Linux).
+- Aim to update or add tests alongside new features or bug fixes; avoid regressing existing coverage.
 
-## Commit & PR Guidelines
-- Commits: short imperative subject (“Add rest api schema”), details in body if needed. Group logical changes; reference issues (`#123`).
-- PRs: clear description, linked issue, test coverage for changes, and screenshots/GIFs for UI tweaks. Note any schema changes and run `make rest-schema` + regenerate types (`npm run rest:generate-types` / `npm run graphql:generate-types`).
-
-## Security & Configuration
-- Secrets: never commit `.env`; examples live in `frontend/.env.example`. Backend uses `direnv` (`backend/.envrc`).
-- Services: Docker Compose used for local services; Celery worker via `backend/etc/run_worker.sh`.
+## Environment & Tooling Tips
+- Activate `direnv` inside `backend/` (`direnv allow`) before running Django or Celery commands.
+- Copy `frontend/.env.example` to `.env` for Vite before starting the dev server.
+- Use `frontend/openapi.json` and `frontend/schema.graphql` as sources for generated API types; regenerate after backend schema updates.

@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 from typing import List
 
@@ -209,4 +210,13 @@ LOGGING = {
         "handlers": ["console"],
         "level": "INFO",
     },
+}
+
+SIMPLE_JWT = {
+    k: timedelta(seconds=int(v))
+    for k, v in {
+        "ACCESS_TOKEN_LIFETIME": os.getenv("JWT_ACCESS_LIFETIME_SECONDS"),
+        "REFRESH_TOKEN_LIFETIME": os.getenv("JWT_REFRESH_LIFETIME_SECONDS"),
+    }.items()
+    if v is not None
 }

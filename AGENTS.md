@@ -18,7 +18,7 @@
 - Prefer absolute imports in both stacks.
 
 ## Testing Guidelines
-- Backend tests live next to their app counterparts; run via `cd backend && make test`.
+- Backend tests mirror the app structure under `backend/tests`—run `cd backend && direnv allow && make test` so Django settings and the virtualenv load correctly.
 - Frontend unit tests use Testing Library; rely on role-based queries and store fixtures beside components.
 - End-to-end suite uses Playwright: `cd frontend && npm run test:e2e` (Docker-based on Linux).
 - Aim to update or add tests alongside new features or bug fixes; avoid regressing existing coverage.

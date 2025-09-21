@@ -5,10 +5,6 @@ django-cors-headers
 openai
 graphql_core
 celery[redis]
-dj-rest-auth
-# Pin django-allauth to <65.0.0 due to compatibility issues with dj-rest-auth 7.0.1
-# See: https://github.com/iMerica/dj-rest-auth/issues (multiple issues with allauth 65.x)
-django-allauth>=64.0.0,<65.0.0
-djangorestframework-simplejwt
+django-allauth
 drf-spectacular
 requests

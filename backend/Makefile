@@ -22,6 +22,3 @@ fixup:
 	autoflake --in-place --remove-all-unused-imports -r .
 	isort .
 	black --preview .
-
-rest-schema:
-	django-admin spectacular --file ../frontend/openapi.json --format openapi-json --validate

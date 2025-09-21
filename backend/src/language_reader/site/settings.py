@@ -149,6 +149,7 @@ HEADLESS_FRONTEND_URLS = {
     "account_signup": f"{FRONTEND_ORIGIN}/register",
     "socialaccount_login_error": f"{FRONTEND_ORIGIN}/auth/provider/callback",
 }
+HEADLESS_SERVE_SPECIFICATION = True
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
@@ -216,6 +217,22 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    "SECURITY": [
+        {"cookieAuth": []},
+        {"csrfToken": []},
+    ],
+    "COMPONENT_SECURITY_SCHEMES": {
+        "cookieAuth": {
+            "type": "apiKey",
+            "in": "cookie",
+            "name": "sessionid",
+        },
+        "csrfToken": {
+            "type": "apiKey",
+            "in": "header",
+            "name": "X-CSRFToken",
+        },
+    },
 }
 
 LOGGING = {

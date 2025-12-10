@@ -3,7 +3,7 @@
 export DJANGO_SETTINGS_MODULE=language_reader.site.settings
 
 env:
-	@if [ ! -d venv ]; then python3 -m venv venv; fi
+	@if [ ! -d venv ]; then python3.13 -m venv venv; fi
 
 install: env
 	venv/bin/pip install -U -r requirements/dev.txt

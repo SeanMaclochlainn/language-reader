@@ -9,9 +9,6 @@ run:
 	tmux send-keys -t dev:3 "cd backend && direnv exec . ./etc/run_worker.sh" C-m
 	tmux attach -t dev
 
-e2e-backend:
-	cd backend && JWT_ACCESS_LIFETIME_SECONDS=10 JWT_REFRESH_LIFETIME_SECONDS=3600 direnv exec . django-admin runserver 0.0.0.0:8001
-
 stop:
 	tmux list-windows -t dev -F "#{window_index}" | \
 	while read -r win; do \

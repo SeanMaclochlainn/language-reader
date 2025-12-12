@@ -41,4 +41,4 @@ jobs:
         pip install awsebcli
 
     - name: Deploy to Elastic Beanstalk
-      run: eb deploy
+      run: git add -f frontend/dist && eb deploy --staged

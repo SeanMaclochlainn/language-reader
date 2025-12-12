@@ -15,7 +15,11 @@ class Command(BaseCommand):
         for file_path in fixtures:
             with Path(file_path).open("r", encoding="utf-8") as f:
                 for obj in json.load(f):
-                    apps.get_model(obj["model"]).objects.filter(uuid=obj["fields"]["uuid"]).delete()
+                    model = apps.get_model(obj["model"])
+                    if "uuid" in obj["fields"]:
+                        model.objects.filter(uuid=obj["fields"]["uuid"]).delete()
+                    elif "username" in obj["fields"]:
+                        model.objects.filter(username=obj["fields"]["username"]).delete()
         prompts_fixture = next(f for f in fixtures if f.name == "prompts.json")
         call_command("loaddata", prompts_fixture.stem)
         fixtures.remove(prompts_fixture)

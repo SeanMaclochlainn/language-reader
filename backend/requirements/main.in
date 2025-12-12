@@ -1,7 +1,6 @@
 Django
 psycopg
 djangorestframework
-django-cors-headers
 openai
 graphql_core
 celery[redis]

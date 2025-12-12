@@ -12,9 +12,6 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 import os
 from pathlib import Path
-from typing import List
-
-from corsheaders.defaults import default_headers
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -30,7 +27,7 @@ SECRET_KEY = "django-insecure-cj!k+23**4uxwsmb$(0s&i^y5(^gkr$1e$5t+)y#!x41^=9n+x
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS: List[str] = (
+ALLOWED_HOSTS: list[str] = (
     os.environ["ALLOWED_HOSTS"].split(",") if "ALLOWED_HOSTS" in os.environ else []
 )
 
@@ -53,7 +50,6 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "language_reader.core",
     "language_reader.site",
-    "corsheaders",
 ]
 
 SITE_ID = 1
@@ -62,7 +58,6 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -119,20 +114,6 @@ REST_FRAMEWORK = {
 }
 
 FRONTEND_ORIGIN = os.environ.get("FRONTEND_ORIGIN", "http://localhost:3000")
-
-if "CORS_ALLOWED_ORIGINS" in os.environ:
-    CORS_ALLOWED_ORIGINS = os.environ["CORS_ALLOWED_ORIGINS"].split(",")
-else:
-    CORS_ALLOWED_ORIGINS = [FRONTEND_ORIGIN]
-
-CORS_ALLOW_CREDENTIALS = True
-
-CORS_ALLOW_HEADERS = (
-    *default_headers,
-    "x-session-token",
-    "x-email-verification-key",
-    "x-password-reset-key",
-)
 
 CSRF_TRUSTED_ORIGINS = [FRONTEND_ORIGIN]
 

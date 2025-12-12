@@ -18,6 +18,7 @@ from corsheaders.defaults import default_headers
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = BASE_DIR.parent.parent.parent
 
 
 # Quick-start development settings - unsuitable for production
@@ -59,6 +60,7 @@ SITE_ID = 1
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -137,7 +139,7 @@ CSRF_TRUSTED_ORIGINS = [FRONTEND_ORIGIN]
 CSRF_COOKIE_HTTPONLY = False
 
 SESSION_COOKIE_SAMESITE = "Lax"
-SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "True").lower() == "true"
+SESSION_COOKIE_SECURE = not DEBUG
 
 HEADLESS_ONLY = True
 HEADLESS_CLIENTS = ("browser",)
@@ -185,8 +187,11 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
-STATIC_URL = "static/"
-STATIC_ROOT = os.environ.get("STATIC_ROOT", os.path.join(BASE_DIR, "..", "..", "staticfiles"))
+STATIC_URL = "assets/"
+STATIC_ROOT = os.environ.get("STATIC_ROOT", PROJECT_ROOT / "backend" / "staticfiles")
+
+FRONTEND_DIR = PROJECT_ROOT / "frontend"
+STATICFILES_DIRS = [FRONTEND_DIR / "dist" / "assets"] if not DEBUG else []
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field

@@ -1,35 +1,17 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { authLoginCreate } from "../../generated/rest/sdk.gen";
-import { startAuthSession } from "../../api/auth";
+import { postAllauthBrowserV1AuthLogin } from "../../generated/allauth";
 import "./LoginForm.css";
-
-type WithSingleNonFieldError = { non_field_errors: [string] };
-
-const hasSingleNonFieldError = (v: unknown): v is WithSingleNonFieldError => {
-  if (typeof v !== "object" || v === null || !("non_field_errors" in v)) {
-    return false;
-  }
-  const nfe = (v as Record<string, unknown>).non_field_errors;
-  return Array.isArray(nfe) && nfe.length === 1 && typeof nfe[0] === "string";
-};
 
 export function LoginForm() {
   const navigate = useNavigate();
-  const GENERIC_LOGIN_ERROR = "We couldn't sign you in. Please try again.";
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
+  const [formData, setFormData] = useState({ email: "", password: "" });
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -37,33 +19,14 @@ export function LoginForm() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const result = await authLoginCreate({
-        body: {
-          username: formData.email,
-          password: formData.password,
-        },
+      await postAllauthBrowserV1AuthLogin({
+        body: { username: formData.email, password: formData.password },
+        throwOnError: true,
       });
-
-      const status = result.response.status;
-      if (status === 200 && result.data) {
-        startAuthSession(result.data.access, result.data.refresh);
-        navigate("/");
-        return;
-      }
-
-      let message = GENERIC_LOGIN_ERROR;
-      if (status === 400 && hasSingleNonFieldError(result.error)) {
-        message = result.error.non_field_errors[0];
-      } else {
-        console.error("Login failed (unexpected response)", {
-          status,
-          error: result.error,
-        });
-      }
-      setError(message);
+      navigate("/");
     } catch (err) {
       console.error("Login failed", err);
-      setError(GENERIC_LOGIN_ERROR);
+      setError("We couldn't sign you in. Please try again.");
     } finally {
       setIsSubmitting(false);
     }

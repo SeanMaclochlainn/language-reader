@@ -1,0 +1,21 @@
+[
+  {
+    "model": "reader_core.lruser",
+    "pk": 1000,
+    "fields": {
+      "username": "testuser@example.com",
+      "email": "testuser@example.com",
+      "password": "pbkdf2_sha256$1000000$QURRGnijQCpWu7SF0dkqT6$88nfYUeUNUYLmN+mmzzdyR1A6Fc8CvW9+iuKbysIM9o=",
+      "is_active": true
+    }
+  },
+  {
+    "model": "account.emailaddress",
+    "fields": {
+      "user": 1000,
+      "email": "testuser@example.com",
+      "verified": true,
+      "primary": true
+    }
+  }
+]

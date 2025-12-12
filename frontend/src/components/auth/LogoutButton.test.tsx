@@ -1,10 +1,17 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
-const { mockNavigate } = vi.hoisted(() => ({ mockNavigate: vi.fn() }));
+const { mockNavigate, mockLogout } = vi.hoisted(() => ({
+  mockNavigate: vi.fn(),
+  mockLogout: vi.fn(),
+}));
 
 vi.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
+}));
+
+vi.mock("../../generated/allauth", () => ({
+  deleteAllauthBrowserV1AuthSession: mockLogout,
 }));
 
 vi.mock("../../main", () => ({
@@ -14,22 +21,15 @@ vi.mock("../../main", () => ({
 import { LogoutButton } from "./LogoutButton";
 
 describe("LogoutButton", () => {
-  beforeEach(() => {
-    localStorage.clear();
-  });
-
-  it("clears tokens on click and redirects to login", async () => {
-    localStorage.setItem("authToken", "access-token");
-    localStorage.setItem("refreshToken", "refresh-token");
-
+  it("calls logout and redirects to login", async () => {
     render(<LogoutButton />);
 
     fireEvent.click(screen.getByRole("button", { name: /logout/i }));
 
-    expect(localStorage.getItem("authToken")).toBeNull();
-    expect(localStorage.getItem("refreshToken")).toBeNull();
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/login");
+    });
 
-    await Promise.resolve();
-    expect(mockNavigate).toHaveBeenCalledWith("/login");
+    expect(mockLogout).toHaveBeenCalled();
   });
 });

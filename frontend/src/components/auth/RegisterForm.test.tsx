@@ -1,34 +1,29 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
-const { mockNavigate, mockAuthRegistrationCreate } = vi.hoisted(() => ({
+const { mockNavigate, mockSignup } = vi.hoisted(() => ({
   mockNavigate: vi.fn(),
-  mockAuthRegistrationCreate: vi.fn(),
+  mockSignup: vi.fn(),
 }));
 
 vi.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
 }));
 
-vi.mock("../../generated/rest/sdk.gen", () => ({
-  authRegistrationCreate: mockAuthRegistrationCreate,
+vi.mock("../../generated/allauth", () => ({
+  postAllauthBrowserV1AuthSignup: mockSignup,
 }));
 
 import { RegisterForm } from "./RegisterForm";
-import { makeAccessToken } from "../../test-utils/jwt";
 
 describe("RegisterForm", () => {
   beforeEach(() => {
-    localStorage.clear();
     mockNavigate.mockReset();
-    mockAuthRegistrationCreate.mockReset();
+    mockSignup.mockReset();
   });
 
-  it("stores tokens in localStorage and navigates home on submit", async () => {
-    const access = makeAccessToken();
-    const refresh = "refresh-token";
-
-    mockAuthRegistrationCreate.mockResolvedValue({ data: { access, refresh } });
+  it("navigates home on successful registration", async () => {
+    mockSignup.mockResolvedValue({});
 
     render(<RegisterForm />);
 
@@ -45,10 +40,58 @@ describe("RegisterForm", () => {
     fireEvent.click(screen.getByRole("button", { name: /register/i }));
 
     await waitFor(() => {
-      expect(localStorage.getItem("authToken")).toBe(access);
-      expect(localStorage.getItem("refreshToken")).toBe(refresh);
+      expect(mockNavigate).toHaveBeenCalledWith("/");
+    });
+  });
+
+  it("shows error when passwords do not match", async () => {
+    render(<RegisterForm />);
+
+    fireEvent.change(screen.getByLabelText(/email/i), {
+      target: { value: "user@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/^password$/i), {
+      target: { value: "Password123!" },
+    });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: "Different456!" },
     });
 
-    expect(mockNavigate).toHaveBeenCalledWith("/");
+    fireEvent.click(screen.getByRole("button", { name: /register/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Passwords do not match",
+      );
+    });
+
+    expect(mockSignup).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it("shows error on failed registration", async () => {
+    mockSignup.mockRejectedValue(new Error("Email already exists"));
+
+    render(<RegisterForm />);
+
+    fireEvent.change(screen.getByLabelText(/email/i), {
+      target: { value: "user@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/^password$/i), {
+      target: { value: "Password123!" },
+    });
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: "Password123!" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /register/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "We couldn't create your account",
+      );
+    });
+
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

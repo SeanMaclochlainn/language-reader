@@ -8,3 +8,4 @@ celery[redis]
 django-allauth[headless-spec]
 drf-spectacular
 requests
+whitenoise

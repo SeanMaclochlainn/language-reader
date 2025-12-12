@@ -16,11 +16,14 @@ Including another URLconf
 """
 
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
+
+from language_reader.site.views import spa_view
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("_allauth/", include("allauth.headless.urls")),
-    path("accounts/", include("allauth.urls")),
-    path("", include("language_reader.core.urls")),
+    path("api/_allauth/", include("allauth.headless.urls")),
+    path("api/accounts/", include("allauth.urls")),
+    path("api/", include("language_reader.core.urls")),
+    re_path(r"^.*$", spa_view, name="spa"),
 ]

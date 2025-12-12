@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { authRegistrationCreate } from "../../generated/rest/sdk.gen";
-import { startAuthSession } from "../../api/auth";
+import { postAllauthBrowserV1AuthSignup } from "../../generated/allauth";
 import "./RegisterForm.css";
 
 export function RegisterForm() {
@@ -11,31 +10,50 @@ export function RegisterForm() {
     password1: "",
     password2: "",
   });
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const response = await authRegistrationCreate({
-      body: {
-        ...formData,
-        username: formData.email,
-      },
-      throwOnError: true,
-    });
-    startAuthSession(response.data.access, response.data.refresh);
-    navigate("/");
+    setError(null);
+
+    if (formData.password1 !== formData.password2) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await postAllauthBrowserV1AuthSignup({
+        body: {
+          email: formData.email,
+          username: formData.email,
+          password: formData.password1,
+        },
+        throwOnError: true,
+      });
+      navigate("/");
+    } catch (err) {
+      console.error("Registration failed", err);
+      setError("We couldn't create your account. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <form onSubmit={handleSubmit} className="register-form">
       <h2>Create Account</h2>
+      {error && (
+        <div role="alert" className="form-error">
+          {error}
+        </div>
+      )}
 
       <div className="form-group">
         <label htmlFor="email">Email</label>
@@ -73,7 +91,9 @@ export function RegisterForm() {
         />
       </div>
 
-      <button type="submit">Register</button>
+      <button type="submit" disabled={isSubmitting}>
+        {isSubmitting ? "Creating Account…" : "Register"}
+      </button>
 
       <div className="auth-link">
         Already have an account? <a href="/login">Sign in</a>

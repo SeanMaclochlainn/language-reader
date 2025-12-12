@@ -148,6 +148,33 @@ describe("DocumentDetail", () => {
     expect(screen.getByText("Loading…")).toBeInTheDocument();
   });
 
+  test("shows content during polling when data already exists", () => {
+    setUseQueryMock({
+      documents: mockQueryResult({
+        loading: true,
+        error: undefined,
+        data: {
+          documents: {
+            items: [
+              {
+                id: "c2a14641-b5f8-4f74-ab30-278b3a206178",
+                title: "Test Document",
+                content: "Line 1",
+                explanations: { items: [] },
+              },
+            ],
+          },
+        },
+      }),
+      prompts: createMockPromptsData(),
+    });
+
+    renderDocumentDetail();
+
+    expect(screen.queryByText("Loading…")).not.toBeInTheDocument();
+    expect(screen.getByText("Line 1")).toBeInTheDocument();
+  });
+
   test("renders explain buttons for each line", () => {
     setUseQueryMock({
       documents: createMockDocumentsData("Line 1\nLine 2"),

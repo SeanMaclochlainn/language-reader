@@ -58,7 +58,8 @@ const DocumentDetail = () => {
   >(DeleteExplanationDocument);
   const [selectedPromptId, setSelectedPromptId] = useState<string>("");
 
-  if (documentsLoading || promptsLoading) return <p>Loading…</p>;
+  if ((documentsLoading && !documentsData) || (promptsLoading && !promptsData))
+    return <p>Loading…</p>;
   if (documentsError) return <p>Error loading document. Please try again</p>;
   if (promptsError) return <p>Error loading prompts. Please try again</p>;
   assert(documentsData);

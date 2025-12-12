@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import DocumentList from "./DocumentList";
 import DocumentDetail from "./DocumentDetail";
 import DocumentUploader from "./DocumentUploader";
@@ -9,7 +9,7 @@ import "./App.css";
 
 function App() {
   return (
-    <Router>
+    <BrowserRouter>
       <div className="app">
         <Routes>
           <Route path="/register" element={<RegisterForm />} />
@@ -40,7 +40,7 @@ function App() {
           />
         </Routes>
       </div>
-    </Router>
+    </BrowserRouter>
   );
 }
 

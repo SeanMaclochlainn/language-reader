@@ -1,4 +1,4 @@
-name: Deploy Backend to AWS Elastic Beanstalk
+name: Deploy to AWS Elastic Beanstalk
 
 on:
   release:
@@ -22,6 +22,14 @@ jobs:
       with:
         python-version: '3.13'
 
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version-file: 'frontend/.nvmrc'
+
+    - name: Build frontend
+      run: cd frontend && npm ci && npm run build
+
     - name: Configure AWS credentials
       uses: aws-actions/configure-aws-credentials@v4
       with:
@@ -33,6 +41,4 @@ jobs:
         pip install awsebcli
 
     - name: Deploy to Elastic Beanstalk
-      run: |
-        cd backend
-        eb deploy
+      run: eb deploy

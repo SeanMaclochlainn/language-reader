@@ -24,8 +24,7 @@ PROJECT_ROOT = BASE_DIR.parent.parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = "django-insecure-cj!k+23**4uxwsmb$(0s&i^y5(^gkr$1e$5t+)y#!x41^=9n+x"
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
 ALLOWED_HOSTS: list[str] = (
     os.environ["ALLOWED_HOSTS"].split(",") if "ALLOWED_HOSTS" in os.environ else []
@@ -120,7 +119,8 @@ CSRF_TRUSTED_ORIGINS = [FRONTEND_ORIGIN]
 CSRF_COOKIE_HTTPONLY = False
 
 SESSION_COOKIE_SAMESITE = "Lax"
-SESSION_COOKIE_SECURE = not DEBUG
+# TODO: Set to True when HTTPS is configured
+SESSION_COOKIE_SECURE = False
 
 HEADLESS_ONLY = True
 HEADLESS_CLIENTS = ("browser",)

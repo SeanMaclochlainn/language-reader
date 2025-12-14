@@ -27,3 +27,7 @@ mutation DeleteDocument($id: ID!) {
 mutation DeleteExplanation($id: ID!) {
   deleteExplanation(id: $id)
 }
+
+mutation RetryExplanation($id: ID!) {
+  retryExplanation(id: $id)
+}

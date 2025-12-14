@@ -259,6 +259,33 @@ describe("DocumentDetail", () => {
     ).toBeDisabled();
   });
 
+  test("displays error message and retry button for failed explanation", () => {
+    setUseQueryMock({
+      documents: createMockDocumentsData("Line 1", [
+        {
+          id: "b3d8a7c1-5e2f-4d6a-9c0b-1f3e5d7a9b2c",
+          content: null,
+          startPosition: 1,
+          endPosition: 6,
+          status: ExplanationStatus.Failed,
+          prompt: {
+            id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+            title: "Test Prompt",
+            text: "Explain this document",
+          },
+        },
+      ]),
+      prompts: createMockPromptsData(),
+    });
+
+    renderDocumentDetail();
+
+    expect(
+      screen.getByText("Failed to generate explanation."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+  });
+
   test("displays completed explanation and shows normal button state", () => {
     setUseQueryMock({
       documents: createMockDocumentsData("Line 1", [

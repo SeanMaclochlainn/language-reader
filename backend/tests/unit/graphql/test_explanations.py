@@ -17,7 +17,7 @@ class MockExplainer(Explainer):
 
 @pytest.fixture
 def mock_explainer(mocker: MockerFixture) -> None:
-    mocker.patch("language_reader.core.tasks.OpenAIExplainer", MockExplainer)
+    mocker.patch("language_reader.core.tasks.get_explainer", lambda: MockExplainer())
 
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
@@ -37,6 +37,44 @@ def test_explain_selection(db: None, mock_explainer: None) -> None:
         (e.content, e.start_position, e.end_position, e.prompt.text)
         for e in Explanation.objects.all()
     } == {("Hello", 1, 5, "convert to english")}
+
+
+@override_settings(CELERY_TASK_ALWAYS_EAGER=True)
+def test_explain_selection_failure_sets_status_to_failed(db: None, mock_explainer: None) -> None:
+    """When explanation generation fails, the status should be set to failed."""
+    mutation = f"""
+    mutation {{
+      explainSelection(documentId: "{Document.objects.create(content="some text that will fail").uuid}",
+      startPosition: 1,
+      endPosition: 5,
+      promptId: "{Prompt.objects.create(text="unknown prompt").uuid}")
+    }}
+    """
+    graphql_sync(generate_schema(), mutation)
+
+    assert Explanation.objects.get().status == "failed"
+
+
+@override_settings(CELERY_TASK_ALWAYS_EAGER=True)
+def test_retry_explanation(db: None, mock_explainer: None) -> None:
+    """When we retry a failed explanation, it should be reprocessed."""
+    explanation = Explanation.objects.create(
+        document=Document.objects.create(content="こんにちは"),
+        start_position=1,
+        end_position=5,
+        prompt=Prompt.objects.create(text="convert to english"),
+        status="failed",
+    )
+    mutation = f"""
+    mutation {{
+      retryExplanation(id: "{explanation.uuid}")
+    }}
+    """
+    graphql_sync(generate_schema(), mutation)
+
+    explanation.refresh_from_db()
+    assert explanation.status == "completed"
+    assert explanation.content == "Hello"
 
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)

@@ -49,6 +49,7 @@ class Prompt(models.Model):
 class ExplanationStatus(models.TextChoices):
     GENERATING = "generating"
     COMPLETED = "completed"
+    FAILED = "failed"
 
 
 class Explanation(models.Model):

@@ -125,19 +125,25 @@ def resolve_explain_selection(
     endPosition: int,
     promptId: str,
 ) -> bool:
-    document = Document.objects.get(uuid=documentId)
-    prompt = Prompt.objects.get(uuid=promptId)
     explanation = Explanation.objects.create(
-        document=document,
+        document=Document.objects.get(uuid=documentId),
         content=None,
         start_position=startPosition,
         end_position=endPosition,
-        prompt=prompt,
+        prompt=Prompt.objects.get(uuid=promptId),
         status=ExplanationStatus.GENERATING,
     )
 
     populate_explanation.delay(explanation.uuid)
 
+    return True
+
+
+def resolve_retry_explanation(root: Any, info: GraphQLResolveInfo, id: str) -> bool:
+    explanation = Explanation.objects.get(uuid=id)
+    explanation.status = ExplanationStatus.GENERATING
+    explanation.save()
+    populate_explanation.delay(explanation.uuid)
     return True
 
 
@@ -213,6 +219,13 @@ def generate_schema() -> GraphQLSchema:
                     "id": GraphQLArgument(GraphQLNonNull(GraphQLID)),
                 },
                 resolve=lambda root, info, id: Explanation.objects.get(uuid=id).delete()[0] > 0,
+            ),
+            "retryExplanation": GraphQLField(
+                GraphQLNonNull(GraphQLBoolean),
+                args={
+                    "id": GraphQLArgument(GraphQLNonNull(GraphQLID)),
+                },
+                resolve=resolve_retry_explanation,
             ),
         },
     )

@@ -5,7 +5,7 @@
     "fields": {
       "username": "testuser@example.com",
       "email": "testuser@example.com",
-      "password": "pbkdf2_sha256$1000000$QURRGnijQCpWu7SF0dkqT6$88nfYUeUNUYLmN+mmzzdyR1A6Fc8CvW9+iuKbysIM9o=",
+      "password": "pbkdf2_sha256$1000000$hv2FkSwypqKubC5aJqPGml$c3k5DW7/E+ko707YVZs51OHC4VFD8Ouarz6O3wzMv+o=",
       "is_active": true
     }
   },

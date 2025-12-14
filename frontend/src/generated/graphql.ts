@@ -58,6 +58,7 @@ export type ExplanationList = {
 
 export enum ExplanationStatus {
   Completed = "COMPLETED",
+  Failed = "FAILED",
   Generating = "GENERATING",
 }
 
@@ -67,6 +68,7 @@ export type Mutation = {
   deleteDocument: Scalars["Boolean"]["output"];
   deleteExplanation: Scalars["Boolean"]["output"];
   explainSelection: Scalars["Boolean"]["output"];
+  retryExplanation: Scalars["Boolean"]["output"];
 };
 
 export type MutationCreateDocumentArgs = {
@@ -87,6 +89,10 @@ export type MutationExplainSelectionArgs = {
   endPosition: Scalars["Int"]["input"];
   promptId: Scalars["ID"]["input"];
   startPosition: Scalars["Int"]["input"];
+};
+
+export type MutationRetryExplanationArgs = {
+  id: Scalars["ID"]["input"];
 };
 
 export type Prompt = {
@@ -150,6 +156,15 @@ export type DeleteExplanationMutationVariables = Exact<{
 export type DeleteExplanationMutation = {
   __typename?: "Mutation";
   deleteExplanation: boolean;
+};
+
+export type RetryExplanationMutationVariables = Exact<{
+  id: Scalars["ID"]["input"];
+}>;
+
+export type RetryExplanationMutation = {
+  __typename?: "Mutation";
+  retryExplanation: boolean;
 };
 
 export type GetDocumentsQueryVariables = Exact<{ [key: string]: never }>;
@@ -456,6 +471,48 @@ export const DeleteExplanationDocument = {
 } as unknown as DocumentNode<
   DeleteExplanationMutation,
   DeleteExplanationMutationVariables
+>;
+export const RetryExplanationDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "RetryExplanation" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "retryExplanation" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  RetryExplanationMutation,
+  RetryExplanationMutationVariables
 >;
 export const GetDocumentsDocument = {
   kind: "Document",

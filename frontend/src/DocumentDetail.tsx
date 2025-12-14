@@ -8,6 +8,7 @@ import {
   GetPromptsDocument,
   ExplainSelectionDocument,
   DeleteExplanationDocument,
+  RetryExplanationDocument,
   ExplanationStatus,
   type GetDocumentsQuery,
   type GetDocumentsQueryVariables,
@@ -17,6 +18,8 @@ import {
   type ExplainSelectionMutationVariables,
   type DeleteExplanationMutation,
   type DeleteExplanationMutationVariables,
+  type RetryExplanationMutation,
+  type RetryExplanationMutationVariables,
 } from "./generated/graphql";
 import { assert } from "./utils";
 import "./DocumentDetail.css";
@@ -56,6 +59,10 @@ const DocumentDetail = () => {
     DeleteExplanationMutation,
     DeleteExplanationMutationVariables
   >(DeleteExplanationDocument);
+  const [retryExplanation] = useMutation<
+    RetryExplanationMutation,
+    RetryExplanationMutationVariables
+  >(RetryExplanationDocument);
   const [selectedPromptId, setSelectedPromptId] = useState<string>("");
 
   if ((documentsLoading && !documentsData) || (promptsLoading && !promptsData))
@@ -121,16 +128,16 @@ const DocumentDetail = () => {
       <div className="document-content">
         {getLines(document.content).map((line, index) => {
           const explanations = document.explanations.items.filter(
-            (e) =>
-              e.startPosition === line.start &&
-              e.endPosition === line.end &&
-              e.status === ExplanationStatus.Completed,
+            (e) => e.startPosition === line.start && e.endPosition === line.end,
           );
-          const hasPendingExplanation = document.explanations.items.some(
-            (e) =>
-              e.startPosition === line.start &&
-              e.endPosition === line.end &&
-              e.status === ExplanationStatus.Generating,
+          const completedExplanations = explanations.filter(
+            (e) => e.status === ExplanationStatus.Completed,
+          );
+          const hasPendingExplanation = explanations.some(
+            (e) => e.status === ExplanationStatus.Generating,
+          );
+          const failedExplanation = explanations.find(
+            (e) => e.status === ExplanationStatus.Failed,
           );
 
           return (
@@ -145,10 +152,25 @@ const DocumentDetail = () => {
                   {hasPendingExplanation ? "Generating..." : "Explain"}
                 </button>
               </div>
-              {explanations.length > 0 && (
+              {failedExplanation && (
+                <div className="explanation-error">
+                  Failed to generate explanation.
+                  <button
+                    className="retry-button"
+                    onClick={() =>
+                      retryExplanation({
+                        variables: { id: failedExplanation.id },
+                      })
+                    }
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+              {completedExplanations.length > 0 && (
                 <div className="explanations-container">
                   <h4>Explanations:</h4>
-                  {explanations.map((explanation) => (
+                  {completedExplanations.map((explanation) => (
                     <div key={explanation.id} className="explanation-box">
                       {explanation.content && parse(explanation.content)}
                       <button

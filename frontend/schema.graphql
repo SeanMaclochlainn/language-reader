@@ -36,6 +36,7 @@ type Prompt {
 enum ExplanationStatus {
   GENERATING
   COMPLETED
+  FAILED
 }
 
 type PromptList {
@@ -52,4 +53,5 @@ type Mutation {
     promptId: ID!
   ): Boolean!
   deleteExplanation(id: ID!): Boolean!
+  retryExplanation(id: ID!): Boolean!
 }

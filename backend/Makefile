@@ -22,3 +22,5 @@ fixup:
 	autoflake --in-place --remove-all-unused-imports -r .
 	isort .
 	black --preview .
+
+commit: fixup lint test

@@ -142,5 +142,31 @@
 }
 
 .delete-explanation-button:hover {
-  color: #dc3545;
+  color: var(--danger);
+}
+
+.explanation-error {
+  background-color: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error-text);
+  padding: 10px 15px;
+  border-radius: 4px;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.retry-button {
+  padding: 4px 12px;
+  background-color: var(--danger);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.retry-button:hover {
+  background-color: var(--danger-hover);
 }

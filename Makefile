@@ -26,6 +26,7 @@ commit:
 
 run-e2e:
 	cd frontend && npm run build
+	cd backend && docker compose up -d --wait
 	cd backend && direnv exec . env DEBUG=false DJANGO_SETTINGS_MODULE=language_reader.site.settings_e2e ./etc/run_preflight.sh
 	tmux new-session -d -s e2e
 	tmux send-keys -t e2e:0 "cd backend && docker compose up && exit" C-m

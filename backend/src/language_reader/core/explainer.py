@@ -12,16 +12,11 @@ class Explainer(ABC):
 class OpenAIExplainer(Explainer):
     def explain(self, text: str, prompt: str) -> str:
         client = OpenAI()
-        chat_response = client.chat.completions.create(
-            model="gpt-4o",
-            messages=[
-                {
-                    "role": "system",
-                    "content": prompt,
-                },
-                {"role": "user", "content": text},
-            ],
+        response = client.responses.create(
+            model="gpt-5.2",
+            instructions=prompt,
+            input=text,
         )
-        explanation = chat_response.choices[0].message.content
+        explanation = response.output_text
         assert isinstance(explanation, str)
         return explanation

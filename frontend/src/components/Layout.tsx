@@ -7,7 +7,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <div className="layout">
       <header className="layout-header">
         <div className="header-content">
-          <h1>Language Reader</h1>
+          <Link to="/">
+            <h1>Language Reader</h1>
+          </Link>
           <nav className="header-nav">
             <Link to="/" className="nav-link">
               Documents

@@ -14,8 +14,8 @@ vi.mock("../../generated/allauth", () => ({
   deleteAllauthBrowserV1AuthSession: mockLogout,
 }));
 
-vi.mock("../../main", () => ({
-  apolloClient: { clearStore: () => Promise.resolve() },
+vi.mock("@apollo/client/react", () => ({
+  useApolloClient: () => ({ clearStore: () => Promise.resolve() }),
 }));
 
 import { LogoutButton } from "./LogoutButton";

@@ -1,9 +1,10 @@
+import { useApolloClient } from "@apollo/client/react";
 import { useNavigate } from "react-router-dom";
 import { deleteAllauthBrowserV1AuthSession } from "../../generated/allauth";
-import { apolloClient } from "../../main";
 import "./LogoutButton.css";
 
 export function LogoutButton() {
+  const apolloClient = useApolloClient();
   const navigate = useNavigate();
 
   const handleLogout = async () => {

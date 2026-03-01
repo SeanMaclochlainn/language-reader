@@ -7,6 +7,7 @@ define stop_session
 endef
 
 run:
+	cd backend && docker compose up -d --wait postgres redis
 	tmux new-session -d -s dev
 	tmux send-keys -t dev:0 "cd backend && docker compose up postgres redis && exit" C-m
 	tmux new-window -t dev:1

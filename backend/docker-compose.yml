@@ -1,3 +1,23 @@
+x-backend-service: &backend-service
+  build:
+    context: .
+  working_dir: /app/backend
+  volumes:
+    - ..:/app
+  environment:
+    DB_HOST: postgres
+    DB_PORT: "5432"
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CELERY_RESULT_BACKEND: redis://redis:6379/0
+    DEBUG: ${DEBUG:-false}
+    DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-language_reader.site.settings}
+    FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:8000}
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
 services:
   postgres:
     image: postgres
@@ -15,7 +35,7 @@ services:
       start_period: 5s
     volumes:
       - postgres_data:/var/lib/postgresql/data
-  
+
   redis:
     image: redis:alpine
     ports:
@@ -28,6 +48,23 @@ services:
       start_period: 3s
     volumes:
       - redis_data:/data
+
+  app:
+    <<: *backend-service
+    command: django-admin runserver 0.0.0.0:8000 --noreload
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/', timeout=2)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+  worker:
+    <<: *backend-service
+    command: ./etc/run_worker.sh
+
 volumes:
   postgres_data:
   redis_data:

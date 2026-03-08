@@ -1,26 +1,34 @@
-.PHONY: env
+.PHONY: env install-dev install-runtime lint test fixup commit
+
+PYTHON := python3.13
+PIP := $(PYTHON) -m pip
+VENV_PYTHON := venv/bin/python
+VENV_PIP := venv/bin/python -m pip
 
 export DJANGO_SETTINGS_MODULE=language_reader.site.settings
 
 env:
-	@if [ ! -d venv ]; then python3.13 -m venv venv; fi
+	@if [ ! -d venv ]; then $(PYTHON) -m venv venv; fi
 
-install: env
-	venv/bin/pip install -U -r requirements/dev.txt
-	venv/bin/pip install -e .
+install-runtime:
+	$(PIP) install -r requirements.txt -e .
+
+install-dev: env
+	$(VENV_PIP) install -U -r requirements/dev.txt
+	$(VENV_PIP) install -e .
 
 lint:
-	isort --check-only .
-	black --check --preview .
-	flake8
-	mypy .
+	$(VENV_PYTHON) -m isort --check-only .
+	$(VENV_PYTHON) -m black --check --preview .
+	$(VENV_PYTHON) -m flake8
+	$(VENV_PYTHON) -m mypy .
 
 test:
-	py.test -v
+	$(VENV_PYTHON) -m pytest -v
 
 fixup:
-	autoflake --in-place --remove-all-unused-imports -r .
-	isort .
-	black --preview .
+	$(VENV_PYTHON) -m autoflake --in-place --remove-all-unused-imports -r .
+	$(VENV_PYTHON) -m isort .
+	$(VENV_PYTHON) -m black --preview .
 
 commit: fixup lint test

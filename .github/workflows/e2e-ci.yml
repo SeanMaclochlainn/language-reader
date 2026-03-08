@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           cd backend
-          docker compose --env-file .env.e2e run --rm app django-admin collectstatic --noinput --clear
+          docker compose --env-file .env.e2e run --rm app make collectstatic
           docker compose --env-file .env.e2e run --rm app ./etc/run_preflight.sh
           docker compose --env-file .env.e2e up -d --wait
 

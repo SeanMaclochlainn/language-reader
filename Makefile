@@ -27,6 +27,7 @@ commit:
 
 run-e2e:
 	cd frontend && npm run build
+	cd backend && docker compose --env-file .env.e2e run --rm app make collectstatic
 	cd backend && docker compose --env-file .env.e2e run --rm app ./etc/run_preflight.sh
 	cd backend && docker compose --env-file .env.e2e up -d --wait
 	cd frontend && npm run test:e2e

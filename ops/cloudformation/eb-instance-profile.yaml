@@ -1,0 +1,62 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Language Reader Elastic Beanstalk instance profile stack.
+
+Parameters:
+  EnvironmentName:
+    Type: String
+
+  DBPasswordSecretArn:
+    Type: String
+
+Resources:
+  ElasticBeanstalkInstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "language-reader-${EnvironmentName}-eb-ec2-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - ec2.amazonaws.com
+            Action:
+              - sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AWSElasticBeanstalkWebTier
+      Policies:
+        - PolicyName: !Sub "language-reader-${EnvironmentName}-db-secret-read"
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                Resource: !Ref DBPasswordSecretArn
+      Tags:
+        - Key: App
+          Value: language-reader
+        - Key: Component
+          Value: app-runtime
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: cloudformation
+
+  ElasticBeanstalkInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      InstanceProfileName: !Sub "language-reader-${EnvironmentName}-eb-instance-profile"
+      Path: /
+      Roles:
+        - !Ref ElasticBeanstalkInstanceRole
+
+Outputs:
+  InstanceProfileName:
+    Value: !Ref ElasticBeanstalkInstanceProfile
+
+  RoleName:
+    Value: !Ref ElasticBeanstalkInstanceRole
+
+  RoleArn:
+    Value: !GetAtt ElasticBeanstalkInstanceRole.Arn

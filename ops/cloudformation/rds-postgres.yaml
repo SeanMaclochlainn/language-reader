@@ -1,0 +1,185 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Language Reader PostgreSQL database stack.
+
+Parameters:
+  EnvironmentName:
+    Type: String
+
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+
+  SubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+
+  ApplicationSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+
+  DBInstanceIdentifier:
+    Type: String
+    AllowedPattern: "^[a-z][a-z0-9-]{0,62}$"
+    ConstraintDescription: Must start with a letter and contain only lowercase letters, numbers, and hyphens.
+
+  DBName:
+    Type: String
+    Default: language_reader
+    AllowedPattern: "^[A-Za-z][A-Za-z0-9_]{0,62}$"
+    ConstraintDescription: Must start with a letter and contain only letters, numbers, and underscores.
+
+  DBUsername:
+    Type: String
+    AllowedPattern: "^[A-Za-z][A-Za-z0-9_]{0,62}$"
+    ConstraintDescription: Must start with a letter and contain only letters, numbers, and underscores.
+
+  DBInstanceClass:
+    Type: String
+    Default: db.t4g.micro
+
+  AllocatedStorage:
+    Type: Number
+    Default: 20
+    MinValue: 20
+
+  StorageType:
+    Type: String
+    Default: gp3
+    AllowedValues:
+      - gp2
+      - gp3
+
+  EngineVersion:
+    Type: String
+    Default: "17.6"
+
+  BackupRetentionPeriod:
+    Type: Number
+    Default: 7
+    MinValue: 1
+    MaxValue: 35
+
+Resources:
+  DatabaseSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: !Sub "PostgreSQL access for ${EnvironmentName}"
+      VpcId: !Ref VpcId
+      Tags:
+        - Key: Name
+          Value: !Sub "${EnvironmentName}-postgres"
+        - Key: App
+          Value: language-reader
+        - Key: Component
+          Value: database
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: cloudformation
+
+  DatabaseSecurityGroupIngressFromApp:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref DatabaseSecurityGroup
+      IpProtocol: tcp
+      FromPort: 5432
+      ToPort: 5432
+      SourceSecurityGroupId: !Ref ApplicationSecurityGroupId
+      Description: Allow PostgreSQL from Elastic Beanstalk application instances
+
+  DatabaseSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: !Sub "Subnets for ${EnvironmentName} PostgreSQL"
+      SubnetIds: !Ref SubnetIds
+      Tags:
+        - Key: Name
+          Value: !Sub "${EnvironmentName}-postgres-subnets"
+        - Key: App
+          Value: language-reader
+        - Key: Component
+          Value: database
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: cloudformation
+
+  DatabasePasswordSecret:
+    Type: AWS::SecretsManager::Secret
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Name: !Sub "language-reader/${EnvironmentName}/db/master"
+      Description: !Sub "PostgreSQL master password for ${EnvironmentName}"
+      GenerateSecretString:
+        SecretStringTemplate: "{}"
+        GenerateStringKey: password
+        PasswordLength: 32
+        ExcludePunctuation: true
+      Tags:
+        - Key: Name
+          Value: !Sub "${EnvironmentName}-postgres-master-password"
+        - Key: App
+          Value: language-reader
+        - Key: Component
+          Value: database
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: cloudformation
+
+  DatabaseInstance:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      DBInstanceIdentifier: !Ref DBInstanceIdentifier
+      DBName: !Ref DBName
+      Engine: postgres
+      EngineVersion: !Ref EngineVersion
+      DBInstanceClass: !Ref DBInstanceClass
+      AllocatedStorage: !Ref AllocatedStorage
+      StorageType: !Ref StorageType
+      StorageEncrypted: true
+      MasterUsername: !Ref DBUsername
+      MasterUserPassword: !Sub "{{resolve:secretsmanager:${DatabasePasswordSecret}:SecretString:password}}"
+      DBSubnetGroupName: !Ref DatabaseSubnetGroup
+      VPCSecurityGroups:
+        - !Ref DatabaseSecurityGroup
+      Port: 5432
+      PubliclyAccessible: false
+      MultiAZ: false
+      AutoMinorVersionUpgrade: true
+      BackupRetentionPeriod: !Ref BackupRetentionPeriod
+      CopyTagsToSnapshot: true
+      DeletionProtection: true
+      Tags:
+        - Key: Name
+          Value: !Ref DBInstanceIdentifier
+        - Key: App
+          Value: language-reader
+        - Key: Component
+          Value: database
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: cloudformation
+
+Outputs:
+  DBInstanceIdentifier:
+    Value: !Ref DatabaseInstance
+
+  DBEndpointAddress:
+    Value: !GetAtt DatabaseInstance.Endpoint.Address
+
+  DBEndpointPort:
+    Value: !GetAtt DatabaseInstance.Endpoint.Port
+
+  DBName:
+    Value: !Ref DBName
+
+  DBPasswordSecretArn:
+    Value: !Ref DatabasePasswordSecret
+
+  DBSecurityGroupId:
+    Value: !Ref DatabaseSecurityGroup
+
+  DBSubnetGroupName:
+    Value: !Ref DatabaseSubnetGroup

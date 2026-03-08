@@ -64,14 +64,10 @@ jobs:
       run: make env
 
     - name: Install dependencies
-      run: make install
+      run: make install-dev
 
     - name: Lint
-      run: |
-        source venv/bin/activate
-        make lint
+      run: make lint
 
     - name: Test
-      run: |
-        source venv/bin/activate
-        make test
+      run: make test

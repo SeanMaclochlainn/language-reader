@@ -1,4 +1,4 @@
-.PHONY: env install-dev install-runtime lint test fixup commit
+.PHONY: env install-dev install-runtime collectstatic lint test fixup commit
 
 PYTHON := python3.13
 PIP := $(PYTHON) -m pip
@@ -16,6 +16,9 @@ install-runtime:
 install-dev: env
 	$(VENV_PIP) install -U -r requirements/dev.txt
 	$(VENV_PIP) install -e .
+
+collectstatic:
+	DJANGO_SETTINGS_MODULE=language_reader.site.settings $(PYTHON) -m django collectstatic --noinput --clear
 
 lint:
 	$(VENV_PYTHON) -m isort --check-only .

@@ -1,3 +1,5 @@
+.PHONY: setup backend-setup frontend-setup run stop commit run-e2e stop-e2e
+
 define stop_session
 	tmux list-windows -t $(1) -F "#{window_index}" | \
 	while read -r win; do \
@@ -5,6 +7,16 @@ define stop_session
 	  tmux send-keys -t $(1):"$$win" "exit" C-m; \
 	done
 endef
+
+setup: backend-setup frontend-setup
+
+backend-setup:
+	@if [ ! -f backend/.env ]; then cp backend/.env.example backend/.env; fi
+	$(MAKE) -C backend install-dev
+
+frontend-setup:
+	@if [ ! -f frontend/.env ]; then cp frontend/.env.example frontend/.env; fi
+	cd frontend && npm ci
 
 run:
 	cd backend && docker compose up -d --wait postgres redis
@@ -22,7 +34,7 @@ stop:
 	$(call stop_session,dev)
 
 commit:
-	cd backend && direnv exec . make commit
+	cd backend && direnv exec . $(MAKE) commit
 	cd frontend && npm run commit
 
 run-e2e:

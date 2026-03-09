@@ -56,6 +56,16 @@ Parameters:
     MinValue: 1
     MaxValue: 35
 
+  DeletionProtectionEnabled:
+    Type: String
+    Default: "true"
+    AllowedValues:
+      - "true"
+      - "false"
+
+Conditions:
+  DeletionProtectionEnabledCondition: !Equals [!Ref DeletionProtectionEnabled, "true"]
+
 Resources:
   DatabaseSecurityGroup:
     Type: AWS::EC2::SecurityGroup
@@ -149,7 +159,7 @@ Resources:
       AutoMinorVersionUpgrade: true
       BackupRetentionPeriod: !Ref BackupRetentionPeriod
       CopyTagsToSnapshot: true
-      DeletionProtection: true
+      DeletionProtection: !If [DeletionProtectionEnabledCondition, true, false]
       Tags:
         - Key: Name
           Value: !Ref DBInstanceIdentifier

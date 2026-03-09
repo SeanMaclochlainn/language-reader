@@ -54,5 +54,8 @@ jobs:
         role-to-assume: arn:aws:iam::475822812687:role/GitHubActions-EB-Deploy
         aws-region: eu-west-1
 
+    - name: Remove local EB profile config
+      run: "sed -i '/^  profile: /d' .elasticbeanstalk/config.yml"
+
     - name: Deploy to Elastic Beanstalk
       run: eb deploy language-reader-backend-prod --region eu-west-1 --archive "$ARCHIVE_PATH"

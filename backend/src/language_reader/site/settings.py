@@ -10,8 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
+import ssl
 import os
 from pathlib import Path
+from urllib.parse import quote
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -182,8 +184,25 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "reader_core.LRUser"
 
 # Celery Configuration
-CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://localhost:6379/0")
+broker_host = os.environ.get("CELERY_BROKER_HOST", "localhost")
+broker_port = os.environ.get("CELERY_BROKER_PORT", "6379")
+broker_auth_token = os.environ.get("CELERY_BROKER_AUTH_TOKEN")
+
+if broker_auth_token:
+    CELERY_BROKER_URL = (
+        f"rediss://:{quote(broker_auth_token, safe='')}@{broker_host}:{broker_port}/0"
+    )
+    CELERY_BROKER_USE_SSL = {"ssl_cert_reqs": ssl.CERT_REQUIRED}
+else:
+    CELERY_BROKER_URL = f"redis://{broker_host}:{broker_port}/0"
+    CELERY_BROKER_USE_SSL = None
+
 CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND", "redis://localhost:6379/0")
+CELERY_REDIS_BACKEND_USE_SSL = (
+    {"ssl_cert_reqs": ssl.CERT_REQUIRED}
+    if CELERY_RESULT_BACKEND.startswith("rediss://")
+    else None
+)
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"

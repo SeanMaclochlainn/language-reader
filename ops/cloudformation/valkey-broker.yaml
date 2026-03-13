@@ -1,0 +1,156 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Language Reader Valkey broker stack.
+
+Parameters:
+  EnvironmentName:
+    Type: String
+
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+
+  SubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+
+  ApplicationSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+
+  ReplicationGroupId:
+    Type: String
+    AllowedPattern: "^[a-z][a-z0-9-]{0,38}[a-z0-9]$|^[a-z]$"
+    ConstraintDescription: Must start with a letter and contain only lowercase letters, numbers, and hyphens.
+
+  CacheNodeType:
+    Type: String
+
+  EngineVersion:
+    Type: String
+    Default: "8.2"
+
+  BrokerAuthSecretName:
+    Type: String
+
+  Port:
+    Type: Number
+    Default: 6379
+    MinValue: 1
+    MaxValue: 65535
+
+Resources:
+  BrokerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: !Sub "Valkey access for ${EnvironmentName}"
+      VpcId: !Ref VpcId
+      Tags:
+        - Key: Name
+          Value: !Sub "${EnvironmentName}-valkey"
+        - Key: App
+          Value: language-reader
+        - Key: Component
+          Value: broker
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: cloudformation
+
+  BrokerSecurityGroupIngressFromApp:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref BrokerSecurityGroup
+      IpProtocol: tcp
+      FromPort: !Ref Port
+      ToPort: !Ref Port
+      SourceSecurityGroupId: !Ref ApplicationSecurityGroupId
+      Description: Allow Valkey from Elastic Beanstalk application instances
+
+  BrokerSubnetGroup:
+    Type: AWS::ElastiCache::SubnetGroup
+    Properties:
+      CacheSubnetGroupName: !Sub "${EnvironmentName}-valkey-subnets"
+      Description: !Sub "Subnets for ${EnvironmentName} Valkey"
+      SubnetIds: !Ref SubnetIds
+      Tags:
+        - Key: Name
+          Value: !Sub "${EnvironmentName}-valkey-subnets"
+        - Key: App
+          Value: language-reader
+        - Key: Component
+          Value: broker
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: cloudformation
+
+  BrokerAuthSecret:
+    Type: AWS::SecretsManager::Secret
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Name: !Ref BrokerAuthSecretName
+      Description: !Sub "Valkey broker auth token for ${EnvironmentName}"
+      GenerateSecretString:
+        SecretStringTemplate: "{}"
+        GenerateStringKey: auth_token
+        PasswordLength: 32
+        ExcludePunctuation: true
+      Tags:
+        - Key: Name
+          Value: !Sub "${EnvironmentName}-valkey-auth"
+        - Key: App
+          Value: language-reader
+        - Key: Component
+          Value: broker
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: cloudformation
+
+  ValkeyReplicationGroup:
+    Type: AWS::ElastiCache::ReplicationGroup
+    Properties:
+      ReplicationGroupId: !Ref ReplicationGroupId
+      ReplicationGroupDescription: !Sub "Valkey broker for ${EnvironmentName}"
+      Engine: valkey
+      EngineVersion: !Ref EngineVersion
+      CacheNodeType: !Ref CacheNodeType
+      CacheSubnetGroupName: !Ref BrokerSubnetGroup
+      SecurityGroupIds:
+        - !Ref BrokerSecurityGroup
+      Port: !Ref Port
+      AutomaticFailoverEnabled: false
+      MultiAZEnabled: false
+      NumCacheClusters: 1
+      AtRestEncryptionEnabled: true
+      TransitEncryptionEnabled: true
+      AuthToken: !Sub "{{resolve:secretsmanager:${BrokerAuthSecret}:SecretString:auth_token}}"
+      AutoMinorVersionUpgrade: true
+      Tags:
+        - Key: Name
+          Value: !Ref ReplicationGroupId
+        - Key: App
+          Value: language-reader
+        - Key: Component
+          Value: broker
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: cloudformation
+
+Outputs:
+  ReplicationGroupId:
+    Value: !Ref ValkeyReplicationGroup
+
+  PrimaryEndpointAddress:
+    Value: !GetAtt ValkeyReplicationGroup.PrimaryEndPoint.Address
+
+  PrimaryEndpointPort:
+    Value: !GetAtt ValkeyReplicationGroup.PrimaryEndPoint.Port
+
+  BrokerSecurityGroupId:
+    Value: !Ref BrokerSecurityGroup
+
+  BrokerSubnetGroupName:
+    Value: !Ref BrokerSubnetGroup
+
+  BrokerAuthSecretArn:
+    Value: !Ref BrokerAuthSecret

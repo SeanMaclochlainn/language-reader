@@ -3,4 +3,6 @@
 set -e
 
 echo "Running celery worker..."
-celery -A language_reader.site worker -l info
+# Run one task at a time on the shared EB host so the worker does not
+# compete with Gunicorn for CPU and memory during the initial rollout.
+celery -A language_reader.site worker -l info --concurrency=1

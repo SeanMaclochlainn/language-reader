@@ -27,3 +27,6 @@
 - Activate `direnv` inside `backend/` (`direnv allow`) before running Django or Celery commands.
 - Copy `frontend/.env.example` to `.env` for Vite before starting the dev server.
 - Use `frontend/openapi.json` and `frontend/schema.graphql` as sources for generated API types; regenerate after backend schema updates.
+
+## Deployment
+- Prefer deploying to Elastic Beanstalk via [deploy.yml](/home/sean/code/language-reader/.github/workflows/deploy.yml). Do not use local `eb deploy` unless the user explicitly asks for a local deployment

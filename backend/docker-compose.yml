@@ -6,12 +6,10 @@ x-backend-service: &backend-service
     - ..:/app
   environment:
     DB_HOST: postgres
-    DB_PORT: "5432"
-    CELERY_BROKER_URL: redis://redis:6379/0
+    CELERY_BROKER_HOST: redis
     CELERY_RESULT_BACKEND: redis://redis:6379/0
-    DEBUG: ${DEBUG:-false}
-    DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-language_reader.site.settings}
-    FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:8000}
+    DEBUG: "true"
+    DJANGO_SETTINGS_MODULE: language_reader.site.settings
   depends_on:
     postgres:
       condition: service_healthy

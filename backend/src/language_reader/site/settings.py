@@ -197,15 +197,8 @@ else:
     CELERY_BROKER_URL = f"redis://{broker_host}:{broker_port}/0"
     CELERY_BROKER_USE_SSL = None
 
-CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND", "redis://localhost:6379/0")
-CELERY_REDIS_BACKEND_USE_SSL = (
-    {"ssl_cert_reqs": ssl.CERT_REQUIRED}
-    if CELERY_RESULT_BACKEND.startswith("rediss://")
-    else None
-)
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
-CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ALWAYS_EAGER = os.environ.get("CELERY_TASK_ALWAYS_EAGER", "False") == "True"
 

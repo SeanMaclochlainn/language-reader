@@ -7,7 +7,6 @@ x-backend-service: &backend-service
   environment:
     DB_HOST: postgres
     CELERY_BROKER_HOST: redis
-    CELERY_RESULT_BACKEND: redis://redis:6379/0
     DEBUG: "true"
     DJANGO_SETTINGS_MODULE: language_reader.site.settings
   depends_on:

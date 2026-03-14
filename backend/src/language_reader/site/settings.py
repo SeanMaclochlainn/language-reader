@@ -10,8 +10,8 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
-import ssl
 import os
+import ssl
 from pathlib import Path
 from urllib.parse import quote
 
@@ -187,6 +187,7 @@ AUTH_USER_MODEL = "reader_core.LRUser"
 broker_host = os.environ.get("CELERY_BROKER_HOST", "localhost")
 broker_port = os.environ.get("CELERY_BROKER_PORT", "6379")
 broker_auth_token = os.environ.get("CELERY_BROKER_AUTH_TOKEN")
+CELERY_BROKER_USE_SSL: dict[str, ssl.VerifyMode] | None
 
 if broker_auth_token:
     CELERY_BROKER_URL = (

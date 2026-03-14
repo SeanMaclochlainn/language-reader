@@ -58,4 +58,4 @@ jobs:
       run: "sed -i '/^  profile: /d' .elasticbeanstalk/config.yml"
 
     - name: Deploy to Elastic Beanstalk
-      run: eb deploy language-reader-backend-prod --region eu-west-1 --archive "$ARCHIVE_PATH"
+      run: eb deploy language-reader-backend-prod --region eu-west-1 --archive "$ARCHIVE_PATH" --timeout 20

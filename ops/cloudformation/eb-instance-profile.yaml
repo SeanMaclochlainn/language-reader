@@ -11,6 +11,9 @@ Parameters:
   BrokerAuthSecretArn:
     Type: String
 
+  OpenAIApiKeySecretArn:
+    Type: String
+
 Resources:
   ElasticBeanstalkInstanceRole:
     Type: AWS::IAM::Role
@@ -38,6 +41,7 @@ Resources:
                 Resource:
                   - !Ref DBPasswordSecretArn
                   - !Ref BrokerAuthSecretArn
+                  - !Ref OpenAIApiKeySecretArn
       Tags:
         - Key: App
           Value: language-reader

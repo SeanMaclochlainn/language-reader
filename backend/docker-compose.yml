@@ -7,8 +7,9 @@ x-backend-service: &backend-service
   environment:
     DB_HOST: postgres
     CELERY_BROKER_HOST: redis
-    DEBUG: "true"
-    DJANGO_SETTINGS_MODULE: language_reader.site.settings
+    DEBUG: "${DEBUG:-true}"
+    DJANGO_SETTINGS_MODULE: "${DJANGO_SETTINGS_MODULE:-language_reader.site.settings}"
+    FRONTEND_ORIGIN: "${FRONTEND_ORIGIN:-http://localhost:3000}"
   depends_on:
     postgres:
       condition: service_healthy

@@ -15,10 +15,10 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
 
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v6
       with:
         python-version: '3.13'
         cache: 'pip'
@@ -27,7 +27,7 @@ jobs:
           backend/requirements/main.txt
 
     - name: Set up Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v5
       with:
         node-version-file: 'frontend/.nvmrc'
         cache: 'npm'
@@ -49,7 +49,7 @@ jobs:
       run: archive_path="$RUNNER_TEMP/language-reader-$GITHUB_SHA.zip"; bash deploy/build-eb-archive.sh "$archive_path"; echo "ARCHIVE_PATH=$archive_path" >> "$GITHUB_ENV"
 
     - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@v4
+      uses: aws-actions/configure-aws-credentials@v6
       with:
         role-to-assume: arn:aws:iam::475822812687:role/GitHubActions-EB-Deploy
         aws-region: eu-west-1

@@ -15,6 +15,8 @@ import ssl
 from pathlib import Path
 from urllib.parse import quote
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 PROJECT_ROOT = BASE_DIR.parent.parent.parent
@@ -194,9 +196,13 @@ if broker_auth_token:
         f"rediss://:{quote(broker_auth_token, safe='')}@{broker_host}:{broker_port}/0"
     )
     CELERY_BROKER_USE_SSL = {"ssl_cert_reqs": ssl.CERT_REQUIRED}
-else:
+elif broker_host in ("localhost", "redis"):
     CELERY_BROKER_URL = f"redis://{broker_host}:{broker_port}/0"
     CELERY_BROKER_USE_SSL = None
+else:
+    raise ImproperlyConfigured(
+        "CELERY_BROKER_AUTH_TOKEN is required when CELERY_BROKER_HOST points to a non-local broker."
+    )
 
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"

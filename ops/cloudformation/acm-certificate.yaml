@@ -1,0 +1,80 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Language Reader ACM certificate stack.
+
+Parameters:
+  EnvironmentName:
+    Type: String
+
+  PrimaryDomainName:
+    Type: String
+    Description: Primary certificate domain, typically the canonical production host.
+
+  SubjectAlternativeName:
+    Type: String
+    Default: ""
+    Description: Optional additional domain name to include on the certificate.
+
+  HostedZoneId:
+    Type: String
+    Default: ""
+    Description: Optional Route 53 hosted zone ID for automatic DNS validation record creation.
+
+  KeyAlgorithm:
+    Type: String
+    Default: RSA_2048
+    AllowedValues:
+      - RSA_1024
+      - RSA_2048
+      - RSA_3072
+      - RSA_4096
+      - EC_prime256v1
+      - EC_secp384r1
+      - EC_secp521r1
+
+Conditions:
+  HasSubjectAlternativeName: !Not [!Equals [!Ref SubjectAlternativeName, ""]]
+  HasHostedZoneId: !Not [!Equals [!Ref HostedZoneId, ""]]
+
+Resources:
+  PublicCertificate:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: !Ref PrimaryDomainName
+      SubjectAlternativeNames: !If
+        - HasSubjectAlternativeName
+        - - !Ref SubjectAlternativeName
+        - !Ref AWS::NoValue
+      DomainValidationOptions: !If
+        - HasHostedZoneId
+        - - DomainName: !Ref PrimaryDomainName
+            HostedZoneId: !Ref HostedZoneId
+          - !If
+            - HasSubjectAlternativeName
+            - DomainName: !Ref SubjectAlternativeName
+              HostedZoneId: !Ref HostedZoneId
+            - !Ref AWS::NoValue
+        - !Ref AWS::NoValue
+      ValidationMethod: DNS
+      KeyAlgorithm: !Ref KeyAlgorithm
+      CertificateTransparencyLoggingPreference: ENABLED
+      Tags:
+        - Key: Name
+          Value: !Sub "${EnvironmentName}-public-certificate"
+        - Key: App
+          Value: language-reader
+        - Key: Component
+          Value: tls
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: cloudformation
+
+Outputs:
+  CertificateArn:
+    Value: !Ref PublicCertificate
+
+  PrimaryDomainName:
+    Value: !Ref PrimaryDomainName
+
+  Route53ValidationEnabled:
+    Value: !If [HasHostedZoneId, "true", "false"]

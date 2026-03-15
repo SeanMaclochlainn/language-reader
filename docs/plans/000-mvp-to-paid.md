@@ -107,17 +107,33 @@ Remaining execution sequence:
 
 ### 1.2 Domain + HTTPS
 
-1. Choose a canonical production host for `languagebreakdown.com` and `www.languagebreakdown.com`.
-   Prefer `www.languagebreakdown.com` as canonical if the DNS provider does not support apex aliasing/flattening cleanly; otherwise either host is acceptable as long as the non-canonical host redirects consistently.
-2. Request an ACM certificate in `eu-west-1` that covers both `languagebreakdown.com` and `www.languagebreakdown.com`, and complete DNS validation before switching traffic.
-3. Configure the Elastic Beanstalk load balancer for HTTPS with that certificate.
-4. Redirect HTTP to HTTPS at the load balancer rather than in Django.
-5. Point DNS for both `languagebreakdown.com` and `www.languagebreakdown.com` at production, using alias/flattening support as needed for the apex record.
-6. Update [django.config](/home/sean/code/language-reader/.ebextensions/django.config) so `ALLOWED_HOSTS` reflects the production domain(s) instead of the EB CNAME, and set `FRONTEND_ORIGIN` to the canonical `https://...` host.
-7. Update [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) so `CSRF_TRUSTED_ORIGINS` can include both production hosts during redirect/cutover, and enable the production HTTPS settings needed behind the load balancer, including secure cookies and proxy-aware SSL handling.
-8. Add canonical-host redirect behavior so the app consistently serves one public host even though both DNS names resolve.
-9. Deploy and verify that `http://` redirects to `https://`, the non-canonical host redirects to the canonical host, cookies are marked `Secure`, and password-reset / email-verification URLs point at the canonical `https://...` domain.
-10. Enable HSTS only after the host and HTTPS setup are confirmed working; start with a short max-age before moving to a longer-lived policy.
+~~1. Choose a canonical production host for `languagebreakdown.com` and `www.languagebreakdown.com`.~~
+   - Completed on `2026-03-15`: `www.languagebreakdown.com` is the canonical production host for the initial rollout. Apex-domain support can follow as a redirect step after HTTPS is working on the canonical host.
+~~2. Request an ACM certificate in `eu-west-1` that covers both `languagebreakdown.com` and `www.languagebreakdown.com`, and complete DNS validation before switching traffic.~~
+   - Completed on `2026-03-15` using [acm-certificate.yaml](/home/sean/code/language-reader/ops/cloudformation/acm-certificate.yaml) as the repo-managed source of truth.
+   - Deployed stack `language-reader-prod-certificate` in `eu-west-1`.
+   - Issued certificate ARN: `arn:aws:acm:eu-west-1:475822812687:certificate/d107a124-1361-4058-86e3-b5c282358561`.
+   - DNS validation was completed manually in Namecheap because there is no matching Route 53 hosted zone for `languagebreakdown.com` in AWS account `475822812687`.
+~~3. Configure the Elastic Beanstalk load balancer for HTTPS with that certificate.~~
+   - Completed on `2026-03-15`.
+   - Added repo-managed listener config in [13_https_listener.config](/home/sean/code/language-reader/.ebextensions/13_https_listener.config).
+   - Applied the matching Elastic Beanstalk environment update to `language-reader-backend-prod`, which created the ALB `443/HTTPS` listener using certificate `arn:aws:acm:eu-west-1:475822812687:certificate/d107a124-1361-4058-86e3-b5c282358561`.
+~~4. Redirect HTTP to HTTPS at the load balancer rather than in Django.~~
+   - Completed on `2026-03-15`.
+   - Added repo-managed redirect config in [14_http_to_https_redirect.config](/home/sean/code/language-reader/.ebextensions/14_http_to_https_redirect.config).
+   - Deployed application version `language-reader-http-to-https-redirect-20260315184545` to `language-reader-backend-prod`, which changed the ALB port `80` listener from `forward` to `redirect`.
+   - Verified `http://www.languagebreakdown.com` returns `301 Moved Permanently` to `https://www.languagebreakdown.com:443/`.
+~~5. Update [django.config](/home/sean/code/language-reader/.ebextensions/django.config) so `ALLOWED_HOSTS` reflects the production domain(s) instead of the EB CNAME, and set `FRONTEND_ORIGIN` to the canonical `https://www.languagebreakdown.com` host.~~
+   - Completed on `2026-03-15`.
+   - Updated [django.config](/home/sean/code/language-reader/.ebextensions/django.config) to set `ALLOWED_HOSTS` to `www.languagebreakdown.com,languagebreakdown.com` and `FRONTEND_ORIGIN` to `https://www.languagebreakdown.com`.
+   - Deployed application version `language-reader-domain-config-20260315190414` to `language-reader-backend-prod`.
+   - Removed the previous live drift where `ALLOWED_HOSTS` was `*`; the effective environment values now match the repo-managed domain config.
+6. Update [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) so `CSRF_TRUSTED_ORIGINS` can include both production hosts during redirect/cutover, and enable the production HTTPS settings needed behind the load balancer, including secure cookies and proxy-aware SSL handling.
+7. Add canonical-host redirect behavior so the app consistently serves `https://www.languagebreakdown.com` even after both DNS names resolve.
+8. Deploy and verify that `http://www.languagebreakdown.com` redirects to `https://www.languagebreakdown.com`, cookies are marked `Secure`, and password-reset / email-verification URLs point at the canonical `https://...` domain.
+9. Point `languagebreakdown.com` at production, using alias/flattening support as needed for the apex record, and redirect it to `https://www.languagebreakdown.com`.
+10. Verify that the apex host redirects cleanly to the canonical host after DNS cutover.
+11. Enable HSTS only after the host and HTTPS setup are confirmed working; start with a short max-age before moving to a longer-lived policy.
 
 ### 1.3 Email deliverability
 

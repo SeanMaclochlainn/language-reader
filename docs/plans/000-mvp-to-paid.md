@@ -1,31 +1,141 @@
 # Execution plan: from working prototype to paid product
 
-This is a high-level, practical plan to take the current prototype to a revenue-generating product.
+This file tracks the remaining work from the current state as of `2026-03-10`.
+Historical detail and completed step-by-step notes are archived in [000-mvp-to-paid-archived.md](/home/sean/code/language-reader/docs/plans/000-mvp-to-paid-archived.md).
 
 ## Milestone 1: Make it production-ready
 
 Goal: strangers can visit and sign up.
 
-### 1.1 Domain + HTTPS
+### 1.1 Production data and async processing
 
-- Point DNS for `languagebreakdown.com` and `www.languagebreakdown.com` to production.
-- Set up TLS, choose a canonical host, and redirect HTTP → HTTPS.
-- Set secure cookies and security headers in production.
+Current state:
 
-### 1.2 Email deliverability
+- `1.1.1` broker compatibility experiment is complete. ElastiCache Serverless Valkey is out of scope on the current Celery/Kombu stack because the experiment on `2026-03-07` hit `CROSSSLOT`.
+- `1.1.2` production Postgres in RDS via CloudFormation is complete.
+- The initial node-based Valkey broker stack exists, but the remaining rollout should switch to the simplified secret model before app cutover.
+
+#### 1.1.3 Finish node-based Valkey rollout with cluster mode disabled
+
+Implementation method:
+
+- Keep the AWS broker resources in a CloudFormation template checked into the repo.
+- Deploy and update that stack with `aws cloudformation deploy`.
+- Keep the broker auth token in AWS Secrets Manager only.
+- Feed `AWS::ElastiCache::ReplicationGroup.AuthToken` from a CloudFormation dynamic reference.
+- Do not store a second derived `rediss://` broker connection secret.
+- Build `CELERY_BROKER_URL` in the app from `CELERY_BROKER_HOST` and `CELERY_BROKER_PORT`, defaulting to local Redis when they are unset, and switch to `rediss://` when `CELERY_BROKER_AUTH_TOKEN` is present.
+- Reuse the repo-managed Elastic Beanstalk configuration pattern established in `1.1.2`.
+- Treat wrapper scripts as optional convenience only; the template remains the source of truth.
+
+Remaining execution sequence:
+
+~~1. Update the broker CloudFormation template.~~
+   - ~~Remove the `AuthToken` stack parameter.~~
+   - ~~Add a stack-managed `AWS::SecretsManager::Secret` resource that generates the broker auth token.~~
+   - ~~Point `AWS::ElastiCache::ReplicationGroup.AuthToken` at that secret via a CloudFormation dynamic reference.~~
+   - ~~Remove the derived broker connection-secret resource.~~
+   - ~~Output the broker auth secret ARN, primary endpoint, and port.~~
+   - Completed on `2026-03-10` in [valkey-broker.yaml](/home/sean/code/language-reader/ops/cloudformation/valkey-broker.yaml).
+~~2. Redeploy the broker stack.~~
+   - ~~Use `aws cloudformation deploy` without passing an auth token parameter.~~
+   - ~~Prefer an in-place update of stack `language-reader-prod-broker`.~~
+   - ~~If the secret-model change is awkward to migrate cleanly, recreate the broker stack before app cutover rather than keep the dual-secret design.~~
+   - ~~Wait until the stack is healthy and the replication group is `available`.~~
+   - ~~Record the live primary endpoint, port, and broker auth secret ARN.~~
+   - Completed on `2026-03-10` as an in-place update of stack `language-reader-prod-broker`.
+   - CloudFormation finished `UPDATE_COMPLETE`; ElastiCache replication group returned to `available`.
+   - Outputs: primary endpoint `master.language-reader-prod-broker.ul6gzu.euw1.cache.amazonaws.com`, port `6379`, broker auth secret `arn:aws:secretsmanager:eu-west-1:475822812687:secret:language-reader/prod/broker/auth-QncAub`, security group `sg-0f1879253f25b0367`, subnet group `prod-valkey-subnets`.
+   - The old derived broker connection secret was retained and left in place for later cleanup.
+~~3. Update the Elastic Beanstalk instance-profile stack.~~
+   - ~~Grant `secretsmanager:GetSecretValue` to the broker auth secret ARN and keep the existing DB secret access.~~
+   - ~~Remove the app's dependency on the old derived broker URL secret.~~
+   - Completed on `2026-03-10` in [eb-instance-profile.yaml](/home/sean/code/language-reader/ops/cloudformation/eb-instance-profile.yaml) by switching the template input from `BrokerSecretArn` to `BrokerAuthSecretArn`.
+~~4. Redeploy and verify the instance-profile stack.~~
+   - ~~Confirm the live role can read both the DB secret and the broker auth-token secret.~~
+   - Completed on `2026-03-10` as an in-place update of stack `language-reader-prod-eb-instance-profile`.
+   - Outputs remain role `language-reader-prod-eb-ec2-role`, instance profile `language-reader-prod-eb-instance-profile`, role ARN `arn:aws:iam::475822812687:role/language-reader-prod-eb-ec2-role`.
+   - Verified the live inline policy `language-reader-prod-app-secret-read` on role `language-reader-prod-eb-ec2-role` grants `secretsmanager:GetSecretValue` to both `arn:aws:secretsmanager:eu-west-1:475822812687:secret:language-reader/prod/db/master-21zNZG` and `arn:aws:secretsmanager:eu-west-1:475822812687:secret:language-reader/prod/broker/auth-QncAub`.
+~~5. Finish the remaining app-side runtime changes.~~
+   - ~~Update [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) so production can assemble `CELERY_BROKER_URL` from host/port/token.~~
+   - ~~Keep the existing explicit SSL handling for `rediss://`.~~
+   - ~~Leave result-backend cleanup to `1.1.7`.~~
+   - Completed on `2026-03-10` in [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) by adding broker URL assembly from host/port with localhost defaults and optional auth-token-based `rediss://`.
+~~6. Decide whether to keep a helper deploy wrapper.~~
+   - ~~Do not keep a wrapper script solely to inject broker secrets into CloudFormation.~~
+   - ~~Keep or add a script only if it still adds broader operational value such as drift-check or stack-output inspection.~~
+   - Completed on `2026-03-10`: removed `ops/scripts/deploy-valkey-broker.sh` because the broker stack no longer needs deploy-time secret injection.
+~~7. Add the production broker wiring to repo-managed EB config.~~
+   - ~~Set `CELERY_BROKER_HOST` and `CELERY_BROKER_PORT` in `aws:elasticbeanstalk:application:environment`.~~
+   - ~~Bind `CELERY_BROKER_AUTH_TOKEN` in `aws:elasticbeanstalk:application:environmentsecrets`.~~
+   - ~~Keep secret values in AWS and out of git; only the auth-secret ARN may appear in committed config.~~
+   - ~~Keep the committed `Procfile`, worker entrypoint, and SSL behavior aligned with the existing app/runtime changes already made.~~
+   - Completed on `2026-03-12` in [11_celery_broker.config](/home/sean/code/language-reader/.ebextensions/11_celery_broker.config) with the live broker endpoint, port, and broker auth-token secret binding.
+~~8. Deploy the application changes.~~
+   - ~~Use `eb deploy` from this repo so the updated `.ebextensions` config, process model, and Celery settings land together on the instances.~~
+   - Completed on `2026-03-12` with `eb deploy`; Elastic Beanstalk reported `Environment update completed successfully` for `language-reader-backend-prod`.
+~~9. Verify the deployment end to end.~~
+   - ~~Confirm the web process still starts cleanly.~~
+   - ~~Confirm the worker process is running on the EB instance.~~
+   - ~~Enqueue a real explanation through the normal app path and confirm it transitions from `GENERATING` to `COMPLETED`.~~
+   - ~~Check worker logs for clean broker startup and verify there are no Redis transport errors such as `MOVED`, `ASK`, or `CROSSSLOT`.~~
+   - Completed on `2026-03-14` after deploying version `language-reader-3c1caeeb1661580ab518b5932295a139bb7df17d.zip`.
+   - Verified web health remained `Ready / Green / Ok`, the worker started with `transport: rediss://...` and `results: disabled://`, and a real production explanation for document `d65fdc32-13ea-4190-86b0-dcf52088344e` transitioned from `GENERATING` to `COMPLETED`.
+   - Verified current worker logs contain no `MOVED`, `ASK`, or `CROSSSLOT` transport errors.
+~~10. Clean up obsolete broker state.~~
+   - ~~Manually delete the retained old derived broker connection secret in Secrets Manager once the app is confirmed to be using the auth-token model.~~
+   - ~~The `2026-03-10` broker stack update retained that secret instead of deleting it, so this cleanup happens outside CloudFormation after app cutover verification.~~
+   - Completed on `2026-03-14`: scheduled deletion of secret `language-reader/prod/broker/primary` with a 7-day recovery window; current deletion date is `2026-03-21`.
+
+#### 1.1.4 Keep broker state off the app host
+
+- ~~Do not rely on local in-instance Redis for production queueing.~~
+- ~~Keep Redis off the application host so queued work survives host replacement and deploy churn.~~
+- Completed on `2026-03-14`: production Celery now uses the external ElastiCache Valkey broker over `rediss://`, the old local Redis result-backend dependency has been removed, and the obsolete derived broker connection secret has been scheduled for deletion.
+
+#### 1.1.5 Run the first production worker on the web host
+
+- ~~Run the Celery worker on the same production host as the web app initially.~~
+- ~~Use conservative concurrency and restart-on-deploy behavior.~~
+- Completed on `2026-03-14`: production now runs the worker on the same Elastic Beanstalk host as the web process via [Procfile](/home/sean/code/language-reader/Procfile), with conservative worker settings and normal EB restart-on-deploy behavior.
+
+#### 1.1.7 Simplify result handling
+
+- ~~Remove the Celery result backend if it is not needed.~~
+- ~~Continue using the application database as the source of truth for explanation status/content.~~
+- Completed on `2026-03-14` in [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) by removing `CELERY_RESULT_BACKEND`, leaving the worker on `results: disabled://`.
+
+### 1.2 Domain + HTTPS
+
+1. Choose a canonical production host for `languagebreakdown.com` and `www.languagebreakdown.com`.
+   Prefer `www.languagebreakdown.com` as canonical if the DNS provider does not support apex aliasing/flattening cleanly; otherwise either host is acceptable as long as the non-canonical host redirects consistently.
+2. Request an ACM certificate in `eu-west-1` that covers both `languagebreakdown.com` and `www.languagebreakdown.com`, and complete DNS validation before switching traffic.
+3. Configure the Elastic Beanstalk load balancer for HTTPS with that certificate.
+4. Redirect HTTP to HTTPS at the load balancer rather than in Django.
+5. Point DNS for both `languagebreakdown.com` and `www.languagebreakdown.com` at production, using alias/flattening support as needed for the apex record.
+6. Update [django.config](/home/sean/code/language-reader/.ebextensions/django.config) so `ALLOWED_HOSTS` reflects the production domain(s) instead of the EB CNAME, and set `FRONTEND_ORIGIN` to the canonical `https://...` host.
+7. Update [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) so `CSRF_TRUSTED_ORIGINS` can include both production hosts during redirect/cutover, and enable the production HTTPS settings needed behind the load balancer, including secure cookies and proxy-aware SSL handling.
+8. Add canonical-host redirect behavior so the app consistently serves one public host even though both DNS names resolve.
+9. Deploy and verify that `http://` redirects to `https://`, the non-canonical host redirects to the canonical host, cookies are marked `Secure`, and password-reset / email-verification URLs point at the canonical `https://...` domain.
+10. Enable HSTS only after the host and HTTPS setup are confirmed working; start with a short max-age before moving to a longer-lived policy.
+
+### 1.3 Email deliverability
 
 - Configure a transactional email provider (AWS SES, Postmark, Mailgun, etc.).
 - Set SPF/DKIM/DMARC.
 - Ensure password reset and “verify email” work reliably.
 
-### 1.3 Error monitoring + logs
+### 1.4 Error monitoring + logs
 
 - Add Sentry (backend + frontend) or equivalent.
 - Ensure server logs and worker logs are accessible.
 - Add alerts for 5xx spikes and Celery worker failures.
+- Add queue/worker monitoring and alerts for stuck queue depth, worker down, task failures, and stale `GENERATING` jobs.
+- Add a repeatable end-to-end explanation smoke test; the manual production verification in step `9` confirmed the path works once, but this should become an ongoing operational check rather than a rollout blocker.
+- Revisit production instance sizing after initial async usage data; confirm the chosen instance type still has enough headroom for combined web + worker load, and resize if needed.
 
-### 1.4 Minimal analytics
-  
+### 1.5 Minimal analytics
+
 - Emit structured *product event* logs (JSON) using structlog for:
   - `signup_completed`
   - `document_created`

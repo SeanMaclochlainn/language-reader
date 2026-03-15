@@ -128,10 +128,15 @@ Remaining execution sequence:
    - Updated [django.config](/home/sean/code/language-reader/.ebextensions/django.config) to set `ALLOWED_HOSTS` to `www.languagebreakdown.com,languagebreakdown.com` and `FRONTEND_ORIGIN` to `https://www.languagebreakdown.com`.
    - Deployed application version `language-reader-domain-config-20260315190414` to `language-reader-backend-prod`.
    - Removed the previous live drift where `ALLOWED_HOSTS` was `*`; the effective environment values now match the repo-managed domain config.
-6. Update [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) so `CSRF_TRUSTED_ORIGINS` can include both production hosts during redirect/cutover, and enable the production HTTPS settings needed behind the load balancer, including secure cookies and proxy-aware SSL handling.
+6. Update [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) for production HTTPS behind the load balancer.
+   1. ~~Keep the canonical origin on `https://www.languagebreakdown.com` so generated auth URLs continue to use the public `www` host.~~
+      - Completed on `2026-03-15`: [django.config](/home/sean/code/language-reader/.ebextensions/django.config) already sets `FRONTEND_ORIGIN` to `https://www.languagebreakdown.com`, and [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) already derives `HEADLESS_FRONTEND_URLS` from that value.
+   2. ~~Enable secure cookies for production HTTPS.~~
+      - Completed on `2026-03-15` in [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) by deriving `SESSION_COOKIE_SECURE` and `CSRF_COOKIE_SECURE` from whether `FRONTEND_ORIGIN` is `https://`.
+   3. Add proxy-aware SSL handling so Django correctly treats ALB-forwarded requests as HTTPS.
 7. Add canonical-host redirect behavior so the app consistently serves `https://www.languagebreakdown.com` even after both DNS names resolve.
 8. Deploy and verify that `http://www.languagebreakdown.com` redirects to `https://www.languagebreakdown.com`, cookies are marked `Secure`, and password-reset / email-verification URLs point at the canonical `https://...` domain.
-9. Point `languagebreakdown.com` at production, using alias/flattening support as needed for the apex record, and redirect it to `https://www.languagebreakdown.com`.
+9. Point `languagebreakdown.com` at production, using alias/flattening support as needed for the apex record, and redirect it to `https://www.languagebreakdown.com`. If the apex host will reach Django during cutover, expand `CSRF_TRUSTED_ORIGINS` at that point to include `https://languagebreakdown.com`.
 10. Verify that the apex host redirects cleanly to the canonical host after DNS cutover.
 11. Enable HSTS only after the host and HTTPS setup are confirmed working; start with a short max-age before moving to a longer-lived policy.
 

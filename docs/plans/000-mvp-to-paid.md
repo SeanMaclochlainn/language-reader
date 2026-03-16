@@ -136,6 +136,11 @@ Remaining execution sequence:
    3. ~~Add proxy-aware SSL handling so Django correctly treats ALB-forwarded requests as HTTPS.~~
       - Completed on `2026-03-15` in [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) by setting `SECURE_PROXY_SSL_HEADER` to trust `X-Forwarded-Proto: https` when the configured frontend origin is HTTPS.
 7. Add canonical-host redirect behavior so the app consistently serves `https://www.languagebreakdown.com` even after both DNS names resolve.
+   1. ~~Add a repo-managed nginx config file, for example `.platform/nginx/conf.d/elasticbeanstalk/canonical_host.conf`, that returns `301` from `languagebreakdown.com` to `https://www.languagebreakdown.com$request_uri` before the request reaches Django.~~
+      - Completed on `2026-03-16` in [canonical_host.conf](/home/sean/code/language-reader/.platform/nginx/conf.d/elasticbeanstalk/canonical_host.conf).
+   2. ~~Update [14_http_to_https_redirect.config](/home/sean/code/language-reader/.ebextensions/14_http_to_https_redirect.config) so the port `80` listener redirects directly to `https://www.languagebreakdown.com` instead of preserving `#{host}`, avoiding a two-hop redirect after apex cutover.~~
+      - Completed on `2026-03-16` in [14_http_to_https_redirect.config](/home/sean/code/language-reader/.ebextensions/14_http_to_https_redirect.config) by setting the redirect host to `www.languagebreakdown.com`.
+   3. Deploy these redirect changes before or alongside the apex DNS cutover.
 8. Deploy and verify that `http://www.languagebreakdown.com` redirects to `https://www.languagebreakdown.com`, cookies are marked `Secure`, and password-reset / email-verification URLs point at the canonical `https://...` domain.
 9. Point `languagebreakdown.com` at production, using alias/flattening support as needed for the apex record, and redirect it to `https://www.languagebreakdown.com`. If the apex host will reach Django during cutover, expand `CSRF_TRUSTED_ORIGINS` at that point to include `https://languagebreakdown.com`.
 10. Verify that the apex host redirects cleanly to the canonical host after DNS cutover.

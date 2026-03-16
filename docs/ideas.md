@@ -74,3 +74,34 @@ What we’d do (minimal):
 
 Notes:
 - Start with basic DB full-text search; upgrade later only if performance/quality becomes a bottleneck.
+
+
+## Idea: Enable HSTS after HTTPS has been stable for a while
+
+Consider implementing if:
+- The production domain setup has been stable for a while, and
+- We want browser-side HTTPS enforcement rather than relying only on HTTP -> HTTPS redirects.
+
+What we'd do:
+- Start with a short HSTS `max-age`
+- Verify both `www.languagebreakdown.com` and `languagebreakdown.com` return the header over HTTPS
+- Only increase the duration later if there are no issues
+
+Notes:
+- This is post-launch security hardening, not part of the MVP domain cutover
+- Avoid `includeSubDomains` and `preload` until there is a stronger reason to enable them
+
+
+## Idea: Add public production email/password auth later if Google-only is too limiting
+
+Consider implementing if:
+- Google OIDC alone proves too limiting for real users, or
+- There is a clear product reason to support non-Google sign-in in production.
+
+What we'd do:
+- Add transactional email delivery for production
+- Set SPF/DKIM/DMARC
+- Enable and verify real password-reset and account email flows
+
+Notes:
+- This is separate from keeping email/password enabled in non-production / E2E settings for Playwright and test-user flows

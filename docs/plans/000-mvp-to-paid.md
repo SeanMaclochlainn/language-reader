@@ -135,22 +135,36 @@ Remaining execution sequence:
       - Completed on `2026-03-15` in [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) by deriving `SESSION_COOKIE_SECURE` and `CSRF_COOKIE_SECURE` from whether `FRONTEND_ORIGIN` is `https://`.
    3. ~~Add proxy-aware SSL handling so Django correctly treats ALB-forwarded requests as HTTPS.~~
       - Completed on `2026-03-15` in [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) by setting `SECURE_PROXY_SSL_HEADER` to trust `X-Forwarded-Proto: https` when the configured frontend origin is HTTPS.
-7. Add canonical-host redirect behavior so the app consistently serves `https://www.languagebreakdown.com` even after both DNS names resolve.
+~~7. Add canonical-host redirect behavior so the app consistently serves `https://www.languagebreakdown.com` even after both DNS names resolve.~~
+   - Completed on `2026-03-16` by deploying the repo-managed redirect changes in [canonical_host.conf](/home/sean/code/language-reader/.platform/nginx/conf.d/elasticbeanstalk/canonical_host.conf) and [14_http_to_https_redirect.config](/home/sean/code/language-reader/.ebextensions/14_http_to_https_redirect.config) via GitHub Actions run `23162357124`.
    1. ~~Add a repo-managed nginx config file, for example `.platform/nginx/conf.d/elasticbeanstalk/canonical_host.conf`, that returns `301` from `languagebreakdown.com` to `https://www.languagebreakdown.com$request_uri` before the request reaches Django.~~
       - Completed on `2026-03-16` in [canonical_host.conf](/home/sean/code/language-reader/.platform/nginx/conf.d/elasticbeanstalk/canonical_host.conf).
    2. ~~Update [14_http_to_https_redirect.config](/home/sean/code/language-reader/.ebextensions/14_http_to_https_redirect.config) so the port `80` listener redirects directly to `https://www.languagebreakdown.com` instead of preserving `#{host}`, avoiding a two-hop redirect after apex cutover.~~
       - Completed on `2026-03-16` in [14_http_to_https_redirect.config](/home/sean/code/language-reader/.ebextensions/14_http_to_https_redirect.config) by setting the redirect host to `www.languagebreakdown.com`.
-   3. Deploy these redirect changes before or alongside the apex DNS cutover.
-8. Deploy and verify that `http://www.languagebreakdown.com` redirects to `https://www.languagebreakdown.com`, cookies are marked `Secure`, and password-reset / email-verification URLs point at the canonical `https://...` domain.
-9. Point `languagebreakdown.com` at production, using alias/flattening support as needed for the apex record, and redirect it to `https://www.languagebreakdown.com`. If the apex host will reach Django during cutover, expand `CSRF_TRUSTED_ORIGINS` at that point to include `https://languagebreakdown.com`.
-10. Verify that the apex host redirects cleanly to the canonical host after DNS cutover.
-11. Enable HSTS only after the host and HTTPS setup are confirmed working; start with a short max-age before moving to a longer-lived policy.
+   3. ~~Deploy these redirect changes before or alongside the apex DNS cutover.~~
+      - Completed on `2026-03-16` via GitHub Actions run `23162357124`, which deployed commit `b0c2c0c58acb0f32a83d45881c42160e5b612f5a` from branch `host_redirect_behaviour`.
+~~8. Deploy and verify that `http://www.languagebreakdown.com` redirects to `https://www.languagebreakdown.com` and cookies are marked `Secure`.~~
+   - Completed on `2026-03-16`: `http://www.languagebreakdown.com` returns `301` to `https://www.languagebreakdown.com:443/`, `https://www.languagebreakdown.com` returns `200`, and the CSRF cookie is served with the `Secure` attribute.
+~~9. Point `languagebreakdown.com` at production, using alias/flattening support as needed for the apex record, and redirect it to `https://www.languagebreakdown.com`. If the apex host will reach Django during cutover, expand `CSRF_TRUSTED_ORIGINS` at that point to include `https://languagebreakdown.com`.~~
+   - Completed on `2026-03-16` after replacing the Namecheap apex URL forwarding setup with an apex record that now resolves `languagebreakdown.com` to the production ALB IPs.
+~~10. Verify that the apex host redirects cleanly to the canonical host after DNS cutover.~~
+   - Completed on `2026-03-16`: `http://languagebreakdown.com` now returns `301` from `awselb/2.0` to `https://www.languagebreakdown.com:443/`, and `https://languagebreakdown.com` returns `301` from `nginx` to `https://www.languagebreakdown.com/`.
 
-### 1.3 Email deliverability
+### 1.3 Google OIDC
 
-- Configure a transactional email provider (AWS SES, Postmark, Mailgun, etc.).
-- Set SPF/DKIM/DMARC.
-- Ensure password reset and “verify email” work reliably.
+#### 1.3.1 Configure django-allauth for Google OIDC
+
+- Configure `django.contrib.sites` / `SITE_ID`.
+- Add provider settings and scopes (`openid`, `email`, `profile`).
+- Configure production redirect URIs.
+
+#### 1.3.2 Roll out and verify Google OIDC in production
+
+- Comprehensively test Google authentication end-to-end in production (login, session persistence, API auth, CSRF-protected writes, logout).
+
+#### 1.3.3 Disable public email/password auth in live environments
+
+- After Google OIDC is working in live environments, disable public email/password auth there.
 
 ### 1.4 Error monitoring + logs
 
@@ -171,24 +185,11 @@ Remaining execution sequence:
 
 ---
 
-## Milestone 2: Authentication that reduces friction (OIDC)
-
-Goal: users can start fast with a familiar login button.
-
-### 2.1 Implement Google OIDC via django-allauth
-
-- Configure `django.contrib.sites` / `SITE_ID`.
-- Add provider settings and scopes (`openid`, `email`, `profile`).
-- Configure production redirect URIs.
-- Comprehensively test Google authentication end-to-end in production (login, session persistence, API auth, CSRF-protected writes, logout).
-
----
-
-## Milestone 3: First users (before deep feature work)
+## Milestone 2: First users (before deep feature work)
 
 Goal: get real usage and feedback with minimal scope.
 
-### 3.1 Landing page + onboarding
+### 2.1 Landing page + onboarding
 
 **Include**
 - One-sentence promise
@@ -196,7 +197,7 @@ Goal: get real usage and feedback with minimal scope.
 - What makes it better than copy/pasting into ChatGPT
 - Waitlist or direct signup
 
-### 3.2 Run small cohorts (repeatable)
+### 2.2 Run small cohorts (repeatable)
 
 **Plan**
 - Invite 20–50 users at a time.
@@ -206,11 +207,11 @@ Goal: get real usage and feedback with minimal scope.
 
 ---
 
-## Milestone 4: Monetization scaffolding (pull-based)
+## Milestone 3: Monetization scaffolding (pull-based)
 
 Goal: charge once users are hitting limits and asking for more, not before.
 
-### 4.1 Define free tier limits
+### 3.1 Define free tier limits
 
 Pick limits that are:
 - Easy to understand
@@ -222,7 +223,7 @@ Typical options:
 - X “AI credits” per month
 - “Regenerate” costs additional credits
 
-### 4.2 Add Stripe subscriptions
+### 3.2 Add Stripe subscriptions
 
 - Stripe checkout + webhooks
 - Persist subscription status on the user

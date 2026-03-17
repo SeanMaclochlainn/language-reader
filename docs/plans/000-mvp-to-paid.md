@@ -154,9 +154,10 @@ Remaining execution sequence:
 
 #### 1.3.1 Configure django-allauth for Google OIDC
 
-- Configure `django.contrib.sites` / `SITE_ID`.
-- Add provider settings and scopes (`openid`, `email`, `profile`).
-- Configure production redirect URIs.
+~~1. Configure `django.contrib.sites` / `SITE_ID`.~~
+   - Completed on `2026-03-17` by hardcoding `SITE_ID` and `SITE_NAME` in [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) and syncing the `django_site` row from settings during preflight.
+2. Add provider settings and scopes (`openid`, `email`, `profile`).
+3. Configure production redirect URIs.
 
 #### 1.3.2 Roll out and verify Google OIDC in production
 

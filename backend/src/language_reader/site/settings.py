@@ -13,7 +13,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 import os
 import ssl
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -54,8 +54,6 @@ INSTALLED_APPS = [
     "language_reader.core",
     "language_reader.site",
 ]
-
-SITE_ID = 1
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -118,6 +116,9 @@ REST_FRAMEWORK = {
 
 FRONTEND_ORIGIN = os.environ.get("FRONTEND_ORIGIN", "http://localhost:3000")
 FRONTEND_ORIGIN_IS_HTTPS = FRONTEND_ORIGIN.startswith("https://")
+SITE_ID = 1
+SITE_DOMAIN = urlparse(FRONTEND_ORIGIN).hostname
+SITE_NAME = "Language Breakdown"
 
 CSRF_TRUSTED_ORIGINS = [FRONTEND_ORIGIN]
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") if FRONTEND_ORIGIN_IS_HTTPS else None
@@ -212,8 +213,6 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ALWAYS_EAGER = os.environ.get("CELERY_TASK_ALWAYS_EAGER", "False") == "True"
 
 EXPLAINER_CLASS = "language_reader.core.explainer.OpenAIExplainer"
-
-SITE_ID = 1
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 

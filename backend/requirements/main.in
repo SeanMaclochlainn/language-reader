@@ -4,7 +4,7 @@ djangorestframework
 openai
 graphql_core
 celery[redis]
-django-allauth[headless-spec]
+django-allauth[headless-spec,socialaccount]
 drf-spectacular
 requests
 whitenoise

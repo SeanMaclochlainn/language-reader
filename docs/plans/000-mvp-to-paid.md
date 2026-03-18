@@ -156,12 +156,29 @@ Remaining execution sequence:
 
 ~~1. Configure `django.contrib.sites` / `SITE_ID`.~~
    - Completed on `2026-03-17` by hardcoding `SITE_ID` and `SITE_NAME` in [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) and syncing the `django_site` row from settings during preflight.
-2. Add provider settings and scopes (`openid`, `email`, `profile`).
-3. Configure production redirect URIs.
+2. Add the Google provider backend configuration:
+   ~~1. Include `allauth.socialaccount.providers.google` in `INSTALLED_APPS`.~~
+   ~~2. Update the backend dependency to include the allauth `socialaccount` extras, then reinstall dependencies.~~
+   ~~3. Add env-driven Google client credentials to the allauth provider settings (`GOOGLE_OIDC_CLIENT_ID`, `GOOGLE_OIDC_CLIENT_SECRET`).~~
+   ~~4. Request the `openid`, `email`, and `profile` scopes.~~
+   ~~5. Verify the backend config works before frontend work:~~
+      - app boots cleanly with and without the Google env vars present
+      - the allauth browser config endpoint exposes Google when credentials are configured
+   - Completed on `2026-03-17` in [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) by adding the Google provider app to `INSTALLED_APPS`.
+   - Completed on `2026-03-18` in [main.in](/home/sean/code/language-reader/backend/requirements/main.in) and [main.txt](/home/sean/code/language-reader/backend/requirements/main.txt) by switching `django-allauth` to include the `socialaccount` extras and reinstalling the backend venv.
+   - Completed on `2026-03-18` in [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) by reading `GOOGLE_OIDC_CLIENT_ID` / `GOOGLE_OIDC_CLIENT_SECRET` from the environment and wiring them into `SOCIALACCOUNT_PROVIDERS["google"]["APPS"]`.
+   - Completed on `2026-03-18` in [settings.py](/home/sean/code/language-reader/backend/src/language_reader/site/settings.py) by explicitly requesting the `openid`, `email`, and `profile` scopes in `SOCIALACCOUNT_PROVIDERS["google"]["SCOPE"]`.
+   - Completed on `2026-03-18` via Django boot checks with and without Google env vars.
+~~3. Configure production redirect URIs.~~
+   - Completed on `2026-03-18` by configuring the Google OAuth client redirect URIs in Google Cloud Console.
 
 #### 1.3.2 Roll out and verify Google OIDC in production
 
-- Comprehensively test Google authentication end-to-end in production (login, session persistence, API auth, CSRF-protected writes, logout).
+1. Add frontend Google sign-in entry points on the public auth screens.
+2. Add a frontend provider callback route and handler for `/auth/provider/callback`.
+3. Wire the SPA to initiate the allauth provider redirect flow for Google.
+4. Configure Google Cloud Console for the real local and production redirect URIs/origins.
+5. Comprehensively test Google authentication end-to-end in production (login, session persistence, API auth, CSRF-protected writes, logout).
 
 #### 1.3.3 Disable public email/password auth in live environments
 

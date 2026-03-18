@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
     "allauth.headless",
     "drf_spectacular",
     "language_reader.core",
@@ -116,9 +117,27 @@ REST_FRAMEWORK = {
 
 FRONTEND_ORIGIN = os.environ.get("FRONTEND_ORIGIN", "http://localhost:3000")
 FRONTEND_ORIGIN_IS_HTTPS = FRONTEND_ORIGIN.startswith("https://")
+GOOGLE_OIDC_CLIENT_ID = os.environ.get("GOOGLE_OIDC_CLIENT_ID")
+GOOGLE_OIDC_CLIENT_SECRET = os.environ.get("GOOGLE_OIDC_CLIENT_SECRET")
 SITE_ID = 1
 SITE_DOMAIN = urlparse(FRONTEND_ORIGIN).hostname
 SITE_NAME = "Language Breakdown"
+
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "SCOPE": ["openid", "email", "profile"],
+        "APPS": (
+            [
+                {
+                    "client_id": GOOGLE_OIDC_CLIENT_ID,
+                    "secret": GOOGLE_OIDC_CLIENT_SECRET,
+                }
+            ]
+            if GOOGLE_OIDC_CLIENT_ID and GOOGLE_OIDC_CLIENT_SECRET
+            else []
+        )
+    }
+}
 
 CSRF_TRUSTED_ORIGINS = [FRONTEND_ORIGIN]
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") if FRONTEND_ORIGIN_IS_HTTPS else None

@@ -1,11 +1,16 @@
 .PHONY: setup backend-setup frontend-setup run stop commit run-e2e stop-e2e
 
 define stop_session
-	tmux list-windows -t $(1) -F "#{window_index}" | \
-	while read -r win; do \
-	  tmux send-keys -t $(1):"$$win" C-c; \
-	  tmux send-keys -t $(1):"$$win" "exit" C-m; \
-	done
+	@if tmux has-session -t $(1) 2>/dev/null; then \
+	  tmux list-windows -t $(1) -F "#{window_index}" | \
+	  while read -r win; do \
+	    tmux send-keys -t $(1):"$$win" C-c; \
+	    tmux send-keys -t $(1):"$$win" "exit" C-m; \
+	  done; \
+	  while tmux has-session -t $(1) 2>/dev/null; do \
+	    sleep 0.1; \
+	  done; \
+	fi
 endef
 
 setup: backend-setup frontend-setup

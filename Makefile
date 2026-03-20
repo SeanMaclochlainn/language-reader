@@ -1,5 +1,8 @@
 .PHONY: setup backend-setup frontend-setup run stop commit run-e2e stop-e2e
 
+DB_PORT ?= 5432
+REDIS_PORT ?= 6379
+
 define stop_session
 	@if tmux has-session -t $(1) 2>/dev/null; then \
 	  tmux list-windows -t $(1) -F "#{window_index}" | \
@@ -24,15 +27,15 @@ frontend-setup:
 	cd frontend && npm ci
 
 run:
-	cd backend && docker compose up -d --wait postgres redis
+	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose up -d --wait postgres redis
 	tmux new-session -d -s dev
-	tmux send-keys -t dev:0 "cd backend && docker compose up postgres redis && exit" C-m
+	tmux send-keys -t dev:0 "cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose up postgres redis && exit" C-m
 	tmux new-window -t dev:1
-	tmux send-keys -t dev:1 "cd backend && direnv exec . django-admin runserver" C-m
+	tmux send-keys -t dev:1 "cd backend && $(if $(FRONTEND_PORT),FRONTEND_ORIGIN=http://localhost:$(FRONTEND_PORT) )DB_PORT=$(DB_PORT) CELERY_BROKER_PORT=$(REDIS_PORT) direnv exec . django-admin runserver $(if $(BACKEND_PORT),$(BACKEND_PORT))" C-m
 	tmux new-window -t dev:2
-	tmux send-keys -t dev:2 "cd frontend && npm run dev && exit" C-m
+	tmux send-keys -t dev:2 "cd frontend && $(if $(FRONTEND_PORT),FRONTEND_PORT=$(FRONTEND_PORT) )npm run dev && exit" C-m
 	tmux new-window -t dev:3
-	tmux send-keys -t dev:3 "cd backend && direnv exec . ./etc/run_worker.sh" C-m
+	tmux send-keys -t dev:3 "cd backend && $(if $(FRONTEND_PORT),FRONTEND_ORIGIN=http://localhost:$(FRONTEND_PORT) )DB_PORT=$(DB_PORT) CELERY_BROKER_PORT=$(REDIS_PORT) direnv exec . ./etc/run_worker.sh" C-m
 	tmux attach -t dev
 
 stop:
@@ -44,10 +47,10 @@ commit:
 
 run-e2e:
 	cd frontend && npm run build
-	cd backend && docker compose --env-file .env.e2e run --rm app make collectstatic
-	cd backend && docker compose --env-file .env.e2e run --rm app ./etc/run_preflight.sh
-	cd backend && docker compose --env-file .env.e2e up -d --wait
+	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose --env-file .env.e2e run --rm app make collectstatic
+	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose --env-file .env.e2e run --rm app ./etc/run_preflight.sh
+	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose --env-file .env.e2e up -d --wait
 	cd frontend && npm run test:e2e
 
 stop-e2e:
-	cd backend && docker compose --env-file .env.e2e down -v
+	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose --env-file .env.e2e down -v

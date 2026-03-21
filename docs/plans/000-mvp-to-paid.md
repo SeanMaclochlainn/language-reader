@@ -174,11 +174,16 @@ Remaining execution sequence:
 
 #### 1.3.2 Roll out and verify Google OIDC in production
 
-1. Add frontend Google sign-in entry points on the public auth screens.
+1. Add frontend Google sign-in entry points on the public auth screens:
+   ~~1. Add a reusable `Continue with Google` button component for the public auth UI.~~
+   ~~2. Render it on both `/login` and `/register`.~~
+   - Completed on `2026-03-18` by adding [GoogleSignInButton.tsx](/home/sean/code/language-reader/frontend/src/components/auth/GoogleSignInButton.tsx) as a reusable public-auth UI component.
+   - Completed on `2026-03-20` by rendering [GoogleSignInButton.tsx](/home/sean/code/language-reader/frontend/src/components/auth/GoogleSignInButton.tsx) on both [LoginForm.tsx](/home/sean/code/language-reader/frontend/src/components/auth/LoginForm.tsx) and [RegisterForm.tsx](/home/sean/code/language-reader/frontend/src/components/auth/RegisterForm.tsx).
 2. Add a frontend provider callback route and handler for `/auth/provider/callback`.
 3. Wire the SPA to initiate the allauth provider redirect flow for Google.
-4. Configure Google Cloud Console for the real local and production redirect URIs/origins.
-5. Comprehensively test Google authentication end-to-end in production (login, session persistence, API auth, CSRF-protected writes, logout).
+4. Keep email/password visible for now, but position Google as the primary sign-in path until `1.3.3` disables public email/password in live environments.
+5. Configure Google Cloud Console for the real local and production redirect URIs/origins.
+6. Comprehensively test Google authentication end-to-end in production (login, session persistence, API auth, CSRF-protected writes, logout).
 
 #### 1.3.3 Disable public email/password auth in live environments
 

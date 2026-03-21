@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { postAllauthBrowserV1AuthSignup } from "../../generated/allauth";
+import { GoogleSignInButton } from "./GoogleSignInButton";
 import "./RegisterForm.css";
 
 export function RegisterForm() {
@@ -49,8 +50,12 @@ export function RegisterForm() {
   return (
     <form onSubmit={handleSubmit} className="register-form">
       <h2>Create Account</h2>
+      <GoogleSignInButton />
+      <div className="auth-divider">
+        <span>or</span>
+      </div>
       {error && (
-        <div role="alert" className="form-error">
+        <div className="form-error">
           {error}
         </div>
       )}

@@ -58,5 +58,5 @@
 }
 
 .delete-document-icon:hover {
-  color: var(--danger);
+  color: var(--color-danger);
 }

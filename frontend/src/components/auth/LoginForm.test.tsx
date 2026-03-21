@@ -56,9 +56,7 @@ describe("LoginForm", () => {
     fireEvent.click(screen.getByRole("button", { name: /sign in/i }));
 
     await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent(
-        "We couldn't sign you in",
-      );
+      expect(screen.getByText("We couldn't sign you in. Please try again.")).toBeInTheDocument();
     });
 
     expect(mockNavigate).not.toHaveBeenCalled();

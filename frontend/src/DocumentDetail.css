@@ -142,7 +142,7 @@
 }
 
 .delete-explanation-button:hover {
-  color: var(--danger);
+  color: var(--color-danger);
 }
 
 .explanation-error {
@@ -159,7 +159,7 @@
 
 .retry-button {
   padding: 4px 12px;
-  background-color: var(--danger);
+  background-color: var(--color-danger);
   color: white;
   border: none;
   border-radius: 4px;
@@ -168,5 +168,5 @@
 }
 
 .retry-button:hover {
-  background-color: var(--danger-hover);
+  background-color: var(--color-danger-hover);
 }

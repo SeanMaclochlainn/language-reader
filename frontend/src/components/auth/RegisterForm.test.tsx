@@ -60,9 +60,7 @@ describe("RegisterForm", () => {
     fireEvent.click(screen.getByRole("button", { name: /register/i }));
 
     await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent(
-        "Passwords do not match",
-      );
+      expect(screen.getByText("Passwords do not match.")).toBeInTheDocument();
     });
 
     expect(mockSignup).not.toHaveBeenCalled();
@@ -87,9 +85,9 @@ describe("RegisterForm", () => {
     fireEvent.click(screen.getByRole("button", { name: /register/i }));
 
     await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent(
-        "We couldn't create your account",
-      );
+      expect(
+        screen.getByText("We couldn't create your account. Please try again."),
+      ).toBeInTheDocument();
     });
 
     expect(mockNavigate).not.toHaveBeenCalled();

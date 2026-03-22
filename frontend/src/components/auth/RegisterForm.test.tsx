@@ -1,29 +1,43 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
-const { mockNavigate, mockSignup } = vi.hoisted(() => ({
-  mockNavigate: vi.fn(),
-  mockSignup: vi.fn(),
-}));
-
 vi.mock("react-router-dom", () => ({
-  useNavigate: () => mockNavigate,
+  useNavigate: vi.fn(),
 }));
 
 vi.mock("../../generated/allauth", () => ({
-  postAllauthBrowserV1AuthSignup: mockSignup,
+  postAllauthBrowserV1AuthSignup: vi.fn(),
 }));
 
+vi.mock("./startProviderRedirect", () => ({
+  startProviderRedirect: vi.fn(),
+}));
+
+import { useNavigate } from "react-router-dom";
+import { postAllauthBrowserV1AuthSignup } from "../../generated/allauth";
+import { makeAuthenticatedResponse } from "../../../tests/helpers/authResponses";
 import { RegisterForm } from "./RegisterForm";
+import { startProviderRedirect } from "./startProviderRedirect";
+
+const mockNavigate = vi.fn();
+const mockUseNavigate = vi.mocked(useNavigate);
+const mockSignup = vi.mocked(postAllauthBrowserV1AuthSignup);
+const mockStartProviderRedirect = vi.mocked(startProviderRedirect);
 
 describe("RegisterForm", () => {
   beforeEach(() => {
     mockNavigate.mockReset();
+    mockUseNavigate.mockReturnValue(mockNavigate);
     mockSignup.mockReset();
+    mockStartProviderRedirect.mockReset();
   });
 
   it("navigates home on successful registration", async () => {
-    mockSignup.mockResolvedValue({});
+    mockSignup.mockResolvedValue({
+      data: makeAuthenticatedResponse(),
+      request: new Request("http://localhost/register"),
+      response: new Response(null, { status: 200 }),
+    });
 
     render(<RegisterForm />);
 
@@ -91,5 +105,16 @@ describe("RegisterForm", () => {
     });
 
     expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it("starts the Google provider redirect flow", () => {
+    render(<RegisterForm />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /continue with google/i }),
+    );
+
+    expect(mockStartProviderRedirect).toHaveBeenCalledWith("google");
+    expect(mockSignup).not.toHaveBeenCalled();
   });
 });

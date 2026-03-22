@@ -179,8 +179,10 @@ Remaining execution sequence:
    ~~2. Render it on both `/login` and `/register`.~~
    - Completed on `2026-03-18` by adding [GoogleSignInButton.tsx](/home/sean/code/language-reader/frontend/src/components/auth/GoogleSignInButton.tsx) as a reusable public-auth UI component.
    - Completed on `2026-03-20` by rendering [GoogleSignInButton.tsx](/home/sean/code/language-reader/frontend/src/components/auth/GoogleSignInButton.tsx) on both [LoginForm.tsx](/home/sean/code/language-reader/frontend/src/components/auth/LoginForm.tsx) and [RegisterForm.tsx](/home/sean/code/language-reader/frontend/src/components/auth/RegisterForm.tsx).
-2. Add a frontend provider callback route and handler for `/auth/provider/callback`.
-3. Wire the SPA to initiate the allauth provider redirect flow for Google.
+~~2. Add a frontend provider callback route and handler for `/auth/provider/callback`.~~
+   - Completed on `2026-03-21` by adding [ProviderCallback.tsx](/home/sean/code/language-reader/frontend/src/components/auth/ProviderCallback.tsx) and routing `/auth/provider/callback` to it in [App.tsx](/home/sean/code/language-reader/frontend/src/App.tsx). The handler now checks for a callback `error` query param, fetches the current allauth session, and redirects home when the provider flow completes successfully.
+~~3. Wire the SPA to initiate the allauth provider redirect flow for Google.~~
+   - Completed on `2026-03-21` by adding [startProviderRedirect.ts](/home/sean/code/language-reader/frontend/src/components/auth/startProviderRedirect.ts) and wiring the Google button on both [LoginForm.tsx](/home/sean/code/language-reader/frontend/src/components/auth/LoginForm.tsx) and [RegisterForm.tsx](/home/sean/code/language-reader/frontend/src/components/auth/RegisterForm.tsx) to submit the synchronous allauth provider redirect form POST.
 4. Keep email/password visible for now, but position Google as the primary sign-in path until `1.3.3` disables public email/password in live environments.
 5. Configure Google Cloud Console for the real local and production redirect URIs/origins.
 6. Comprehensively test Google authentication end-to-end in production (login, session persistence, API auth, CSRF-protected writes, logout).

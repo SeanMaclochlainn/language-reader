@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { postAllauthBrowserV1AuthLogin } from "../../generated/allauth";
 import { GoogleSignInButton } from "./GoogleSignInButton";
+import { startProviderRedirect } from "./startProviderRedirect";
 import "./LoginForm.css";
 
 export function LoginForm() {
@@ -21,7 +22,7 @@ export function LoginForm() {
     setIsSubmitting(true);
     try {
       await postAllauthBrowserV1AuthLogin({
-        body: { username: formData.email, password: formData.password },
+        body: { email: formData.email, password: formData.password },
         throwOnError: true,
       });
       navigate("/");
@@ -36,15 +37,11 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="login-form">
       <h2>Sign In</h2>
-      <GoogleSignInButton />
+      <GoogleSignInButton onClick={() => startProviderRedirect("google")} />
       <div className="auth-divider">
         <span>or</span>
       </div>
-      {error && (
-        <div className="form-error">
-          {error}
-        </div>
-      )}
+      {error && <div className="form-error">{error}</div>}
 
       <div className="form-group">
         <label htmlFor="email">Email</label>

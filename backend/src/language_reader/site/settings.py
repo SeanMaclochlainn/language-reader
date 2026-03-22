@@ -122,6 +122,9 @@ GOOGLE_OIDC_CLIENT_SECRET = os.environ.get("GOOGLE_OIDC_CLIENT_SECRET")
 SITE_ID = 1
 SITE_DOMAIN = urlparse(FRONTEND_ORIGIN).hostname
 SITE_NAME = "Language Breakdown"
+ACCOUNT_ADAPTER = "language_reader.core.account_adapter.LRAccountAdapter"
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 
 SOCIALACCOUNT_PROVIDERS = {
     "google": {
@@ -135,7 +138,7 @@ SOCIALACCOUNT_PROVIDERS = {
             ]
             if GOOGLE_OIDC_CLIENT_ID and GOOGLE_OIDC_CLIENT_SECRET
             else []
-        )
+        ),
     }
 }
 

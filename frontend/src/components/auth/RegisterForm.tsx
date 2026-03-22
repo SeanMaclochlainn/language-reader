@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { postAllauthBrowserV1AuthSignup } from "../../generated/allauth";
 import { GoogleSignInButton } from "./GoogleSignInButton";
+import { startProviderRedirect } from "./startProviderRedirect";
 import "./RegisterForm.css";
 
 export function RegisterForm() {
@@ -50,15 +51,11 @@ export function RegisterForm() {
   return (
     <form onSubmit={handleSubmit} className="register-form">
       <h2>Create Account</h2>
-      <GoogleSignInButton />
+      <GoogleSignInButton onClick={() => startProviderRedirect("google")} />
       <div className="auth-divider">
         <span>or</span>
       </div>
-      {error && (
-        <div className="form-error">
-          {error}
-        </div>
-      )}
+      {error && <div className="form-error">{error}</div>}
 
       <div className="form-group">
         <label htmlFor="email">Email</label>

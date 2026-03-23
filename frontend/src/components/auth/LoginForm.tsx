@@ -36,7 +36,7 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="login-form">
-      <h2>Sign In</h2>
+      <h2>Welcome</h2>
       <GoogleSignInButton onClick={() => startProviderRedirect("google")} />
       <div className="auth-divider">
         <span>or</span>
@@ -70,10 +70,6 @@ export function LoginForm() {
       <button type="submit" disabled={isSubmitting}>
         {isSubmitting ? "Signing In…" : "Sign In"}
       </button>
-
-      <div className="auth-link">
-        Don't have an account? <a href="/register">Create one</a>
-      </div>
     </form>
   );
 }

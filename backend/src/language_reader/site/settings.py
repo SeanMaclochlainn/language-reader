@@ -157,7 +157,7 @@ HEADLESS_FRONTEND_URLS = {
     "account_confirm_email": f"{FRONTEND_ORIGIN}/auth/verify-email/{{key}}",
     "account_reset_password": f"{FRONTEND_ORIGIN}/auth/password/reset",
     "account_reset_password_from_key": f"{FRONTEND_ORIGIN}/auth/password/reset/{{key}}",
-    "account_signup": f"{FRONTEND_ORIGIN}/register",
+    "account_signup": f"{FRONTEND_ORIGIN}/login",
     "socialaccount_login_error": f"{FRONTEND_ORIGIN}/auth/provider/callback",
 }
 HEADLESS_SERVE_SPECIFICATION = True

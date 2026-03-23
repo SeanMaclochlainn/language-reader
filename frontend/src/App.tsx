@@ -8,7 +8,6 @@ import {
 import DocumentList from "./DocumentList";
 import DocumentDetail from "./DocumentDetail";
 import DocumentUploader from "./DocumentUploader";
-import { RegisterForm } from "./components/auth/RegisterForm";
 import { LoginForm } from "./components/auth/LoginForm";
 import {
   ProviderCallback,
@@ -27,7 +26,6 @@ const router = createBrowserRouter(
         </div>
       }
     >
-      <Route path="/register" element={<RegisterForm />} />
       <Route path="/login" element={<LoginForm />} />
       <Route
         path="/auth/provider/callback"

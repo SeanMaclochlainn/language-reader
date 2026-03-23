@@ -176,16 +176,18 @@ Remaining execution sequence:
 
 1. Add frontend Google sign-in entry points on the public auth screens:
    ~~1. Add a reusable `Continue with Google` button component for the public auth UI.~~
-   ~~2. Render it on both `/login` and `/register`.~~
+   ~~2. Render it on the public auth page.~~
    - Completed on `2026-03-18` by adding [GoogleSignInButton.tsx](/home/sean/code/language-reader/frontend/src/components/auth/GoogleSignInButton.tsx) as a reusable public-auth UI component.
-   - Completed on `2026-03-20` by rendering [GoogleSignInButton.tsx](/home/sean/code/language-reader/frontend/src/components/auth/GoogleSignInButton.tsx) on both [LoginForm.tsx](/home/sean/code/language-reader/frontend/src/components/auth/LoginForm.tsx) and [RegisterForm.tsx](/home/sean/code/language-reader/frontend/src/components/auth/RegisterForm.tsx).
+   - Completed on `2026-03-23` with [LoginForm.tsx](/home/sean/code/language-reader/frontend/src/components/auth/LoginForm.tsx) as the only public auth page after removing the dedicated register screen.
 ~~2. Add a frontend provider callback route and handler for `/auth/provider/callback`.~~
    - Completed on `2026-03-21` by adding [ProviderCallback.tsx](/home/sean/code/language-reader/frontend/src/components/auth/ProviderCallback.tsx) and routing `/auth/provider/callback` to it in [App.tsx](/home/sean/code/language-reader/frontend/src/App.tsx). The handler now checks for a callback `error` query param, fetches the current allauth session, and redirects home when the provider flow completes successfully.
 ~~3. Wire the SPA to initiate the allauth provider redirect flow for Google.~~
-   - Completed on `2026-03-21` by adding [startProviderRedirect.ts](/home/sean/code/language-reader/frontend/src/components/auth/startProviderRedirect.ts) and wiring the Google button on both [LoginForm.tsx](/home/sean/code/language-reader/frontend/src/components/auth/LoginForm.tsx) and [RegisterForm.tsx](/home/sean/code/language-reader/frontend/src/components/auth/RegisterForm.tsx) to submit the synchronous allauth provider redirect form POST.
-4. Keep email/password visible for now, but position Google as the primary sign-in path until `1.3.3` disables public email/password in live environments.
+   - Completed on `2026-03-23` by adding [startProviderRedirect.ts](/home/sean/code/language-reader/frontend/src/components/auth/startProviderRedirect.ts) and wiring the Google button on [LoginForm.tsx](/home/sean/code/language-reader/frontend/src/components/auth/LoginForm.tsx) to submit the synchronous allauth provider redirect form POST.
+~~4. Keep email/password visible for now, but position Google as the primary sign-in path until `1.3.3` disables public email/password in live environments.~~
+   - Completed on `2026-03-23` by removing the dedicated `/register` page, keeping `/login` as the only public auth page, repointing the frontend signup URL to `/login`, and leaving email/password login visible there for the E2E fixture user while `Continue with Google` remains the primary public auth path.
 5. Configure Google Cloud Console for the real local and production redirect URIs/origins.
 6. Comprehensively test Google authentication end-to-end in production (login, session persistence, API auth, CSRF-protected writes, logout).
+7. Investigate whether adding an explicit TypeScript function return-type rule, likely scoped to exported functions first, would make generated/frontend auth wrappers easier to understand (for example `postAllauthBrowserV1AuthLogin`) without causing disproportionate annotation churn.
 
 #### 1.3.3 Disable public email/password auth in live environments
 

@@ -185,9 +185,21 @@ Remaining execution sequence:
    - Completed on `2026-03-23` by adding [startProviderRedirect.ts](/home/sean/code/language-reader/frontend/src/components/auth/startProviderRedirect.ts) and wiring the Google button on [LoginForm.tsx](/home/sean/code/language-reader/frontend/src/components/auth/LoginForm.tsx) to submit the synchronous allauth provider redirect form POST.
 ~~4. Keep email/password visible for now, but position Google as the primary sign-in path until `1.3.3` disables public email/password in live environments.~~
    - Completed on `2026-03-23` by removing the dedicated `/register` page, keeping `/login` as the only public auth page, repointing the frontend signup URL to `/login`, and leaving email/password login visible there for the E2E fixture user while `Continue with Google` remains the primary public auth path.
-5. Configure Google Cloud Console for the real local and production redirect URIs/origins.
-6. Comprehensively test Google authentication end-to-end in production (login, session persistence, API auth, CSRF-protected writes, logout).
-7. Investigate whether adding an explicit TypeScript function return-type rule, likely scoped to exported functions first, would make generated/frontend auth wrappers easier to understand (for example `postAllauthBrowserV1AuthLogin`) without causing disproportionate annotation churn.
+5. Fix the production Google OIDC environment wiring in repo-managed infrastructure config.
+   ~~1. Confirm the current live production Google OIDC config gap.~~
+      - Completed on `2026-03-23` by checking `eb printenv language-reader-backend-prod` and `https://www.languagebreakdown.com/api/_allauth/browser/v1/config`; the live Elastic Beanstalk environment is missing `GOOGLE_OIDC_CLIENT_ID` / `GOOGLE_OIDC_CLIENT_SECRET`, the live allauth browser config returns `socialaccount.providers: []`, and `Continue with Google` immediately falls back to the callback error path instead of redirecting to Google.
+   ~~2. Add the production Google client secret to AWS declaratively, preferably by extending the existing app-secrets CloudFormation stack in [app-secrets.yaml](/home/sean/code/language-reader/ops/cloudformation/app-secrets.yaml).~~
+      - Completed on `2026-03-23` by extending [app-secrets.yaml](/home/sean/code/language-reader/ops/cloudformation/app-secrets.yaml) with `GoogleOidcClientSecretValue` / `GoogleOidcClientSecret` and deploying stack `language-reader-prod-app-secrets`, which now exports `GoogleOidcClientSecretArn` and `GoogleOidcClientSecretName`.
+   ~~3. Bind `GOOGLE_OIDC_CLIENT_SECRET` into the Elastic Beanstalk environment via repo-managed `.ebextensions` `aws:elasticbeanstalk:application:environmentsecrets`, matching the existing OpenAI and broker-secret pattern.~~
+      - Completed on `2026-03-23` in [12_app_secrets.config](/home/sean/code/language-reader/.ebextensions/12_app_secrets.config) by binding `GOOGLE_OIDC_CLIENT_SECRET` to the CloudFormation-managed secret ARN exported by `language-reader-prod-app-secrets`.
+   ~~4. Bind `GOOGLE_OIDC_CLIENT_ID` into the Elastic Beanstalk environment via repo-managed `.ebextensions`, either as a plain `environment` value or as an `environmentsecrets` binding if we want one uniform secret-management pattern.~~
+      - Completed on `2026-03-23` in [12_app_secrets.config](/home/sean/code/language-reader/.ebextensions/12_app_secrets.config) by binding `GOOGLE_OIDC_CLIENT_ID` as a plain Elastic Beanstalk application environment value sourced from the production backend direnv config.
+   ~~5. Update the Elastic Beanstalk instance-profile stack so the EC2 role can read the new Google OIDC client secret from Secrets Manager at runtime.~~
+      - Completed on `2026-03-23` in [eb-instance-profile.yaml](/home/sean/code/language-reader/ops/cloudformation/eb-instance-profile.yaml) by adding `GoogleOidcClientSecretArn` to the template and deploying stack `language-reader-prod-eb-instance-profile`, which is now `UPDATE_COMPLETE` with the Google secret ARN in its live parameter set.
+   6. Do not treat an imperative-only `eb setenv` change as the final fix; the deployed runtime config should remain represented in the repo.
+6. Configure Google Cloud Console for the real local and production redirect URIs/origins.
+7. Comprehensively test Google authentication end-to-end in production (login, session persistence, API auth, CSRF-protected writes, logout).
+8. Investigate whether adding an explicit TypeScript function return-type rule, likely scoped to exported functions first, would make generated/frontend auth wrappers easier to understand (for example `postAllauthBrowserV1AuthLogin`) without causing disproportionate annotation churn.
 
 #### 1.3.3 Disable public email/password auth in live environments
 

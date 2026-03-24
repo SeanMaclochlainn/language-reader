@@ -37,6 +37,7 @@ export default [
     },
     rules: {
       "@typescript-eslint/no-unnecessary-condition": "error",
+      "@typescript-eslint/explicit-module-boundary-types": "error",
     },
   },
   {
@@ -49,6 +50,7 @@ export default [
     },
     rules: {
       "@typescript-eslint/no-unnecessary-condition": "error",
+      "@typescript-eslint/explicit-module-boundary-types": "error",
     },
   },
 ];

@@ -1,7 +1,7 @@
 import type { ProviderId } from "../../generated/allauth";
 import { getCsrfToken } from "../../api/csrf";
 
-export function startProviderRedirect(provider: ProviderId) {
+export function startProviderRedirect(provider: ProviderId): void {
   const form = document.createElement("form");
   form.method = "POST";
   form.action = new URL(

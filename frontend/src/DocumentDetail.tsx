@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router-dom";
-import { useState } from "react";
+import { useState, type JSX } from "react";
 import parse from "html-react-parser";
 import { FaTrashAlt, FaArrowLeft } from "react-icons/fa";
 import { useQuery, useMutation } from "@apollo/client/react";
@@ -36,7 +36,7 @@ class Line {
   }
 }
 
-const DocumentDetail = () => {
+const DocumentDetail = (): JSX.Element => {
   const { id } = useParams<{ id: string }>();
   const {
     loading: documentsLoading,

@@ -1,4 +1,4 @@
-export function getCsrfToken() {
+export function getCsrfToken(): string {
   const token = document.cookie
     .split("; ")
     .find((row) => row.startsWith("csrftoken="))

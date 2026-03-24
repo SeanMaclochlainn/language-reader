@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -61,7 +62,7 @@ const router = createBrowserRouter(
   ),
 );
 
-function App() {
+function App(): JSX.Element {
   return <RouterProvider router={router} />;
 }
 

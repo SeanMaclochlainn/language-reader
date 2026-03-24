@@ -207,7 +207,7 @@ Remaining execution sequence:
    3. Completed on `2026-03-23` based on manual Google Cloud Console verification from memory; keep the documented runtime values above as the source for any future re-check.
 ~~7. Comprehensively test Google authentication end-to-end in production (login, session persistence, API auth, CSRF-protected writes, logout).~~
    - Completed on `2026-03-23` based on your manual production verification; assumed covered scope includes Google login, session persistence, authenticated API/write behavior, and logout.
-8. Investigate whether adding an explicit TypeScript function return-type rule, likely scoped to exported functions first, would make generated/frontend auth wrappers easier to understand (for example `postAllauthBrowserV1AuthLogin`) without causing disproportionate annotation churn.
+8. ~~Investigate~~ whether adding an explicit TypeScript function return-type rule, likely scoped to exported functions first, would make generated/frontend auth wrappers easier to understand (for example `postAllauthBrowserV1AuthLogin`) without causing disproportionate annotation churn.
 
 #### 1.3.3 Disable public email/password auth in live environments
 

@@ -1,11 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, type JSX } from "react";
 import { useNavigate } from "react-router-dom";
 import { postAllauthBrowserV1AuthLogin } from "../../generated/allauth";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { startProviderRedirect } from "./startProviderRedirect";
 import "./LoginForm.css";
 
-export function LoginForm() {
+export function LoginForm(): JSX.Element {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [error, setError] = useState<string | null>(null);

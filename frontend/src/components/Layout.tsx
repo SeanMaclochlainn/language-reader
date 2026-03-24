@@ -1,8 +1,13 @@
+import type { JSX } from "react";
 import { Link } from "react-router-dom";
 import { LogoutButton } from "./auth/LogoutButton";
 import "./Layout.css";
 
-export function Layout({ children }: { children: React.ReactNode }) {
+export function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}): JSX.Element {
   return (
     <div className="layout">
       <header className="layout-header">

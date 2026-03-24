@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import type { JSX } from "react";
 import { FaTrash } from "react-icons/fa";
 import { useQuery, useMutation } from "@apollo/client/react";
 import {
@@ -12,7 +13,7 @@ import {
 import { assert } from "./utils";
 import "./DocumentList.css";
 
-const DocumentList = () => {
+const DocumentList = (): JSX.Element => {
   const { loading, error, data } = useQuery<
     GetDocumentsQuery,
     GetDocumentsQueryVariables

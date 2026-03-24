@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type JSX } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
 import { useMutation } from "@apollo/client/react";
@@ -10,7 +10,7 @@ import {
   type CreateDocumentMutationVariables,
 } from "./generated/graphql";
 
-const DocumentUploader = () => {
+const DocumentUploader = (): JSX.Element => {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const navigate = useNavigate();

@@ -1,8 +1,9 @@
+import type { JSX } from "react";
 import { Link, useLoaderData } from "react-router-dom";
 import "./LoginForm.css";
 import "./ProviderCallback.css";
 
-export function ProviderCallbackPending() {
+export function ProviderCallbackPending(): JSX.Element {
   return (
     <div className="login-form">
       <h2>Completing sign-in</h2>
@@ -11,7 +12,7 @@ export function ProviderCallbackPending() {
   );
 }
 
-export function ProviderCallback() {
+export function ProviderCallback(): JSX.Element {
   const { message } = useLoaderData() as { message: string };
 
   return (

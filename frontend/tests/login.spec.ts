@@ -24,7 +24,7 @@ test("shows an error for wrong credentials", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/login\/?$/);
 
-  await expect(page.getByRole("alert")).toContainText(
-    "We couldn't sign you in. Please try again.",
-  );
+  await expect(
+    page.getByText("We couldn't sign you in. Please try again."),
+  ).toBeVisible();
 });

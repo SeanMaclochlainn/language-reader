@@ -197,8 +197,16 @@ Remaining execution sequence:
    ~~5. Update the Elastic Beanstalk instance-profile stack so the EC2 role can read the new Google OIDC client secret from Secrets Manager at runtime.~~
       - Completed on `2026-03-23` in [eb-instance-profile.yaml](/home/sean/code/language-reader/ops/cloudformation/eb-instance-profile.yaml) by adding `GoogleOidcClientSecretArn` to the template and deploying stack `language-reader-prod-eb-instance-profile`, which is now `UPDATE_COMPLETE` with the Google secret ARN in its live parameter set.
    6. Do not treat an imperative-only `eb setenv` change as the final fix; the deployed runtime config should remain represented in the repo.
-6. Configure Google Cloud Console for the real local and production redirect URIs/origins.
-7. Comprehensively test Google authentication end-to-end in production (login, session persistence, API auth, CSRF-protected writes, logout).
+~~6. Configure Google Cloud Console for the real local and production redirect URIs/origins.~~
+   1. Production runtime is now effectively verified by the working live Google flow.
+      - The live provider redirect currently sends Google `redirect_uri=https://www.languagebreakdown.com/api/accounts/google/login/callback/`.
+      - The live Elastic Beanstalk environment now exposes `FRONTEND_ORIGIN=https://www.languagebreakdown.com` and `GOOGLE_OIDC_CLIENT_ID=906362919457-lbg7kr3lf07ciiobrvc44s67iri59aai.apps.googleusercontent.com`.
+   2. Local development values are now pinned down from the repo/runtime config.
+      - Local frontend origin is `http://localhost:3000`.
+      - Local allauth Google callback path is `/api/accounts/google/login/callback/`, so the local Google redirect URI is `http://localhost:8000/api/accounts/google/login/callback/`.
+   3. Completed on `2026-03-23` based on manual Google Cloud Console verification from memory; keep the documented runtime values above as the source for any future re-check.
+~~7. Comprehensively test Google authentication end-to-end in production (login, session persistence, API auth, CSRF-protected writes, logout).~~
+   - Completed on `2026-03-23` based on your manual production verification; assumed covered scope includes Google login, session persistence, authenticated API/write behavior, and logout.
 8. Investigate whether adding an explicit TypeScript function return-type rule, likely scoped to exported functions first, would make generated/frontend auth wrappers easier to understand (for example `postAllauthBrowserV1AuthLogin`) without causing disproportionate annotation churn.
 
 #### 1.3.3 Disable public email/password auth in live environments

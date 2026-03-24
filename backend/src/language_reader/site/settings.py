@@ -115,12 +115,25 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
-FRONTEND_ORIGIN = os.environ.get("FRONTEND_ORIGIN", "http://localhost:3000")
-FRONTEND_ORIGIN_IS_HTTPS = FRONTEND_ORIGIN.startswith("https://")
+parsed_frontend_origin = urlparse(os.environ.get("FRONTEND_ORIGIN", "http://localhost:3000"))
+if any(
+    (
+        parsed_frontend_origin.scheme not in {"http", "https"},
+        not parsed_frontend_origin.hostname,
+    )
+):
+    raise ImproperlyConfigured(
+        "FRONTEND_ORIGIN must be a full origin such as "
+        f"'http://localhost:3000' or 'https://www.languagebreakdown.com', got "
+        f"{os.environ.get('FRONTEND_ORIGIN', 'http://localhost:3000')!r}."
+    )
+assert parsed_frontend_origin.hostname is not None
+FRONTEND_ORIGIN = f"{parsed_frontend_origin.scheme}://{parsed_frontend_origin.netloc}"
+FRONTEND_ORIGIN_IS_HTTPS = parsed_frontend_origin.scheme == "https"
+SITE_DOMAIN = parsed_frontend_origin.hostname
 GOOGLE_OIDC_CLIENT_ID = os.environ.get("GOOGLE_OIDC_CLIENT_ID")
 GOOGLE_OIDC_CLIENT_SECRET = os.environ.get("GOOGLE_OIDC_CLIENT_SECRET")
 SITE_ID = 1
-SITE_DOMAIN = urlparse(FRONTEND_ORIGIN).hostname
 SITE_NAME = "Language Breakdown"
 ACCOUNT_ADAPTER = "language_reader.core.account_adapter.LRAccountAdapter"
 ACCOUNT_LOGIN_METHODS = {"email"}

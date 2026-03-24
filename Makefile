@@ -23,8 +23,8 @@ backend-setup:
 	$(MAKE) -C backend install-dev
 
 frontend-setup:
-	@if [ ! -f frontend/.env ]; then cp frontend/.env.example frontend/.env; fi
-	cd frontend && npm ci
+	$(MAKE) -C frontend env
+	$(MAKE) -C frontend install
 
 run:
 	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose up -d --wait postgres redis

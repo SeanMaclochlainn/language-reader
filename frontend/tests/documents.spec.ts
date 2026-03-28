@@ -1,14 +1,14 @@
 import { test, expect } from "@playwright/test";
-import { fixtureUser, login } from "./helpers/auth";
+import { loginByApi } from "./helpers/auth";
 
 test("documents are listed after login", async ({ page }) => {
-  await login(page, fixtureUser);
+  await loginByApi(page);
 
   await expect(page.locator(".document-item")).not.toHaveCount(0);
 });
 
 test("user can retry a failed explanation", async ({ page }) => {
-  await login(page, fixtureUser);
+  await loginByApi(page);
 
   await page.goto("/");
   await page

@@ -45,11 +45,6 @@
   color: #333;
 }
 
-.nav-link.active {
-  background-color: #007bff;
-  color: white;
-}
-
 .layout-main {
   flex: 1;
   padding: 20px;

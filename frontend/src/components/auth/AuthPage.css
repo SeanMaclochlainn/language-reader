@@ -1,0 +1,39 @@
+.auth-page {
+  max-width: 400px;
+  margin: 32px auto;
+  padding: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.auth-page h2 {
+  margin: 0 0 24px 0;
+  color: var(--color-text);
+  text-align: center;
+}
+
+.auth-link {
+  text-align: center;
+  margin-top: 16px;
+  color: var(--color-text-muted);
+}
+
+.auth-link a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.auth-link a:hover {
+  text-decoration: underline;
+}
+
+.auth-error {
+  margin: 0 0 16px 0;
+  padding: 12px;
+  border-radius: 4px;
+  background: var(--error-bg);
+  color: var(--error-text);
+  border: 1px solid var(--error-border);
+}

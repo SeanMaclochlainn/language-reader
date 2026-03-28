@@ -1,21 +1,30 @@
 import { expect, Page } from "@playwright/test";
-export const fixtureUser = {
-  email: "testuser@example.com",
-  password: "TestPassword123!",
-};
 
-export async function login(
-  page: Page,
-  user: { email: string; password: string },
-): Promise<void> {
-  await page.goto("/login");
-  await page.fill('input[name="email"]', user.email);
-  await page.fill('input[name="password"]', user.password);
-  await page.click('button[type="submit"]');
+export async function loginByApi(page: Page): Promise<void> {
+  await page.goto("/");
+  const csrfCookie = (await page.context().cookies()).find(
+    (candidate) => candidate.name === "csrftoken",
+  );
+
+  if (!csrfCookie) {
+    throw new Error("csrftoken cookie not found");
+  }
+
+  const response = await page.request.post(
+    "/api/_allauth/browser/v1/auth/login",
+    {
+      headers: {
+        "X-CSRFToken": csrfCookie.value,
+      },
+      data: {
+        email: "testuser@example.com",
+        password: "TestPassword123!",
+      },
+    },
+  );
+
+  expect(response.ok()).toBeTruthy();
+
+  await page.goto("/");
   await expect(page).toHaveURL("/");
-}
-
-export async function logout(page: Page): Promise<void> {
-  await page.click('button:has-text("Logout")');
-  await expect(page).toHaveURL("/login");
 }

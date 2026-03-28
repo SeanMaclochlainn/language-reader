@@ -9,7 +9,7 @@ import {
 import DocumentList from "./DocumentList";
 import DocumentDetail from "./DocumentDetail";
 import DocumentUploader from "./DocumentUploader";
-import { LoginForm } from "./components/auth/LoginForm";
+import { LoginPage } from "./components/auth/LoginPage";
 import {
   ProviderCallback,
   ProviderCallbackPending,
@@ -27,7 +27,7 @@ const router = createBrowserRouter(
         </div>
       }
     >
-      <Route path="/login" element={<LoginForm />} />
+      <Route path="/login" element={<LoginPage />} />
       <Route
         path="/auth/provider/callback"
         loader={providerCallbackLoader}

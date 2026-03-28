@@ -135,6 +135,7 @@ GOOGLE_OIDC_CLIENT_ID = os.environ.get("GOOGLE_OIDC_CLIENT_ID")
 GOOGLE_OIDC_CLIENT_SECRET = os.environ.get("GOOGLE_OIDC_CLIENT_SECRET")
 SITE_ID = 1
 SITE_NAME = "Language Breakdown"
+SOCIALACCOUNT_ONLY = True
 ACCOUNT_ADAPTER = "language_reader.core.account_adapter.LRAccountAdapter"
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]

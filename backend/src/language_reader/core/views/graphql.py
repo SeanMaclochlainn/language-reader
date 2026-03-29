@@ -208,7 +208,10 @@ def generate_schema() -> GraphQLSchema:
                 args={
                     "id": GraphQLArgument(GraphQLNonNull(GraphQLID)),
                 },
-                resolve=lambda root, info, id: Document.objects.get(uuid=id).delete()[0] > 0,
+                resolve=lambda root, info, id: Document.objects.for_user(info.context["user"])
+                .get(uuid=id)
+                .delete()[0]
+                > 0,
             ),
             "explainSelection": GraphQLField(
                 GraphQLNonNull(GraphQLBoolean),

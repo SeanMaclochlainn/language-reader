@@ -1,12 +1,20 @@
+import pytest
 from graphql import graphql_sync
 
-from language_reader.core.models import Document, Explanation, Prompt
+from language_reader.core.models import Document, Explanation
+from language_reader.core.models import LRUser as User
+from language_reader.core.models import Prompt
 from language_reader.core.views.graphql import generate_schema
 
 
-def test_documents_endpoint(db: None) -> None:
-    """When we call the documents endpoint a list of all documents should be returned"""
-    doc = Document.objects.create(title="Sample document")
+@pytest.fixture
+def user(db: None) -> User:
+    return User.objects.create_user(username="owner@example.com", email="owner@example.com")
+
+
+def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: User) -> None:
+    """When we call the documents endpoint then the signed-in user's documents should be returned."""
+    doc = Document.objects.create(title="Sample document", created_by=user)
     prompt = Prompt.objects.create(text="Sample prompt")
     explanation = Explanation.objects.create(
         document=doc,
@@ -40,8 +48,7 @@ def test_documents_endpoint(db: None) -> None:
       }
     }
     """
-    res = graphql_sync(generate_schema(), query)
-    assert res.data
+    assert (res := graphql_sync(generate_schema(), query, context_value={"user": user})).data
     assert res.data["documents"]["items"] == [
         {
             "id": str(doc.uuid),
@@ -64,6 +71,29 @@ def test_documents_endpoint(db: None) -> None:
             },
         }
     ]
+
+
+def test_documents_endpoint_excludes_documents_created_by_other_users(db: None, user: User) -> None:
+    """When we call the documents endpoint then documents created by another user should not be returned."""
+    doc = Document.objects.create(title="Sample document", created_by=user)
+    Document.objects.create(
+        title="Other user's document",
+        created_by=User.objects.create_user(
+            username="other@example.com", email="other@example.com"
+        ),
+    )
+
+    query = """
+    {
+      documents{
+        items{
+          id
+        }
+      }
+    }
+    """
+    assert (res := graphql_sync(generate_schema(), query, context_value={"user": user})).data
+    assert res.data["documents"]["items"] == [{"id": str(doc.uuid)}]
 
 
 def test_create_document(db: None) -> None:

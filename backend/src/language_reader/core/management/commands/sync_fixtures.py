@@ -21,7 +21,10 @@ class Command(BaseCommand):
                     elif "username" in obj["fields"]:
                         model.objects.filter(username=obj["fields"]["username"]).delete()
         prompts_fixture = next(f for f in fixtures if f.name == "prompts.json")
+        testuser_fixture = next(f for f in fixtures if f.name == "testuser.json")
         call_command("loaddata", prompts_fixture.stem)
-        fixtures.remove(prompts_fixture)
+        call_command("loaddata", testuser_fixture.stem)
         for file_path in fixtures:
+            if file_path.name in ("prompts.json", "testuser.json"):
+                continue
             call_command("loaddata", file_path.stem)

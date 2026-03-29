@@ -1,6 +1,7 @@
 from typing import Tuple
 from uuid import UUID, uuid4
 
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
@@ -13,9 +14,19 @@ class DocumentManager(models.Manager["Document"]):
     def get_by_natural_key(self, uuid: UUID) -> "Document":
         return self.get(uuid=uuid)
 
+    def for_user(self, user: LRUser) -> models.QuerySet["Document"]:
+        return self.filter(created_by=user)
+
 
 class Document(models.Model):
     objects = DocumentManager()
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="documents",
+    )
     uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
     title = models.CharField(max_length=255)
     content = models.TextField()

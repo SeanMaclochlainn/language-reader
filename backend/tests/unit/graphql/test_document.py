@@ -104,8 +104,12 @@ def test_create_document(db: None, user: User) -> None:
 
 
 def test_delete_document(db: None, user: User) -> None:
-    """When we call the deleteDocument mutation the document should be deleted"""
-    document = Document.objects.create(title="Sample document", content="some content")
+    """When we call the deleteDocument mutation, the document should be deleted."""
+    document = Document.objects.create(
+        title="Sample document",
+        content="some content",
+        created_by=user,
+    )
     assert Document.objects.count() == 1
 
     mutation = f"""
@@ -116,3 +120,25 @@ def test_delete_document(db: None, user: User) -> None:
     execute_graphql(mutation, user=user)
 
     assert Document.objects.count() == 0
+
+
+def test_delete_document_does_not_delete_document_created_by_other_user(
+    db: None, user: User
+) -> None:
+    """When we call the deleteDocument mutation, a document created by another user should not be deleted."""
+    document = Document.objects.create(
+        title="Other user's document",
+        content="some content",
+        created_by=User.objects.create_user(
+            username="other@example.com", email="other@example.com"
+        ),
+    )
+
+    mutation = f"""
+    mutation {{
+      deleteDocument(id: "{document.uuid}")
+    }}
+    """
+    execute_graphql(mutation, user=user)
+
+    assert Document.objects.filter(pk=document.pk).exists()

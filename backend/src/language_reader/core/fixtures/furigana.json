@@ -2,6 +2,7 @@
 {
   "model": "reader_core.document",
   "fields": {
+    "created_by": 1000,
     "uuid": "511596c4-3805-44fe-8c38-9367fc6a94d7",
     "title": "Furigana explanation",
     "content": "人の肉なんて 食べられるわけないだろ",

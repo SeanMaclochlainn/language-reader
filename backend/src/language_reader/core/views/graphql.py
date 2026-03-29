@@ -163,7 +163,10 @@ def generate_schema() -> GraphQLSchema:
                     )
                 ),
                 resolve=lambda root, info: {
-                    "items": [serialize_document(doc) for doc in Document.objects.all()]
+                    "items": [
+                        serialize_document(doc)
+                        for doc in Document.objects.for_user(info.context["user"])
+                    ]
                 },
             ),
             "prompts": GraphQLField(
@@ -262,6 +265,7 @@ class GraphQLView(APIView):
                         query,
                         variable_values=variables,
                         operation_name=operation_name,
+                        context_value={"user": request.user},
                     ).data
                 )
             }

@@ -2,6 +2,7 @@
 {
   "model": "reader_core.document",
   "fields": {
+    "created_by": 1000,
     "uuid": "f6dfe1bd-dcdc-452c-8175-03c8bdb494f2",
     "title": "Long document",
     "content": "なんで こんなことすんだよ…\n人の肉なんて 食べられるわけないだろ\n僕は人間だ お前らバケモンとは違うんだ！\nどう？ 私がバケモノなら あんたは何なんだよ？",

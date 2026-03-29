@@ -1,11 +1,12 @@
 import pytest
 from django.test import override_settings
-from graphql import graphql_sync
 from pytest_mock import MockerFixture
 
 from language_reader.core.explainer import Explainer
-from language_reader.core.models import Document, Explanation, Prompt
-from language_reader.core.views.graphql import generate_schema
+from language_reader.core.models import Document, Explanation
+from language_reader.core.models import LRUser as User
+from language_reader.core.models import Prompt
+from tests.graphql_helpers import execute_graphql
 
 
 class MockExplainer(Explainer):
@@ -21,7 +22,7 @@ def mock_explainer(mocker: MockerFixture) -> None:
 
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
-def test_explain_selection(db: None, mock_explainer: None) -> None:
+def test_explain_selection(db: None, mock_explainer: None, user: User) -> None:
     """When we explain a selection in a document, the explanation should be persisted."""
     mutation = f"""
     mutation {{
@@ -31,7 +32,7 @@ def test_explain_selection(db: None, mock_explainer: None) -> None:
       promptId: "{Prompt.objects.create(text="convert to english").uuid}")
     }}
     """
-    graphql_sync(generate_schema(), mutation)
+    execute_graphql(mutation, user=user)
 
     assert {
         (e.content, e.start_position, e.end_position, e.prompt.text)
@@ -40,7 +41,9 @@ def test_explain_selection(db: None, mock_explainer: None) -> None:
 
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
-def test_explain_selection_failure_sets_status_to_failed(db: None, mock_explainer: None) -> None:
+def test_explain_selection_failure_sets_status_to_failed(
+    db: None, mock_explainer: None, user: User
+) -> None:
     """When explanation generation fails, the status should be set to failed."""
     mutation = f"""
     mutation {{
@@ -50,13 +53,13 @@ def test_explain_selection_failure_sets_status_to_failed(db: None, mock_explaine
       promptId: "{Prompt.objects.create(text="unknown prompt").uuid}")
     }}
     """
-    graphql_sync(generate_schema(), mutation)
+    execute_graphql(mutation, user=user)
 
     assert Explanation.objects.get().status == "failed"
 
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
-def test_retry_explanation(db: None, mock_explainer: None) -> None:
+def test_retry_explanation(db: None, mock_explainer: None, user: User) -> None:
     """When we retry a failed explanation, it should be reprocessed."""
     explanation = Explanation.objects.create(
         document=Document.objects.create(content="こんにちは"),
@@ -70,7 +73,7 @@ def test_retry_explanation(db: None, mock_explainer: None) -> None:
       retryExplanation(id: "{explanation.uuid}")
     }}
     """
-    graphql_sync(generate_schema(), mutation)
+    execute_graphql(mutation, user=user)
 
     explanation.refresh_from_db()
     assert explanation.status == "completed"
@@ -78,7 +81,7 @@ def test_retry_explanation(db: None, mock_explainer: None) -> None:
 
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
-def test_delete_explanation(db: None, mock_explainer: None) -> None:
+def test_delete_explanation(db: None, mock_explainer: None, user: User) -> None:
     """When we have an explanation, we should be able to delete it."""
     explanation = Explanation.objects.create(
         document=Document.objects.create(content="こんにちは、あめですね"),
@@ -93,6 +96,6 @@ def test_delete_explanation(db: None, mock_explainer: None) -> None:
     }}
     """
 
-    graphql_sync(generate_schema(), mutation)
+    execute_graphql(mutation, user=user)
 
     assert Explanation.objects.count() == 0

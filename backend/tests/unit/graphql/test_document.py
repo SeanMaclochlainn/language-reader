@@ -1,15 +1,7 @@
-import pytest
-from graphql import graphql_sync
-
 from language_reader.core.models import Document, Explanation
 from language_reader.core.models import LRUser as User
 from language_reader.core.models import Prompt
-from language_reader.core.views.graphql import generate_schema
-
-
-@pytest.fixture
-def user(db: None) -> User:
-    return User.objects.create_user(username="owner@example.com", email="owner@example.com")
+from tests.graphql_helpers import execute_graphql
 
 
 def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: User) -> None:
@@ -48,7 +40,7 @@ def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: Us
       }
     }
     """
-    assert (res := graphql_sync(generate_schema(), query, context_value={"user": user})).data
+    assert (res := execute_graphql(query, user=user)).data
     assert res.data["documents"]["items"] == [
         {
             "id": str(doc.uuid),
@@ -92,12 +84,12 @@ def test_documents_endpoint_excludes_documents_created_by_other_users(db: None, 
       }
     }
     """
-    assert (res := graphql_sync(generate_schema(), query, context_value={"user": user})).data
+    assert (res := execute_graphql(query, user=user)).data
     assert res.data["documents"]["items"] == [{"id": str(doc.uuid)}]
 
 
-def test_create_document(db: None) -> None:
-    """When we call the createDocument mutation a document should be created"""
+def test_create_document(db: None, user: User) -> None:
+    """When we call the createDocument mutation then a document should be created."""
     mutation = """
     mutation {
       createDocument(title: "Sample document", content: "some content"){
@@ -106,12 +98,12 @@ def test_create_document(db: None) -> None:
     }
     """
 
-    graphql_sync(generate_schema(), mutation)
+    execute_graphql(mutation, user=user)
 
     assert Document.objects.get(title="Sample document", content="some content")
 
 
-def test_delete_document(db: None) -> None:
+def test_delete_document(db: None, user: User) -> None:
     """When we call the deleteDocument mutation the document should be deleted"""
     document = Document.objects.create(title="Sample document", content="some content")
     assert Document.objects.count() == 1
@@ -121,6 +113,6 @@ def test_delete_document(db: None) -> None:
       deleteDocument(id: "{document.uuid}")
     }}
     """
-    graphql_sync(generate_schema(), mutation)
+    execute_graphql(mutation, user=user)
 
     assert Document.objects.count() == 0

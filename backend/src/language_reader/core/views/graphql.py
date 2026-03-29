@@ -196,7 +196,11 @@ def generate_schema() -> GraphQLSchema:
                     "content": GraphQLArgument(GraphQLNonNull(GraphQLString)),
                 },
                 resolve=lambda root, info, title, content: serialize_document(
-                    Document.objects.create(title=title, content=content)
+                    Document.objects.create(
+                        title=title,
+                        content=content,
+                        created_by=info.context["user"],
+                    )
                 ),
             ),
             "deleteDocument": GraphQLField(

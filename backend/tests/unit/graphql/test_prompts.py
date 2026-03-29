@@ -1,10 +1,9 @@
-from graphql import graphql_sync
-
+from language_reader.core.models import LRUser as User
 from language_reader.core.models import Prompt
-from language_reader.core.views.graphql import generate_schema
+from tests.graphql_helpers import execute_graphql
 
 
-def test_prompts_endpoint(db: None) -> None:
+def test_prompts_endpoint(db: None, user: User) -> None:
     """When we call the prompts endpoint a paginated list of prompts should be returned"""
     sample_prompt = Prompt.objects.create(text="Sample prompt")
     another_prompt = Prompt.objects.create(text="Another prompt")
@@ -19,7 +18,7 @@ def test_prompts_endpoint(db: None) -> None:
       }
     }
     """
-    res = graphql_sync(generate_schema(), query)
+    res = execute_graphql(query, user=user)
     assert res.data
     assert all(
         [

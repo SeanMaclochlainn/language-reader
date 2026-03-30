@@ -23,8 +23,6 @@ class Document(models.Model):
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        null=True,
-        blank=True,
         related_name="documents",
     )
     uuid = models.UUIDField(default=uuid4, editable=False, unique=True)

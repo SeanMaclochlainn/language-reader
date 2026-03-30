@@ -262,12 +262,15 @@ Implementation method:
 
 *** 1.5 Error monitoring + logs
 
-- Add Sentry (backend + frontend) or equivalent.
-- Ensure server logs and worker logs are accessible.
-- Add alerts for 5xx spikes and Celery worker failures.
-- Add queue/worker monitoring and alerts for stuck queue depth, worker down, task failures, and stale =GENERATING= jobs.
-- Add a repeatable end-to-end explanation smoke test; the manual production verification in step =9= confirmed the path works once, but this should become an ongoing operational check rather than a rollout blocker.
-- Revisit production instance sizing after initial async usage data; confirm the chosen instance type still has enough headroom for combined web + worker load, and resize if needed.
+1. +Start with backend + worker monitoring only; treat frontend exception capture as a follow-up if backend data and user reports leave blind spots.+
+   - Completed on =2026-03-31= by explicitly choosing backend/worker-only monitoring for =1.5=, deferring frontend/browser exception capture for now, and reflecting that scope in the planning docs.
+2. Enable Elastic Beanstalk log streaming to CloudWatch Logs for the default web and worker logs, choose a retention period, and keep log groups after instance termination.
+3. Verify which CloudWatch log groups contain the web process output, worker output, nginx logs, and deployment logs, then document the exact places to inspect during an incident.
+4. Add CloudWatch alarms for ALB 5xx spikes and for worker crash or task-failure patterns that are visible in the streamed logs.
+5. Add a small scheduled stale-job check that alerts when an explanation has stayed in =GENERATING= longer than the chosen threshold.
+6. Add a repeatable end-to-end explanation smoke test for =login -> upload -> explain= and run it after deploys or on a regular cadence.
+7. Add or confirm a visible feedback/support path in the signed-in product while frontend-specific monitoring is deferred.
+8. After the first week of real async production usage, review host headroom and async health using the new logs and alarms, then resize the instance if web and worker contention shows up.
 
 ** Milestone 2: First users (before deep feature work)
 
@@ -313,21 +316,3 @@ Typical options:
 - Billing portal (“manage subscription”)
 - Gate usage limits by tier
 
-
-** Backlog
-
-*** Minimal analytics
-
-- Emit structured *product event* logs (JSON) using structlog for:
-  - =signup_completed=
-  - =document_created=
-  - =sentence_explain_requested=
-- Export logs on a daily cadence and run a small script to generate a basic report (counts + retention), aligned with =metrics.md=.
-
-*** HTTPS hardening
-
-- Enable HSTS after HTTPS has been stable for a while.
-
-*** Auth options
-
-- Add public production email/password auth later if Google-only is too limiting.

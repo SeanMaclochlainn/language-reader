@@ -1,0 +1,11 @@
+* Enable HSTS after HTTPS has been stable for a while
+
+1. Start with a short HSTS ~max-age~.
+2. Verify both ~www.languagebreakdown.com~ and ~languagebreakdown.com~ return the header over HTTPS.
+3. Increase the duration only after the setup has stayed stable without issues.
+4. Avoid ~includeSubDomains~ and ~preload~ unless there is a stronger reason to enable them.
+
+* Minimal analytics
+
+1. Emit structured /product event/ logs (JSON) using structlog for ~signup_completed~, ~document_created~, and ~sentence_explain_requested~.
+2. Export logs on a daily cadence and run a small script to generate a basic report (counts + retention), aligned with ~metrics.md~.

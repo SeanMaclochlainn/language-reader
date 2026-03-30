@@ -235,11 +235,32 @@ Implementation method:
 +5. Keep the password-capable E2E path available under [[/home/sean/code/language-reader/backend/src/language_reader/site/settings_e2e.py][settings_e2e.py]] for the fixture-user Playwright flow.+
    - Completed on =2026-03-28= via [[/home/sean/code/language-reader/backend/src/language_reader/site/settings_e2e.py][settings_e2e.py]] and the API-login helper in [[/home/sean/code/language-reader/frontend/tests/helpers/auth.ts][auth.ts]].
 +6. Verify after deploy that =/_allauth/browser/v1/auth/session= for an unauthenticated browser session no longer advertises the =login= flow in production.+
+   - Marked complete on =2026-03-29= without additional recorded verification; accepted based on the =SOCIALACCOUNT_ONLY=True= production configuration in [[/home/sean/code/language-reader/backend/src/language_reader/site/settings.py][settings.py]].
 +7. Verify after deploy that the production =/login= page no longer renders email/password inputs.+
+   - Marked complete on =2026-03-29= without additional recorded verification; accepted based on the Google-only login page in [[/home/sean/code/language-reader/frontend/src/components/auth/LoginPage.tsx][LoginPage.tsx]].
 +8. Verify after deploy that Google sign-in, session persistence, authenticated API requests, and logout still work after the cutover.+
+   - Marked complete on =2026-03-29= without additional recorded verification; relied on the prior manual production verification already captured in =1.3.2.7=.
 +9. Verify the E2E path still works under [[/home/sean/code/language-reader/backend/src/language_reader/site/settings_e2e.py][settings_e2e.py]], including the existing fixture-user password login flow.+
+   - Marked complete on =2026-03-29= without additional recorded verification; accepted based on the retained =SOCIALACCOUNT_ONLY=False= E2E override in [[/home/sean/code/language-reader/backend/src/language_reader/site/settings_e2e.py][settings_e2e.py]] and the API-login helper in [[/home/sean/code/language-reader/frontend/tests/helpers/auth.ts][auth.ts]].
 
-*** 1.4 Error monitoring + logs
+*** 1.4 Per-user document ownership and access control
+
+1. +Add a =created_by= relationship from [[/home/sean/code/language-reader/backend/src/language_reader/core/models.py][Document]] to the authenticated user model.+
+2. +Scope document list queries to =request.user= instead of returning all documents.+
+3. +Create new documents under =request.user=.+
+   - Completed on =2026-03-29= in [[/home/sean/code/language-reader/backend/src/language_reader/core/views/graphql.py][graphql.py]] by setting =created_by= from the GraphQL user context in the =createDocument= mutation.
+   - Completed on =2026-03-29= with updated coverage in [[/home/sean/code/language-reader/backend/tests/unit/graphql/test_document.py][test_document.py]].
+4. +Scope document deletion to documents created by =request.user=.+
+   - Completed on =2026-03-30= in [[/home/sean/code/language-reader/backend/src/language_reader/core/views/graphql.py][graphql.py]] by scoping the =deleteDocument= mutation through =Document.objects.for_user(info.context["user"])= before deleting by UUID.
+   - Completed on =2026-03-30= with updated coverage in [[/home/sean/code/language-reader/backend/tests/unit/graphql/test_document.py][test_document.py]].
+5. +Scope explanation creation, retry, and deletion through documents created by =request.user= so users cannot act on other users' documents by UUID.+
+6. +Add backend tests proving one authenticated user cannot read or mutate another user's documents or explanations.+
+7. +Re-check the frontend flows after the backend scoping change to ensure the existing document list/detail/retry paths still work for the signed-in user.+
+8. +Backfill any existing documents to the last user found in the database, then tighten [[/home/sean/code/language-reader/backend/src/language_reader/core/models.py][Document.created_by]] from nullable to non-null once the create paths and tests have been updated.+
+   - Completed on =2026-03-30= in [[/home/sean/code/language-reader/backend/src/language_reader/core/migrations/0004_backfill_document_created_by_and_make_non_null.py][0004_backfill_document_created_by_and_make_non_null.py]] by backfilling null =created_by= values to the last existing user only when such rows exist, then altering the field to non-null.
+   - Completed on =2026-03-30= in [[/home/sean/code/language-reader/backend/src/language_reader/core/models.py][models.py]] and [[/home/sean/code/language-reader/backend/tests/unit/graphql/test_explanations.py][test_explanations.py]] by tightening the model field and updating the remaining GraphQL explanation tests to create documents with =created_by=user=.
+
+*** 1.5 Error monitoring + logs
 
 - Add Sentry (backend + frontend) or equivalent.
 - Ensure server logs and worker logs are accessible.
@@ -247,15 +268,6 @@ Implementation method:
 - Add queue/worker monitoring and alerts for stuck queue depth, worker down, task failures, and stale =GENERATING= jobs.
 - Add a repeatable end-to-end explanation smoke test; the manual production verification in step =9= confirmed the path works once, but this should become an ongoing operational check rather than a rollout blocker.
 - Revisit production instance sizing after initial async usage data; confirm the chosen instance type still has enough headroom for combined web + worker load, and resize if needed.
-
-*** 1.5 Minimal analytics
-
-- Emit structured *product event* logs (JSON) using structlog for:
-  - =signup_completed=
-  - =document_created=
-  - =sentence_explain_requested=
-- Export logs on a daily cadence and run a small script to generate a basic report (counts + retention), aligned with =metrics.md=.
-
 
 ** Milestone 2: First users (before deep feature work)
 
@@ -300,3 +312,22 @@ Typical options:
 - Persist subscription status on the user
 - Billing portal (“manage subscription”)
 - Gate usage limits by tier
+
+
+** Backlog
+
+*** Minimal analytics
+
+- Emit structured *product event* logs (JSON) using structlog for:
+  - =signup_completed=
+  - =document_created=
+  - =sentence_explain_requested=
+- Export logs on a daily cadence and run a small script to generate a basic report (counts + retention), aligned with =metrics.md=.
+
+*** HTTPS hardening
+
+- Enable HSTS after HTTPS has been stable for a while.
+
+*** Auth options
+
+- Add public production email/password auth later if Google-only is too limiting.

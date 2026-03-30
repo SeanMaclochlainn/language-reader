@@ -139,6 +139,6 @@ def test_delete_document_does_not_delete_document_created_by_other_user(
       deleteDocument(id: "{document.uuid}")
     }}
     """
-    execute_graphql(mutation, user=user)
 
+    assert execute_graphql(mutation, user=user).errors is not None
     assert Document.objects.filter(pk=document.pk).exists()

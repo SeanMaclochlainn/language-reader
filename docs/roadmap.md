@@ -17,7 +17,7 @@ A lightweight roadmap. Keep it updated weekly.
 - **Google OIDC login**
   - django-allauth social login
 - **Monitoring**
-  - Sentry + worker visibility
+  - EB log streaming to CloudWatch + backend/worker alarms first; frontend exception capture later if needed
 - **Minimal analytics**
   - signup → doc → explain → return events
 

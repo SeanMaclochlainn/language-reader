@@ -46,6 +46,21 @@ Resources:
                   - !Ref BrokerAuthSecretArn
                   - !Ref OpenAIApiKeySecretArn
                   - !Ref GoogleOidcClientSecretArn
+        - PolicyName: !Sub "language-reader-${EnvironmentName}-worker-cloudwatch-logs"
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: DescribeLogGroups
+                Effect: Allow
+                Action:
+                  - logs:DescribeLogGroups
+                Resource: "*"
+              - Sid: ManageWorkerLogGroup
+                Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:PutRetentionPolicy
+                Resource: "*"
       Tags:
         - Key: App
           Value: language-reader

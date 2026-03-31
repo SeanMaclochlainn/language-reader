@@ -7,5 +7,16 @@
 
 * Minimal analytics
 
-1. Emit structured /product event/ logs (JSON) using structlog for ~signup_completed~, ~document_created~, and ~sentence_explain_requested~.
-2. Export logs on a daily cadence and run a small script to generate a basic report (counts + retention), aligned with ~metrics.md~.
+1. Emit structured /product event/ logs (JSON) using structlog for ~signup_completed~, ~document_created~, ~document_opened~, ~sentence_explain_requested~ with ~request_id~, ~sentence_explain_completed~ with ~request_id~ and ~duration_ms~, and ~sentence_explain_failed~ with ~request_id~ and ~duration_ms~.
+2. Include ~user_id~, ~document_id~, ~sentence_id~ when applicable, and ~model~, ~input_tokens~, and ~output_tokens~ for explanation generation.
+3. Export logs on a daily cadence and run a small script to generate a basic report that can answer activation, retention, explain success rate, and latency.
+
+* Handle explanations stuck in ~GENERATING~ for too long
+
+1. Add a small scheduled stale-job check that alerts when an explanation has stayed in ~GENERATING~ longer than the chosen threshold.
+2. Decide whether old pending explanations should only alert, be marked failed automatically, or become retryable in the product.
+
+* Expand or operationalize e2e happy-path coverage
+
+1. Ensure the existing e2e suite covers the full ~login -> upload -> explain~ happy path if that scenario is still missing.
+2. Decide later whether that flow should stay as normal test coverage only, run after deploys, or run on a regular cadence.

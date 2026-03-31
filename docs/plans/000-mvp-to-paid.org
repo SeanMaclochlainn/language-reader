@@ -264,13 +264,20 @@ Implementation method:
 
 1. +Start with backend + worker monitoring only; treat frontend exception capture as a follow-up if backend data and user reports leave blind spots.+
    - Completed on =2026-03-31= by explicitly choosing backend/worker-only monitoring for =1.5=, deferring frontend/browser exception capture for now, and reflecting that scope in the planning docs.
-2. Enable Elastic Beanstalk log streaming to CloudWatch Logs for the default web and worker logs, choose a retention period, and keep log groups after instance termination.
-3. Verify which CloudWatch log groups contain the web process output, worker output, nginx logs, and deployment logs, then document the exact places to inspect during an incident.
+2. +Enable Elastic Beanstalk log streaming to CloudWatch Logs for the default web and worker logs, choose a retention period, and keep log groups after instance termination.+
+   - Completed on =2026-03-31= by deploying [[/home/sean/code/language-reader/.ebextensions/16_cloudwatch_logs.config][16_cloudwatch_logs.config]] via GitHub Actions run =23772402416=. Elastic Beanstalk reported successful creation of CloudWatch log groups for =/var/log/nginx/access.log=, =/var/log/nginx/error.log=, =/var/log/httpd/access_log=, =/var/log/httpd/error_log=, =/var/log/web.stdout.log=, =/var/log/eb-engine.log=, and =/var/log/eb-hooks.log= with the environment update completing successfully.
+3. +Verify which CloudWatch log groups contain the web process output, worker output, nginx logs, and deployment logs, then document the exact places to inspect during an incident.+
+   - Completed on =2026-03-31= by verifying the current production log groups in CloudWatch and documenting the result in [[/home/sean/code/language-reader/docs/incident-log-locations.md][incident-log-locations.md]]. The verified mapping is: web app stdout/stderr in =/var/log/web.stdout.log=, request logs in =/var/log/nginx/access.log=, deploy/process lifecycle in =/var/log/eb-engine.log=, hook output in =/var/log/eb-hooks.log=, and a current gap where worker runtime stdout/stderr is not present in the default streamed CloudWatch groups even though =worker.service= lifecycle is visible in =/var/log/eb-engine.log=.
 4. Add CloudWatch alarms for ALB 5xx spikes and for worker crash or task-failure patterns that are visible in the streamed logs.
-5. Add a small scheduled stale-job check that alerts when an explanation has stayed in =GENERATING= longer than the chosen threshold.
-6. Add a repeatable end-to-end explanation smoke test for =login -> upload -> explain= and run it after deploys or on a regular cadence.
-7. Add or confirm a visible feedback/support path in the signed-in product while frontend-specific monitoring is deferred.
-8. After the first week of real async production usage, review host headroom and async health using the new logs and alarms, then resize the instance if web and worker contention shows up.
+5. +Register =Explanation= in the Django admin site with filters that make failed and pending explanations easy to inspect manually.+
+   - Completed on =2026-03-31= in [[/home/sean/code/language-reader/backend/src/language_reader/core/admin.py][admin.py]] by adding an =ExplanationAdmin= with status/date/prompt filters and searchable document and explanation fields for manual triage.
+6. Add or confirm a visible feedback/support path in the signed-in product while frontend-specific monitoring is deferred.
+
+*** 1.6 Legal / trust basics
+
+1. Publish a public privacy policy page that covers the data collected by the product and the Google sign-in flow.
+2. Publish a public terms of service page for the early-access product.
+3. Link both pages from the public site/auth surface and use the public URLs in the Google OAuth app configuration.
 
 ** Milestone 2: First users (before deep feature work)
 
@@ -289,6 +296,7 @@ Goal: get real usage and feedback with minimal scope.
 *Plan*
 - Invite 20–50 users at a time.
 - Watch activation and retention.
+- After the first week of real async production usage, review host headroom and async health using the logs and alarms, then resize the instance if web and worker contention shows up.
 - Fix the top 5 friction points.
 - Repeat.
 
@@ -315,4 +323,3 @@ Typical options:
 - Persist subscription status on the user
 - Billing portal (“manage subscription”)
 - Gate usage limits by tier
-

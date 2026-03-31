@@ -2,7 +2,7 @@
 
 Add "Export to Anki (CSV)" for:
 - current document OR last N explanations
-- Include fields aligned with ~metrics.md~ (sentence, reading, meaning, notes, source).
+- Include fields ~sentence~, ~reading~, ~meaning~, ~notes~, and ~source~.
 
 May help with retention
 

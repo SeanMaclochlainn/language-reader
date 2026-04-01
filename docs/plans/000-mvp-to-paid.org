@@ -271,7 +271,50 @@ Implementation method:
 4. Add CloudWatch alarms for ALB 5xx spikes and for worker crash or task-failure patterns that are visible in the streamed logs.
 5. +Register =Explanation= in the Django admin site with filters that make failed and pending explanations easy to inspect manually.+
    - Completed on =2026-03-31= in [[/home/sean/code/language-reader/backend/src/language_reader/core/admin.py][admin.py]] by adding an =ExplanationAdmin= with status/date/prompt filters and searchable document and explanation fields for manual triage.
-6. Add or confirm a visible feedback/support path in the signed-in product while frontend-specific monitoring is deferred.
+
+**** 1.5.1 Move worker-log IAM ownership out of the EB app deploy
+
+Current state:
+
+- [[/home/sean/code/language-reader/ops/cloudformation/eb-instance-profile.yaml][eb-instance-profile.yaml]] already owns =language-reader-prod-eb-ec2-role= and =language-reader-prod-eb-instance-profile=.
+- [[/home/sean/code/language-reader/.ebextensions/16_cloudwatch_logs.config][16_cloudwatch_logs.config]] currently does two unrelated jobs: it enables Elastic Beanstalk's default CloudWatch log streaming, and it also attaches the =language-reader-worker-cloudwatch-logs= inline policy to the EC2 role from inside the app deploy.
+- [[/home/sean/code/language-reader/.platform/hooks/postdeploy/01_configure_worker_process_logs.sh][01_configure_worker_process_logs.sh]] appends CloudWatch agent config for =/var/log/worker.stdout.log= and =/var/log/worker.stderr.log= and depends on the EC2 role being allowed to create the worker log group and set retention.
+- [[/home/sean/code/language-reader/.github/workflows/deploy.yml][deploy.yml]] assumes =arn:aws:iam::475822812687:role/GitHubActions-EB-Deploy=, but that role is not repo-managed today.
+- The deploy role previously had a manual inline policy, =manage-language-reader-worker-cloudwatch-inline-policy=, added only so the Elastic Beanstalk app deploy could manage the EC2 role's inline policy.
+- That temporary deploy-role inline policy was deleted on =2026-04-01=, so GitHub Actions deploys are currently expected to fail until runtime IAM mutation is removed from [[/home/sean/code/language-reader/.ebextensions/16_cloudwatch_logs.config][16_cloudwatch_logs.config]].
+- The ownership split is wrong: runtime IAM lives partly in the instance-profile stack and partly in =.ebextensions=, while the existing GitHub Actions deploy role should be treated as out of scope for this minimum cleanup.
+
+Implementation method:
+
+- Treat IAM ownership and app deployment as separate concerns.
+- Keep all Elastic Beanstalk runtime role permissions in [[/home/sean/code/language-reader/ops/cloudformation/eb-instance-profile.yaml][eb-instance-profile.yaml]].
+- Keep [[/home/sean/code/language-reader/.ebextensions/16_cloudwatch_logs.config][16_cloudwatch_logs.config]] limited to Elastic Beanstalk environment settings such as default log streaming.
+- Leave the existing =GitHubActions-EB-Deploy= role in place for now; restoring deployability without changing CI-role ownership is sufficient for this cleanup.
+- Because there are no live users, accept temporary deployment breakage during the cleanup and optimize for the smallest change that restores a clean runtime IAM boundary.
+
+Execution sequence:
+
+1. +Strip runtime IAM mutation out of the app stack.+
+   - Completed on =2026-04-01= in [[/home/sean/code/language-reader/.ebextensions/16_cloudwatch_logs.config][16_cloudwatch_logs.config]] by removing =Resources.WorkerCloudWatchLogsPolicy= so the file now contains only the Elastic Beanstalk default log-streaming option settings.
+2. +Move the worker-log permissions into the instance-profile stack.+
+   - Completed on =2026-04-01= in [[/home/sean/code/language-reader/ops/cloudformation/eb-instance-profile.yaml][eb-instance-profile.yaml]] by adding the =language-reader-${EnvironmentName}-worker-cloudwatch-logs= inline policy with =logs:DescribeLogGroups=, =logs:CreateLogGroup=, and =logs:PutRetentionPolicy= directly to =ElasticBeanstalkInstanceRole=.
+3. +Redeploy the instance-profile stack and confirm the runtime role now owns all required permissions.+
+   - Completed on =2026-04-01= with =aws cloudformation deploy= against stack =language-reader-prod-eb-instance-profile= using [[/home/sean/code/language-reader/ops/cloudformation/eb-instance-profile.yaml][eb-instance-profile.yaml]] and the current live production parameters.
+   - Verified the stack returned =UPDATE_COMPLETE= and the live role =language-reader-prod-eb-ec2-role= now has the stack-owned =language-reader-prod-worker-cloudwatch-logs= inline policy in addition to the existing secret-read policy.
+   - The older legacy inline policy =language-reader-worker-cloudwatch-logs= is still attached to the role and should disappear only after the next Elastic Beanstalk app deploy applies the [[/home/sean/code/language-reader/.ebextensions/16_cloudwatch_logs.config][16_cloudwatch_logs.config]] cleanup.
+4. +Re-run the normal GitHub Actions deploy with the existing deploy role.+
+   - Completed on =2026-04-01= via GitHub Actions run =23824864174= for commit =dfeeed91c1033eabfe36ab4b1b8abfa647fd4eaa=.
+   - The deploy initially stalled because the old Elastic Beanstalk environment-stack resource =WorkerCloudWatchLogsPolicy= still needed =iam:DeleteRolePolicy= during cleanup; a temporary inline policy granting only that action was added back to =GitHubActions-EB-Deploy= long enough for CloudFormation to delete the legacy resource, after which the temporary policy was removed again.
+   - Verified the workflow ultimately completed with =conclusion: success= and the environment moved to version =language-reader-dfeeed91c1033eabfe36ab4b1b8abfa647fd4eaa.zip=.
+5. +Re-verify the end-to-end logging path after the cleanup.+
+   - Completed on =2026-04-01= by confirming =https://www.languagebreakdown.com/elb-health= and =https://www.languagebreakdown.com/api/= both returned =200= after the deploy.
+   - Confirmed the live EC2 role now contains only =language-reader-prod-app-secret-read= and =language-reader-prod-worker-cloudwatch-logs=; the legacy =language-reader-worker-cloudwatch-logs= policy is gone.
+   - Confirmed CloudWatch log group =/aws/elasticbeanstalk/language-reader-backend-prod/var/log/worker.log= still receives worker events after the deploy, including the worker restart banner and subsequent task receipt/success lines.
+   - Elastic Beanstalk currently reports =Ready / Yellow / Warning=, but the visible warning predates this cleanup and the public health checks plus worker log ingestion both verified correctly during this step.
+
+**** 1.5.2 Visible feedback/support path while frontend monitoring is deferred
+
+1. Add or confirm a visible feedback/support path in the signed-in product while frontend-specific monitoring is deferred.
 
 *** 1.6 Legal / trust basics
 

@@ -22,6 +22,9 @@ export function Layout({
             <Link to="/upload" className="nav-link">
               Upload
             </Link>
+            <a href="mailto:support@languagebreakdown.com" className="nav-link">
+              Email support
+            </a>
             <LogoutButton />
           </nav>
         </div>

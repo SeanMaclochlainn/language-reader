@@ -312,7 +312,7 @@ Execution sequence:
    - Confirmed CloudWatch log group =/aws/elasticbeanstalk/language-reader-backend-prod/var/log/worker.log= still receives worker events after the deploy, including the worker restart banner and subsequent task receipt/success lines.
    - Elastic Beanstalk currently reports =Ready / Yellow / Warning=, but the visible warning predates this cleanup and the public health checks plus worker log ingestion both verified correctly during this step.
 
-**** 1.5.2 Visible feedback/support path while frontend monitoring is deferred
+**** +1.5.2 Visible feedback/support path while frontend monitoring is deferred+
 
 1. Add or confirm a visible feedback/support path in the signed-in product while frontend-specific monitoring is deferred.
 

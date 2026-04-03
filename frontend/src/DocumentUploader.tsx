@@ -33,7 +33,7 @@ const DocumentUploader = (): JSX.Element => {
 
   return (
     <div className="document-uploader-container">
-      <Link to="/" className="back-link">
+      <Link to="/documents" className="back-link">
         <FaArrowLeft /> Back to Documents
       </Link>
       <h1>Upload New Document</h1>

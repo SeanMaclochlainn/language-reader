@@ -10,7 +10,7 @@ test("documents are listed after login", async ({ page }) => {
 test("user can retry a failed explanation", async ({ page }) => {
   await loginByApi(page);
 
-  await page.goto("/");
+  await page.goto("/documents");
   await page
     .getByRole("link", { name: "Document with failed explanation" })
     .click();

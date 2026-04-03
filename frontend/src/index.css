@@ -13,6 +13,11 @@
   --color-primary: #1976d2;
   --color-primary-hover: #1565c0;
   --color-primary-ring: rgba(25, 118, 210, 0.15);
+  --color-accent-warm: #9f5a1f;
+  --color-accent-warm-soft: #f4b36f;
+  --color-panel-dark: #17212b;
+  --color-panel-dark-text: #f8fbff;
+  --color-panel-dark-text-muted: rgba(248, 251, 255, 0.75);
   --color-danger: #d32f2f;
   --color-danger-hover: #b71c1c;
   --error-bg: #f8d7da;

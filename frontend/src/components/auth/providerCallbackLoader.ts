@@ -14,7 +14,7 @@ export async function providerCallbackLoader({
     signal: request.signal,
   });
   if (result.response.status === 200 && result.data?.meta.is_authenticated) {
-    return redirect("/");
+    return redirect("/documents");
   }
 
   return { message: "We couldn't complete sign-in. Please try again." };

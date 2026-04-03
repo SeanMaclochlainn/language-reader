@@ -12,11 +12,11 @@ export function Layout({
     <div className="layout">
       <header className="layout-header">
         <div className="header-content">
-          <Link to="/">
+          <Link to="/documents">
             <h1>Language Reader</h1>
           </Link>
           <nav className="header-nav">
-            <Link to="/" className="nav-link">
+            <Link to="/documents" className="nav-link">
               Documents
             </Link>
             <Link to="/upload" className="nav-link">

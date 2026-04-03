@@ -22,7 +22,7 @@ function renderProviderCallback(initialEntry: string) {
         hydrateFallbackElement: <ProviderCallbackPending />,
         element: <ProviderCallback />,
       },
-      { path: "/", element: <div>Home</div> },
+      { path: "/documents", element: <div>Documents</div> },
     ],
     { initialEntries: [initialEntry] },
   );
@@ -35,7 +35,7 @@ describe("ProviderCallback", () => {
     mockGetSession.mockReset();
   });
 
-  it("redirects home when the callback resolves to an authenticated session", async () => {
+  it("redirects to documents when the callback resolves to an authenticated session", async () => {
     mockGetSession.mockResolvedValue({
       data: makeAuthenticatedResponse(),
       error: undefined,
@@ -46,7 +46,7 @@ describe("ProviderCallback", () => {
     renderProviderCallback("/auth/provider/callback");
 
     await waitFor(() => {
-      expect(screen.getByText("Home")).toBeInTheDocument();
+      expect(screen.getByText("Documents")).toBeInTheDocument();
     });
   });
 

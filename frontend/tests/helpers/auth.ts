@@ -25,6 +25,6 @@ export async function loginByApi(page: Page): Promise<void> {
 
   expect(response.ok()).toBeTruthy();
 
-  await page.goto("/");
-  await expect(page).toHaveURL("/");
+  await page.goto("/documents");
+  await expect(page).toHaveURL("/documents");
 }

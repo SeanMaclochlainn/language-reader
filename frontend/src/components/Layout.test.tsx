@@ -20,7 +20,7 @@ describe("Layout", () => {
         <MemoryRouter initialEntries={["/document/123"]}>
           <Routes>
             <Route
-              path="/"
+              path="/documents"
               element={
                 <Layout>
                   <div>Documents Page</div>

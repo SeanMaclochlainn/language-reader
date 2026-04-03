@@ -9,6 +9,7 @@ import {
 import DocumentList from "./DocumentList";
 import DocumentDetail from "./DocumentDetail";
 import DocumentUploader from "./DocumentUploader";
+import { LandingPage } from "./LandingPage";
 import { LoginPage } from "./components/auth/LoginPage";
 import {
   ProviderCallback,
@@ -27,6 +28,7 @@ const router = createBrowserRouter(
         </div>
       }
     >
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route
         path="/auth/provider/callback"
@@ -35,7 +37,7 @@ const router = createBrowserRouter(
         element={<ProviderCallback />}
       />
       <Route
-        path="/"
+        path="/documents"
         element={
           <Layout>
             <DocumentList />

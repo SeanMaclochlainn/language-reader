@@ -103,7 +103,7 @@ const DocumentDetail = (): JSX.Element => {
   return (
     <div className="document-detail-page">
       <div className="document-header">
-        <Link to="/" className="back-link">
+        <Link to="/documents" className="back-link">
           <FaArrowLeft /> Back to Documents
         </Link>
         <h1>{document.title}</h1>

@@ -316,12 +316,6 @@ Execution sequence:
 
 1. Add or confirm a visible feedback/support path in the signed-in product while frontend-specific monitoring is deferred.
 
-*** 1.6 Legal / trust basics
-
-1. Publish a public privacy policy page that covers the data collected by the product and the Google sign-in flow.
-2. Publish a public terms of service page for the early-access product.
-3. Link both pages from the public site/auth surface and use the public URLs in the Google OAuth app configuration.
-
 ** Milestone 2: First users (before deep feature work)
 
 Goal: get real usage and feedback with minimal scope.
@@ -342,6 +336,14 @@ Goal: get real usage and feedback with minimal scope.
 - After the first week of real async production usage, review host headroom and async health using the logs and alarms, then resize the instance if web and worker contention shows up.
 - Fix the top 5 friction points.
 - Repeat.
+
+*** 2.3 Legal / trust basics
+
+Do this before broader public launch or when Google OAuth production requirements stop tolerating the current testing setup.
+
+1. Publish a public privacy policy page that covers the data collected by the product and the Google sign-in flow.
+2. Publish a public terms of service page for the early-access product.
+3. Link both pages from the public site/auth surface and use the public URLs in the Google OAuth app configuration.
 
 
 ** Milestone 3: Monetization scaffolding (pull-based)

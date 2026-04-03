@@ -64,6 +64,9 @@ const DocumentDetail = (): JSX.Element => {
     RetryExplanationMutationVariables
   >(RetryExplanationDocument);
   const [selectedPromptId, setSelectedPromptId] = useState<string>("");
+  const [expandedPromptIds, setExpandedPromptIds] = useState<
+    Record<string, boolean>
+  >({});
 
   if ((documentsLoading && !documentsData) || (promptsLoading && !promptsData))
     return <p>Loading…</p>;
@@ -98,6 +101,10 @@ const DocumentDetail = (): JSX.Element => {
         promptId: selectedPromptId,
       },
     });
+  };
+
+  const togglePromptVisibility = (id: string) => {
+    setExpandedPromptIds((current) => ({ ...current, [id]: !current[id] }));
   };
 
   return (
@@ -172,7 +179,31 @@ const DocumentDetail = (): JSX.Element => {
                   <h4>Explanations:</h4>
                   {completedExplanations.map((explanation) => (
                     <div key={explanation.id} className="explanation-box">
-                      {explanation.content && parse(explanation.content)}
+                      <div className="explanation-prompt">
+                        <p className="explanation-prompt-label">Prompt</p>
+                        <p className="explanation-prompt-title">
+                          {explanation.prompt.title}
+                        </p>
+                        <button
+                          type="button"
+                          className="prompt-toggle-button"
+                          onClick={() => togglePromptVisibility(explanation.id)}
+                        >
+                          {expandedPromptIds[explanation.id]
+                            ? "Hide full text"
+                            : "View full text"}
+                        </button>
+                      </div>
+                      {expandedPromptIds[explanation.id] && (
+                        <p className="explanation-prompt-text">
+                          {explanation.prompt.text}
+                        </p>
+                      )}
+                      {explanation.content && (
+                        <div className="explanation-content">
+                          {parse(explanation.content)}
+                        </div>
+                      )}
                       <button
                         onClick={() =>
                           deleteExplanation({

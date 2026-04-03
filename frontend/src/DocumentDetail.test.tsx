@@ -315,4 +315,43 @@ describe("DocumentDetail", () => {
 
     expect(screen.getByText("Explanations:")).toBeInTheDocument();
   });
+
+  test("shows prompt title and toggles the full prompt text for a completed explanation", async () => {
+    const fullPromptText =
+      /Explain the grammar and preserve line breaks\.\s*Use concise bullets\./;
+
+    setUseQueryMock({
+      documents: createMockDocumentsData("Line 1", [
+        {
+          id: "0b7ef975-9024-4fbd-8f08-074cdc8759ae",
+          content: "This is the completed explanation",
+          startPosition: 1,
+          endPosition: 6,
+          status: ExplanationStatus.Completed,
+          prompt: {
+            id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+            title: "Explanation Prompt",
+            text: "Explain the grammar and preserve line breaks.\nUse concise bullets.",
+          },
+        },
+      ]),
+      prompts: createMockPromptsData(),
+    });
+
+    const user = userEvent.setup();
+
+    renderDocumentDetail();
+
+    expect(screen.getByText("Prompt")).toBeInTheDocument();
+    expect(screen.getByText("Explanation Prompt")).toBeInTheDocument();
+    expect(screen.queryByText(fullPromptText)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "View full text" }));
+
+    expect(screen.getByText(fullPromptText)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Hide full text" }));
+
+    expect(screen.queryByText(fullPromptText)).not.toBeInTheDocument();
+  });
 });

@@ -10,6 +10,11 @@ query GetDocuments {
           content
           startPosition
           endPosition
+          prompt {
+            id
+            title
+            text
+          }
           status
         }
       }

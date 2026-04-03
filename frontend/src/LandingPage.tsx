@@ -47,7 +47,7 @@ export function LandingPage(): JSX.Element {
               </p>
             </div>
 
-            <div className="landing-preview" aria-hidden="true">
+            <div className="landing-preview">
               <div className="landing-preview-frame">
                 <div className="landing-preview-toolbar">
                   <span />

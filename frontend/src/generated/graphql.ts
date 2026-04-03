@@ -187,6 +187,12 @@ export type GetDocumentsQuery = {
           startPosition: number;
           endPosition: number;
           status: ExplanationStatus;
+          prompt: {
+            __typename?: "Prompt";
+            id: string;
+            title: string;
+            text: string;
+          };
         }>;
       };
     }>;
@@ -574,6 +580,30 @@ export const GetDocumentsDocument = {
                                     name: {
                                       kind: "Name",
                                       value: "endPosition",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "prompt" },
+                                    selectionSet: {
+                                      kind: "SelectionSet",
+                                      selections: [
+                                        {
+                                          kind: "Field",
+                                          name: { kind: "Name", value: "id" },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "title",
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: { kind: "Name", value: "text" },
+                                        },
+                                      ],
                                     },
                                   },
                                   {

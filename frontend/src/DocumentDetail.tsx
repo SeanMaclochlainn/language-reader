@@ -22,6 +22,7 @@ import {
   type RetryExplanationMutationVariables,
 } from "./generated/graphql";
 import { assert } from "./utils";
+import "./styles/delete-icon-button.css";
 import "./styles/navigation.css";
 import "./DocumentDetail.css";
 
@@ -217,7 +218,7 @@ const DocumentDetail = (): JSX.Element => {
                             refetchQueries: [{ query: GetDocumentsDocument }],
                           })
                         }
-                        className="delete-explanation-button"
+                        className="delete-icon-button delete-explanation-button"
                         title="Delete explanation"
                       >
                         <FaTrashAlt size={14} />

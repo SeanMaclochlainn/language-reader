@@ -11,6 +11,7 @@ import {
   type DeleteDocumentMutationVariables,
 } from "./generated/graphql";
 import { assert } from "./utils";
+import "./styles/delete-icon-button.css";
 import "./DocumentList.css";
 
 const DocumentList = (): JSX.Element => {
@@ -48,7 +49,7 @@ const DocumentList = (): JSX.Element => {
             </p>
           </Link>
           <button
-            className="delete-document-icon"
+            className="delete-icon-button delete-document-icon"
             onClick={(e) => {
               e.preventDefault();
               handleDelete(doc.id);

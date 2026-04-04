@@ -39,7 +39,7 @@
 
 .document-toolbar h1 {
   margin: 0;
-  color: #333;
+  color: var(--color-text);
   line-height: 1.1;
 }
 
@@ -51,7 +51,7 @@
 .prompt-selector select {
   flex: 0 1 360px;
   padding: var(--space-2);
-  border: 1px solid #ddd;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   font-size: var(--font-size-sm);
   min-width: 0;
@@ -60,10 +60,10 @@
 }
 
 .document-content {
-  background-color: #f9f9f9;
+  background-color: var(--color-surface-muted);
   padding: var(--space-5);
   border-radius: var(--radius-md);
-  border: 1px solid #ddd;
+  border: 1px solid var(--color-border);
 }
 
 .line-container {
@@ -88,8 +88,8 @@
   flex: 1;
   margin: 0;
   padding: 10px;
-  background-color: white;
-  border: 1px solid #ddd;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   font-size: 1rem;
   line-height: 1.5;
@@ -98,7 +98,7 @@
 .explain-button {
   padding: var(--space-2) var(--space-4);
   background-color: #28a745;
-  color: white;
+  color: var(--color-surface);
   border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -121,13 +121,13 @@
 
 .explanations-container h4 {
   margin-bottom: 10px;
-  color: #333;
+  color: var(--color-text);
   font-size: 1rem;
 }
 
 .explanation-box {
-  background-color: white;
-  border: 1px solid #ddd;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: 15px;
   padding-right: 48px;
@@ -150,7 +150,7 @@
 
 .explanation-prompt-title {
   margin: 0 0 6px;
-  color: #333;
+  color: var(--color-text);
   font-size: var(--font-size-sm);
   font-weight: 500;
 }
@@ -176,9 +176,9 @@
 .explanation-prompt-text {
   margin: 0 0 15px;
   padding: 10px var(--space-3);
-  background-color: #f6f8fa;
+  background-color: var(--color-surface-muted);
   border-radius: var(--radius-sm);
-  color: #333;
+  color: var(--color-text);
   white-space: pre-wrap;
   font-size: var(--font-size-sm);
 }
@@ -217,7 +217,7 @@
 .retry-button {
   padding: var(--space-1) var(--space-3);
   background-color: var(--color-danger);
-  color: white;
+  color: var(--color-surface);
   border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;

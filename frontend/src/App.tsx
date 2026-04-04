@@ -44,12 +44,7 @@ const router = createBrowserRouter(
           </Layout>
         }
       />
-      <Route
-        path="/document/:id"
-        element={
-          <DocumentDetail />
-        }
-      />
+      <Route path="/document/:id" element={<DocumentDetail />} />
       <Route
         path="/upload"
         element={

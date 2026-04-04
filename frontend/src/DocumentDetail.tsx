@@ -22,6 +22,7 @@ import {
   type RetryExplanationMutationVariables,
 } from "./generated/graphql";
 import { assert } from "./utils";
+import "./styles/navigation.css";
 import "./DocumentDetail.css";
 
 class Line {
@@ -118,7 +119,10 @@ const DocumentDetail = (): JSX.Element => {
         </div>
 
         <div className="prompt-selector">
-          <label className="prompt-selector-label" htmlFor="document-prompt-select">
+          <label
+            className="prompt-selector-label"
+            htmlFor="document-prompt-select"
+          >
             Prompt
           </label>
           <select

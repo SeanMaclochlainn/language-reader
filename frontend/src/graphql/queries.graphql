@@ -1,23 +1,31 @@
+query GetDocument($id: ID!) {
+  document(id: $id) {
+    id
+    title
+    content
+    explanations {
+      items {
+        id
+        content
+        startPosition
+        endPosition
+        prompt {
+          id
+          title
+          text
+        }
+        status
+      }
+    }
+  }
+}
+
 query GetDocuments {
   documents {
     items {
       id
       title
       content
-      explanations {
-        items {
-          id
-          content
-          startPosition
-          endPosition
-          prompt {
-            id
-            title
-            text
-          }
-          status
-        }
-      }
     }
   }
 }

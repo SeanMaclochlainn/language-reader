@@ -88,6 +88,36 @@ def test_documents_endpoint_excludes_documents_created_by_other_users(db: None, 
     assert res.data["documents"]["items"] == [{"id": str(doc.uuid)}]
 
 
+def test_document_endpoint_returns_requested_document_for_signed_in_user(
+    db: None, user: User
+) -> None:
+    """When we call the document endpoint then the requested signed-in user's document should be returned."""
+    doc = Document.objects.create(
+        title="Sample document",
+        content="some content",
+        created_by=user,
+    )
+
+    query = f"""
+    {{
+      document(id: "{doc.uuid}") {{
+        id
+        title
+        content
+      }}
+    }}
+    """
+
+    assert (res := execute_graphql(query, user=user)).errors is None
+    assert res.data == {
+        "document": {
+            "id": str(doc.uuid),
+            "title": "Sample document",
+            "content": "some content",
+        }
+    }
+
+
 def test_create_document(db: None, user: User) -> None:
     """When we call the createDocument mutation then a document should be created."""
     mutation = """

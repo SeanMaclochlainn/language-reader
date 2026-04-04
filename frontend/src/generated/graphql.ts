@@ -109,8 +109,13 @@ export type PromptList = {
 
 export type Query = {
   __typename?: "Query";
+  document: Document;
   documents: DocumentList;
   prompts: PromptList;
+};
+
+export type QueryDocumentArgs = {
+  id: Scalars["ID"]["input"];
 };
 
 export type CreateDocumentMutationVariables = Exact<{
@@ -167,6 +172,37 @@ export type RetryExplanationMutation = {
   retryExplanation: boolean;
 };
 
+export type GetDocumentQueryVariables = Exact<{
+  id: Scalars["ID"]["input"];
+}>;
+
+export type GetDocumentQuery = {
+  __typename?: "Query";
+  document: {
+    __typename?: "Document";
+    id: string;
+    title: string;
+    content: string;
+    explanations: {
+      __typename?: "ExplanationList";
+      items: Array<{
+        __typename?: "Explanation";
+        id: string;
+        content?: string | null;
+        startPosition: number;
+        endPosition: number;
+        status: ExplanationStatus;
+        prompt: {
+          __typename?: "Prompt";
+          id: string;
+          title: string;
+          text: string;
+        };
+      }>;
+    };
+  };
+};
+
 export type GetDocumentsQueryVariables = Exact<{ [key: string]: never }>;
 
 export type GetDocumentsQuery = {
@@ -178,23 +214,6 @@ export type GetDocumentsQuery = {
       id: string;
       title: string;
       content: string;
-      explanations: {
-        __typename?: "ExplanationList";
-        items: Array<{
-          __typename?: "Explanation";
-          id: string;
-          content?: string | null;
-          startPosition: number;
-          endPosition: number;
-          status: ExplanationStatus;
-          prompt: {
-            __typename?: "Prompt";
-            id: string;
-            title: string;
-            text: string;
-          };
-        }>;
-      };
     }>;
   };
 };
@@ -520,6 +539,112 @@ export const RetryExplanationDocument = {
   RetryExplanationMutation,
   RetryExplanationMutationVariables
 >;
+export const GetDocumentDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetDocument" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "document" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "content" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "explanations" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "items" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "content" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "startPosition" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "endPosition" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "prompt" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "id" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "title" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "text" },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "status" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetDocumentQuery, GetDocumentQueryVariables>;
 export const GetDocumentsDocument = {
   kind: "Document",
   definitions: [
@@ -547,74 +672,6 @@ export const GetDocumentsDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "content" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "explanations" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "items" },
-                              selectionSet: {
-                                kind: "SelectionSet",
-                                selections: [
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "id" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "content" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: {
-                                      kind: "Name",
-                                      value: "startPosition",
-                                    },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: {
-                                      kind: "Name",
-                                      value: "endPosition",
-                                    },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "prompt" },
-                                    selectionSet: {
-                                      kind: "SelectionSet",
-                                      selections: [
-                                        {
-                                          kind: "Field",
-                                          name: { kind: "Name", value: "id" },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: {
-                                            kind: "Name",
-                                            value: "title",
-                                          },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: { kind: "Name", value: "text" },
-                                        },
-                                      ],
-                                    },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "status" },
-                                  },
-                                ],
-                              },
-                            },
-                          ],
-                        },
                       },
                     ],
                   },

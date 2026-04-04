@@ -1,4 +1,5 @@
 type Query {
+  document(id: ID!): Document!
   documents: DocumentList!
   prompts: PromptList!
 }

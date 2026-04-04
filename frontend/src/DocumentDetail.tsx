@@ -4,14 +4,14 @@ import parse from "html-react-parser";
 import { FaTrashAlt, FaArrowLeft } from "react-icons/fa";
 import { useQuery, useMutation } from "@apollo/client/react";
 import {
-  GetDocumentsDocument,
+  GetDocumentDocument,
   GetPromptsDocument,
   ExplainSelectionDocument,
   DeleteExplanationDocument,
   RetryExplanationDocument,
   ExplanationStatus,
-  type GetDocumentsQuery,
-  type GetDocumentsQueryVariables,
+  type GetDocumentQuery,
+  type GetDocumentQueryVariables,
   type GetPromptsQuery,
   type GetPromptsQueryVariables,
   type ExplainSelectionMutation,
@@ -32,14 +32,14 @@ type TextSpan = {
 };
 
 const DocumentDetail = (): JSX.Element => {
-  const { id } = useParams<{ id: string }>();
+  const id = useParams<{ id: string }>().id!;
   const {
-    loading: documentsLoading,
-    error: documentsError,
-    data: documentsData,
-  } = useQuery<GetDocumentsQuery, GetDocumentsQueryVariables>(
-    GetDocumentsDocument,
-    { pollInterval: 2000 },
+    loading: documentLoading,
+    error: documentError,
+    data: documentData,
+  } = useQuery<GetDocumentQuery, GetDocumentQueryVariables>(
+    GetDocumentDocument,
+    { pollInterval: 2000, variables: { id } },
   );
   const {
     loading: promptsLoading,
@@ -63,17 +63,13 @@ const DocumentDetail = (): JSX.Element => {
     Record<string, boolean>
   >({});
 
-  if ((documentsLoading && !documentsData) || (promptsLoading && !promptsData))
+  if ((documentLoading && !documentData) || (promptsLoading && !promptsData))
     return <p>Loading…</p>;
-  if (documentsError) return <p>Error loading document. Please try again</p>;
+  if (documentError) return <p>Error loading document. Please try again</p>;
   if (promptsError) return <p>Error loading prompts. Please try again</p>;
-  if (!documentsData || !promptsData) {
-    throw new Error("Expected documents and prompts data to be loaded");
-  }
-
-  const document = documentsData.documents.items.find((doc) => doc.id === id);
-  if (!document) throw new Error(`Document with id ${id} not found`);
-  const promptId = selectedPromptId || promptsData.prompts.items[0].id;
+  const document = documentData!.document;
+  const prompts = promptsData!.prompts.items;
+  const promptId = selectedPromptId || prompts[0].id;
 
   const textSpans: TextSpan[] = [];
   const unitDelimiters = new Set(["。", "！", "？", ".", "!", "?", "\n"]);
@@ -122,7 +118,7 @@ const DocumentDetail = (): JSX.Element => {
             value={promptId}
             onChange={(e) => setSelectedPromptId(e.target.value)}
           >
-            {promptsData.prompts.items.map((prompt) => (
+            {prompts.map((prompt) => (
               <option key={prompt.id} value={prompt.id}>
                 {prompt.title}
               </option>
@@ -225,7 +221,12 @@ const DocumentDetail = (): JSX.Element => {
                         onClick={() =>
                           deleteExplanation({
                             variables: { id: explanation.id },
-                            refetchQueries: [{ query: GetDocumentsDocument }],
+                            refetchQueries: [
+                              {
+                                query: GetDocumentDocument,
+                                variables: { id },
+                              },
+                            ],
                           })
                         }
                         className="delete-icon-button delete-explanation-button"

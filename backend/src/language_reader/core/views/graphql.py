@@ -151,6 +151,15 @@ def generate_schema() -> GraphQLSchema:
     query = GraphQLObjectType(
         "Query",
         fields={
+            "document": GraphQLField(
+                GraphQLNonNull(GraphQLDocument),
+                args={
+                    "id": GraphQLArgument(GraphQLNonNull(GraphQLID)),
+                },
+                resolve=lambda root, info, id: serialize_document(
+                    Document.objects.for_user(info.context["user"]).get(uuid=id)
+                ),
+            ),
             "documents": GraphQLField(
                 GraphQLNonNull(
                     GraphQLObjectType(

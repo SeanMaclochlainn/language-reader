@@ -7,7 +7,7 @@ import { useQuery, useMutation } from "@apollo/client/react";
 import {
   Explanation,
   ExplanationStatus,
-  GetDocumentsDocument,
+  GetDocumentDocument,
   GetPromptsDocument,
 } from "./generated/graphql";
 
@@ -58,7 +58,7 @@ const createMockPromptsData = (
     },
   }) as unknown as ReturnType<typeof useQuery>;
 
-const createMockDocumentsData = (
+const createMockDocumentData = (
   content: string,
   explanations: Explanation[] = [],
 ) =>
@@ -66,15 +66,11 @@ const createMockDocumentsData = (
     loading: false,
     error: undefined,
     data: {
-      documents: {
-        items: [
-          {
-            id: "c2a14641-b5f8-4f74-ab30-278b3a206178",
-            title: "Test Document",
-            content,
-            explanations: { items: explanations },
-          },
-        ],
+      document: {
+        id: "c2a14641-b5f8-4f74-ab30-278b3a206178",
+        title: "Test Document",
+        content,
+        explanations: { items: explanations },
       },
     },
     refetch: vi.fn().mockResolvedValue({}),
@@ -88,7 +84,7 @@ function mockQueryResult(
 
 function setUseQueryMock(
   options: {
-    documents?: ReturnType<typeof useQuery>;
+    document?: ReturnType<typeof useQuery>;
     prompts?: ReturnType<typeof useQuery>;
   } = {},
 ) {
@@ -98,7 +94,7 @@ function setUseQueryMock(
     data: undefined,
   });
   vi.mocked(useQuery).mockImplementation((query: unknown) => {
-    if (query === GetDocumentsDocument) return options.documents ?? defaultRes;
+    if (query === GetDocumentDocument) return options.document ?? defaultRes;
     if (query === GetPromptsDocument) return options.prompts ?? defaultRes;
     return defaultRes;
   });
@@ -134,9 +130,9 @@ describe("DocumentDetail", () => {
     expect(screen.getByText("Loading…")).toBeInTheDocument();
   });
 
-  test('shows "Loading…" when documents are being loaded', () => {
+  test('shows "Loading…" when the document is being loaded', () => {
     setUseQueryMock({
-      documents: mockQueryResult({
+      document: mockQueryResult({
         loading: true,
         error: undefined,
         data: undefined,
@@ -150,19 +146,15 @@ describe("DocumentDetail", () => {
 
   test("shows content during polling when data already exists", () => {
     setUseQueryMock({
-      documents: mockQueryResult({
+      document: mockQueryResult({
         loading: true,
         error: undefined,
         data: {
-          documents: {
-            items: [
-              {
-                id: "c2a14641-b5f8-4f74-ab30-278b3a206178",
-                title: "Test Document",
-                content: "Line 1",
-                explanations: { items: [] },
-              },
-            ],
+          document: {
+            id: "c2a14641-b5f8-4f74-ab30-278b3a206178",
+            title: "Test Document",
+            content: "Line 1",
+            explanations: { items: [] },
           },
         },
       }),
@@ -177,7 +169,7 @@ describe("DocumentDetail", () => {
 
   test("renders explain buttons for each line", () => {
     setUseQueryMock({
-      documents: createMockDocumentsData("Line 1\nLine 2"),
+      document: createMockDocumentData("Line 1\nLine 2"),
       prompts: createMockPromptsData("0d59f895-c267-46b3-8d79-7fb86e0253f1"),
     });
 
@@ -188,7 +180,7 @@ describe("DocumentDetail", () => {
 
   test("calls explain mutation with start and end of line as arguments", async () => {
     setUseQueryMock({
-      documents: createMockDocumentsData("Line 1\nLine 2\nLine 3"),
+      document: createMockDocumentData("Line 1\nLine 2\nLine 3"),
       prompts: createMockPromptsData(),
     });
 
@@ -235,7 +227,7 @@ describe("DocumentDetail", () => {
 
   test("renders generate buttons for sentence-like spans bounded by punctuation and line breaks", () => {
     setUseQueryMock({
-      documents: createMockDocumentsData("あ。B!\nC?"),
+      document: createMockDocumentData("あ。B!\nC?"),
       prompts: createMockPromptsData(),
     });
 
@@ -246,7 +238,7 @@ describe("DocumentDetail", () => {
 
   test("renders generate buttons for text containing consecutive delimiters", () => {
     setUseQueryMock({
-      documents: createMockDocumentsData("Hello!!\n\nWhat?"),
+      document: createMockDocumentData("Hello!!\n\nWhat?"),
       prompts: createMockPromptsData(),
     });
 
@@ -260,7 +252,7 @@ describe("DocumentDetail", () => {
 
   test("When an explanation is generating, the button should display 'Generating...' and be disabled", () => {
     setUseQueryMock({
-      documents: createMockDocumentsData("Line 1", [
+      document: createMockDocumentData("Line 1", [
         {
           id: "c2a14641-b5f8-4f74-ab30-278b3a206178",
           content: null,
@@ -286,7 +278,7 @@ describe("DocumentDetail", () => {
 
   test("displays error message and retry button for failed explanation", () => {
     setUseQueryMock({
-      documents: createMockDocumentsData("Line 1", [
+      document: createMockDocumentData("Line 1", [
         {
           id: "b3d8a7c1-5e2f-4d6a-9c0b-1f3e5d7a9b2c",
           content: null,
@@ -313,7 +305,7 @@ describe("DocumentDetail", () => {
 
   test("displays completed explanation and shows normal button state", () => {
     setUseQueryMock({
-      documents: createMockDocumentsData("Line 1", [
+      document: createMockDocumentData("Line 1", [
         {
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759ad",
           content: "This is the completed explanation",
@@ -344,7 +336,7 @@ describe("DocumentDetail", () => {
       /Explain the grammar and preserve line breaks\.\s*Use concise bullets\./;
 
     setUseQueryMock({
-      documents: createMockDocumentsData("Line 1", [
+      document: createMockDocumentData("Line 1", [
         {
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759ae",
           content: "This is the completed explanation",

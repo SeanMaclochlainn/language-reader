@@ -195,27 +195,11 @@
   position: absolute;
   top: 10px;
   right: 10px;
-  background-color: transparent;
-  color: #999;
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: 6px 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   opacity: 0;
-  transition:
-    opacity 0.2s,
-    color 0.2s;
 }
 
 .explanation-box:hover .delete-explanation-button {
   opacity: 1;
-}
-
-.delete-explanation-button:hover {
-  color: var(--color-danger);
 }
 
 .explanation-error {

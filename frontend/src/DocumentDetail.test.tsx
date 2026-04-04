@@ -233,6 +233,31 @@ describe("DocumentDetail", () => {
     });
   });
 
+  test("renders generate buttons for sentence-like spans bounded by punctuation and line breaks", () => {
+    setUseQueryMock({
+      documents: createMockDocumentsData("あ。B!\nC?"),
+      prompts: createMockPromptsData(),
+    });
+
+    renderDocumentDetail();
+
+    expect(screen.getAllByRole("button", { name: "Generate" })).toHaveLength(3);
+  });
+
+  test("renders generate buttons for text containing consecutive delimiters", () => {
+    setUseQueryMock({
+      documents: createMockDocumentsData("Hello!!\n\nWhat?"),
+      prompts: createMockPromptsData(),
+    });
+
+    renderDocumentDetail();
+
+    expect(screen.getAllByRole("button", { name: "Generate" })).toHaveLength(3);
+    expect(screen.getByText("Hello!")).toBeInTheDocument();
+    expect(screen.getByText("!")).toBeInTheDocument();
+    expect(screen.getByText("What?")).toBeInTheDocument();
+  });
+
   test("When an explanation is generating, the button should display 'Generating...' and be disabled", () => {
     setUseQueryMock({
       documents: createMockDocumentsData("Line 1", [

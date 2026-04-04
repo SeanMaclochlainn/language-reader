@@ -114,21 +114,24 @@ const DocumentDetail = (): JSX.Element => {
           <FaArrowLeft /> Back to Documents
         </Link>
         <h1>{document.title}</h1>
+      </div>
 
+      <div className="document-toolbar">
         <div className="prompt-selector">
-          <label>
-            Select Prompt:
-            <select
-              value={selectedPromptId}
-              onChange={(e) => setSelectedPromptId(e.target.value)}
-            >
-              {promptsData.prompts.items.map((prompt) => (
-                <option key={prompt.id} value={prompt.id}>
-                  {prompt.title}
-                </option>
-              ))}
-            </select>
+          <label className="prompt-selector-label" htmlFor="document-prompt-select">
+            Prompt
           </label>
+          <select
+            id="document-prompt-select"
+            value={selectedPromptId}
+            onChange={(e) => setSelectedPromptId(e.target.value)}
+          >
+            {promptsData.prompts.items.map((prompt) => (
+              <option key={prompt.id} value={prompt.id}>
+                {prompt.title}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -156,7 +159,7 @@ const DocumentDetail = (): JSX.Element => {
                   onClick={() => handleExplain(line)}
                   disabled={hasPendingExplanation}
                 >
-                  {hasPendingExplanation ? "Generating..." : "Explain"}
+                  {hasPendingExplanation ? "Generating..." : "Generate"}
                 </button>
               </div>
               {failedExplanation && (
@@ -190,8 +193,8 @@ const DocumentDetail = (): JSX.Element => {
                           onClick={() => togglePromptVisibility(explanation.id)}
                         >
                           {expandedPromptIds[explanation.id]
-                            ? "Hide full text"
-                            : "View full text"}
+                            ? "Hide prompt"
+                            : "Show prompt"}
                         </button>
                       </div>
                       {expandedPromptIds[explanation.id] && (

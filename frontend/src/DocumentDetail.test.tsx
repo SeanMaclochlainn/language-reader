@@ -183,7 +183,7 @@ describe("DocumentDetail", () => {
 
     renderDocumentDetail();
 
-    expect(screen.getAllByRole("button", { name: "Explain" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Generate" })).toHaveLength(2);
   });
 
   test("calls explain mutation with start and end of line as arguments", async () => {
@@ -202,7 +202,7 @@ describe("DocumentDetail", () => {
 
     renderDocumentDetail();
 
-    const explainButtons = screen.getAllByRole("button", { name: "Explain" });
+    const explainButtons = screen.getAllByRole("button", { name: "Generate" });
     await user.click(explainButtons[0]);
     await user.click(explainButtons[1]);
     await user.click(explainButtons[2]);
@@ -311,7 +311,7 @@ describe("DocumentDetail", () => {
       screen.getByText("This is the completed explanation"),
     ).toBeInTheDocument();
 
-    expect(screen.getByRole("button", { name: "Explain" })).not.toBeDisabled();
+    expect(screen.getByRole("button", { name: "Generate" })).not.toBeDisabled();
 
     expect(screen.getByText("Explanations:")).toBeInTheDocument();
   });
@@ -342,15 +342,15 @@ describe("DocumentDetail", () => {
 
     renderDocumentDetail();
 
-    expect(screen.getByText("Prompt")).toBeInTheDocument();
+    expect(screen.getAllByText("Prompt")).toHaveLength(2);
     expect(screen.getByText("Explanation Prompt")).toBeInTheDocument();
     expect(screen.queryByText(fullPromptText)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "View full text" }));
+    await user.click(screen.getByRole("button", { name: "Show prompt" }));
 
     expect(screen.getByText(fullPromptText)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Hide full text" }));
+    await user.click(screen.getByRole("button", { name: "Hide prompt" }));
 
     expect(screen.queryByText(fullPromptText)).not.toBeInTheDocument();
   });

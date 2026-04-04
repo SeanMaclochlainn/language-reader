@@ -1,12 +1,12 @@
 .document-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 20px;
+  gap: var(--space-5);
 }
 
 .document-item {
   border: 1px solid #ddd;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 15px;
   background-color: #f9f9f9;
   transition: box-shadow 0.2s;
@@ -41,7 +41,7 @@
   background-color: transparent;
   color: #999;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   padding: 6px 8px;
   cursor: pointer;
   display: flex;

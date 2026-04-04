@@ -21,22 +21,15 @@ import {
   type RetryExplanationMutation,
   type RetryExplanationMutationVariables,
 } from "./generated/graphql";
-import { assert } from "./utils";
 import "./styles/delete-icon-button.css";
 import "./styles/navigation.css";
 import "./DocumentDetail.css";
 
-class Line {
-  constructor(
-    public text: string,
-    public start: number,
-    public end: number,
-  ) {}
-
-  get lineKey(): string {
-    return `${this.start}-${this.end}`;
-  }
-}
+type TextSpan = {
+  start: number;
+  end: number;
+  text: string;
+};
 
 const DocumentDetail = (): JSX.Element => {
   const { id } = useParams<{ id: string }>();
@@ -74,40 +67,38 @@ const DocumentDetail = (): JSX.Element => {
     return <p>Loading…</p>;
   if (documentsError) return <p>Error loading document. Please try again</p>;
   if (promptsError) return <p>Error loading prompts. Please try again</p>;
-  assert(documentsData);
-  assert(promptsData);
+  if (!documentsData || !promptsData) {
+    throw new Error("Expected documents and prompts data to be loaded");
+  }
 
   const document = documentsData.documents.items.find((doc) => doc.id === id);
   if (!document) throw new Error(`Document with id ${id} not found`);
+  const promptId = selectedPromptId || promptsData.prompts.items[0].id;
 
-  if (!selectedPromptId && promptsData.prompts.items.length > 0) {
-    setSelectedPromptId(promptsData.prompts.items[0].id);
+  const textSpans: TextSpan[] = [];
+  const unitDelimiters = new Set(["。", "！", "？", ".", "!", "?", "\n"]);
+  let unitStartOffset = 0;
+
+  for (let i = 0; i < document.content.length; i += 1) {
+    const character = document.content[i];
+    if (!unitDelimiters.has(character)) continue;
+
+    const textEndOffset = character === "\n" ? i : i + 1;
+    const text = document.content.slice(unitStartOffset, textEndOffset);
+    if (text.length > 0) {
+      const start = unitStartOffset + 1;
+      const end = textEndOffset;
+      textSpans.push({ text, start, end });
+    }
+    unitStartOffset = i + 1;
   }
 
-  const getLines = (content: string): Line[] => {
-    let currentPosition = 1;
-    return content.split("\n").map((lineText) => {
-      const start = currentPosition;
-      const end = start + lineText.length - 1;
-      currentPosition = end + "\n".length + 1;
-      return new Line(lineText, start, end);
-    });
-  };
-
-  const handleExplain = async (line: Line) => {
-    await explainDocument({
-      variables: {
-        documentId: document.id,
-        startPosition: line.start,
-        endPosition: line.end,
-        promptId: selectedPromptId,
-      },
-    });
-  };
-
-  const togglePromptVisibility = (id: string) => {
-    setExpandedPromptIds((current) => ({ ...current, [id]: !current[id] }));
-  };
+  const remainingText = document.content.slice(unitStartOffset);
+  if (remainingText.length > 0) {
+    const start = unitStartOffset + 1;
+    const end = document.content.length;
+    textSpans.push({ text: remainingText, start, end });
+  }
 
   return (
     <div className="document-detail-page">
@@ -128,7 +119,7 @@ const DocumentDetail = (): JSX.Element => {
           </label>
           <select
             id="document-prompt-select"
-            value={selectedPromptId}
+            value={promptId}
             onChange={(e) => setSelectedPromptId(e.target.value)}
           >
             {promptsData.prompts.items.map((prompt) => (
@@ -141,9 +132,11 @@ const DocumentDetail = (): JSX.Element => {
       </div>
 
       <div className="document-content">
-        {getLines(document.content).map((line, index) => {
+        {textSpans.map((textSpan) => {
           const explanations = document.explanations.items.filter(
-            (e) => e.startPosition === line.start && e.endPosition === line.end,
+            (e) =>
+              e.startPosition === textSpan.start &&
+              e.endPosition === textSpan.end,
           );
           const completedExplanations = explanations.filter(
             (e) => e.status === ExplanationStatus.Completed,
@@ -156,12 +149,24 @@ const DocumentDetail = (): JSX.Element => {
           );
 
           return (
-            <div key={index} className="line-container">
+            <div
+              key={`${textSpan.start}-${textSpan.end}`}
+              className="line-container"
+            >
               <div className="line-content">
-                <p className="line-text">{line.text}</p>
+                <p className="line-text">{textSpan.text}</p>
                 <button
                   className="explain-button"
-                  onClick={() => handleExplain(line)}
+                  onClick={() =>
+                    explainDocument({
+                      variables: {
+                        documentId: document.id,
+                        startPosition: textSpan.start,
+                        endPosition: textSpan.end,
+                        promptId,
+                      },
+                    })
+                  }
                   disabled={hasPendingExplanation}
                 >
                   {hasPendingExplanation ? "Generating..." : "Generate"}
@@ -194,7 +199,12 @@ const DocumentDetail = (): JSX.Element => {
                         <button
                           type="button"
                           className="prompt-toggle-button"
-                          onClick={() => togglePromptVisibility(explanation.id)}
+                          onClick={() =>
+                            setExpandedPromptIds((current) => ({
+                              ...current,
+                              [explanation.id]: !current[explanation.id],
+                            }))
+                          }
                         >
                           {expandedPromptIds[explanation.id]
                             ? "Hide prompt"

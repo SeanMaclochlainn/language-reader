@@ -2,6 +2,7 @@ import { useState, type JSX } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
 import { useMutation } from "@apollo/client/react";
+import "./styles/navigation.css";
 import "./DocumentUploader.css";
 import {
   GetDocumentsDocument,

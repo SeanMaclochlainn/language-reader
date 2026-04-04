@@ -29,9 +29,7 @@ export function Layout({
           </nav>
         </div>
       </header>
-      <main className="layout-main">
-        {children}
-      </main>
+      <main className="layout-main">{children}</main>
     </div>
   );
 }

@@ -109,14 +109,14 @@ const DocumentDetail = (): JSX.Element => {
 
   return (
     <div className="document-detail-page">
-      <div className="document-header">
-        <Link to="/documents" className="back-link">
-          <FaArrowLeft /> Back to Documents
-        </Link>
-        <h1>{document.title}</h1>
-      </div>
-
       <div className="document-toolbar">
+        <div className="document-toolbar-main">
+          <Link to="/documents" className="back-link">
+            <FaArrowLeft /> Documents
+          </Link>
+          <h1>{document.title}</h1>
+        </div>
+
         <div className="prompt-selector">
           <label className="prompt-selector-label" htmlFor="document-prompt-select">
             Prompt

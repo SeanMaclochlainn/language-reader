@@ -1,7 +1,7 @@
 .document-uploader-container {
   max-width: 600px;
   margin: 0 auto;
-  padding: 20px;
+  padding: var(--space-5);
 }
 
 .form-group {
@@ -16,11 +16,11 @@
 .form-input,
 .form-textarea {
   width: 100%;
-  padding: 8px;
+  padding: var(--space-2);
 }
 
 .upload-button {
-  padding: 10px 20px;
+  padding: 10px var(--space-5);
   background-color: #007bff;
   color: white;
   border: none;

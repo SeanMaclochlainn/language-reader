@@ -7,7 +7,7 @@
 .layout-header {
   background: #f8f9fa;
   border-bottom: 1px solid #dee2e6;
-  padding: 0 20px;
+  padding: 0 var(--space-5);
 }
 
 .header-content {
@@ -28,15 +28,15 @@
 .header-nav {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: var(--space-5);
 }
 
 .nav-link {
   text-decoration: none;
   color: #666;
   font-weight: 500;
-  padding: 8px 16px;
-  border-radius: 4px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
   transition: background-color 0.2s;
 }
 
@@ -47,7 +47,7 @@
 
 .layout-main {
   flex: 1;
-  padding: 20px;
+  padding: var(--space-5);
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;

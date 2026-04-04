@@ -1,5 +1,5 @@
 .document-detail-page {
-  padding: 20px;
+  padding: var(--space-5);
   margin: 0 auto;
 }
 
@@ -10,10 +10,10 @@
 .back-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   color: #007bff;
   text-decoration: none;
-  margin-bottom: 20px;
+  margin-bottom: var(--space-5);
 }
 
 .back-link:hover {
@@ -21,12 +21,12 @@
 }
 
 .document-header h1 {
-  margin-bottom: 20px;
+  margin-bottom: var(--space-5);
   color: #333;
 }
 
 .prompt-selector {
-  margin-bottom: 20px;
+  margin-bottom: var(--space-5);
 }
 
 .prompt-selector label {
@@ -36,24 +36,24 @@
 }
 
 .prompt-selector select {
-  padding: 8px;
+  padding: var(--space-2);
   border: 1px solid #ddd;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-size: var(--font-size-sm);
   min-width: 200px;
 }
 
 .document-content {
   background-color: #f9f9f9;
-  padding: 20px;
-  border-radius: 8px;
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
   border: 1px solid #ddd;
 }
 
 .line-container {
-  margin-bottom: 20px;
+  margin-bottom: var(--space-5);
   border-bottom: 1px solid #eee;
-  padding-bottom: 20px;
+  padding-bottom: var(--space-5);
 }
 
 .line-container:last-child {
@@ -74,17 +74,17 @@
   padding: 10px;
   background-color: white;
   border: 1px solid #ddd;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-size: 1rem;
   line-height: 1.5;
 }
 
 .explain-button {
-  padding: 8px 16px;
+  padding: var(--space-2) var(--space-4);
   background-color: #28a745;
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: var(--font-size-sm);
   white-space: nowrap;
@@ -112,7 +112,7 @@
 .explanation-box {
   background-color: white;
   border: 1px solid #ddd;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   padding: 15px;
   padding-right: 48px;
   margin-bottom: 10px;
@@ -120,11 +120,11 @@
 }
 
 .explanation-prompt {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .explanation-prompt-label {
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-1);
   color: var(--color-text-muted);
   font-size: 0.75rem;
   font-weight: 600;
@@ -143,7 +143,7 @@
   padding: 4px 10px;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--color-text-subtle);
   cursor: pointer;
   font-size: var(--font-size-sm);
@@ -159,9 +159,9 @@
 
 .explanation-prompt-text {
   margin: 0 0 15px;
-  padding: 10px 12px;
+  padding: 10px var(--space-3);
   background-color: #f6f8fa;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   color: #333;
   white-space: pre-wrap;
   font-size: var(--font-size-sm);
@@ -182,7 +182,7 @@
   background-color: transparent;
   color: #999;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   padding: 6px 8px;
   cursor: pointer;
   display: flex;
@@ -207,7 +207,7 @@
   border: 1px solid var(--error-border);
   color: var(--error-text);
   padding: 10px 15px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   margin-top: 10px;
   display: flex;
   align-items: center;
@@ -215,11 +215,11 @@
 }
 
 .retry-button {
-  padding: 4px 12px;
+  padding: var(--space-1) var(--space-3);
   background-color: var(--color-danger);
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: 0.8125rem;
 }

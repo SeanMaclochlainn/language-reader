@@ -312,8 +312,6 @@ describe("DocumentDetail", () => {
     ).toBeInTheDocument();
 
     expect(screen.getByRole("button", { name: "Generate" })).not.toBeDisabled();
-
-    expect(screen.getByText("Explanations:")).toBeInTheDocument();
   });
 
   test("shows prompt title and toggles the full prompt text for a completed explanation", async () => {

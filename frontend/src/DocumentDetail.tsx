@@ -179,7 +179,6 @@ const DocumentDetail = (): JSX.Element => {
               )}
               {completedExplanations.length > 0 && (
                 <div className="explanations-container">
-                  <h4>Explanations:</h4>
                   {completedExplanations.map((explanation) => (
                     <div key={explanation.id} className="explanation-box">
                       <div className="explanation-prompt">

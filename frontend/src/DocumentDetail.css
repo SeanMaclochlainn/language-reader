@@ -1,10 +1,8 @@
 .document-detail-page {
   padding: var(--space-5);
   margin: 0 auto;
-}
-
-.document-header {
-  margin-bottom: 30px;
+  max-width: 1200px;
+  box-sizing: border-box;
 }
 
 .back-link {
@@ -13,29 +11,29 @@
   gap: var(--space-2);
   color: #007bff;
   text-decoration: none;
-  margin-bottom: var(--space-5);
 }
 
 .back-link:hover {
   text-decoration: underline;
 }
 
-.document-header h1 {
-  margin-bottom: var(--space-5);
-  color: #333;
-}
-
 .prompt-selector {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .document-toolbar {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
   margin-bottom: var(--space-4);
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-border);
@@ -45,17 +43,30 @@
   backdrop-filter: blur(8px);
 }
 
+.document-toolbar-main {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.document-toolbar h1 {
+  margin: 0;
+  color: #333;
+  line-height: 1.1;
+}
+
 .prompt-selector-label {
   font-weight: 600;
   color: var(--color-text);
 }
 
 .prompt-selector select {
+  flex: 0 1 360px;
   padding: var(--space-2);
   border: 1px solid #ddd;
   border-radius: var(--radius-sm);
   font-size: var(--font-size-sm);
-  min-width: min(320px, 100%);
+  min-width: 0;
   max-width: 100%;
   background-color: var(--color-surface);
 }

@@ -47,9 +47,7 @@ const router = createBrowserRouter(
       <Route
         path="/document/:id"
         element={
-          <Layout>
-            <DocumentDetail />
-          </Layout>
+          <DocumentDetail />
         }
       />
       <Route

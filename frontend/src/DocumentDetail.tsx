@@ -62,6 +62,9 @@ const DocumentDetail = (): JSX.Element => {
   const [expandedPromptIds, setExpandedPromptIds] = useState<
     Record<string, boolean>
   >({});
+  const [collapsedExplanationIds, setCollapsedExplanationIds] = useState<
+    Set<string>
+  >(new Set());
 
   if ((documentLoading && !documentData) || (promptsLoading && !promptsData))
     return <p>Loading…</p>;
@@ -185,57 +188,86 @@ const DocumentDetail = (): JSX.Element => {
               )}
               {completedExplanations.length > 0 && (
                 <div className="explanations-container">
-                  {completedExplanations.map((explanation) => (
-                    <div key={explanation.id} className="explanation-box">
-                      <div className="explanation-prompt">
-                        <p className="explanation-prompt-label">Prompt</p>
-                        <p className="explanation-prompt-title">
-                          {explanation.prompt.title}
-                        </p>
+                  {completedExplanations.map((explanation) => {
+                    const isExplanationCollapsed = collapsedExplanationIds.has(
+                      explanation.id,
+                    );
+
+                    return (
+                      <div key={explanation.id} className="explanation-box">
+                        <div className="explanation-prompt">
+                          <p className="explanation-prompt-label">Prompt</p>
+                          <p className="explanation-prompt-title">
+                            {explanation.prompt.title}
+                          </p>
+                          <div className="explanation-actions">
+                            <button
+                              type="button"
+                              className="explanation-toggle-button"
+                              onClick={() =>
+                                setExpandedPromptIds((current) => ({
+                                  ...current,
+                                  [explanation.id]: !current[explanation.id],
+                                }))
+                              }
+                            >
+                              {expandedPromptIds[explanation.id]
+                                ? "Hide prompt"
+                                : "Show prompt"}
+                            </button>
+                            {explanation.content && (
+                              <button
+                                type="button"
+                                className="explanation-toggle-button"
+                                onClick={() =>
+                                  setCollapsedExplanationIds((current) => {
+                                    const next = new Set(current);
+                                    next[
+                                      next.has(explanation.id)
+                                        ? "delete"
+                                        : "add"
+                                    ](explanation.id);
+                                    return next;
+                                  })
+                                }
+                              >
+                                {isExplanationCollapsed
+                                  ? "Show explanation"
+                                  : "Hide explanation"}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        {expandedPromptIds[explanation.id] && (
+                          <p className="explanation-prompt-text">
+                            {explanation.prompt.text}
+                          </p>
+                        )}
+                        {explanation.content && !isExplanationCollapsed && (
+                          <div className="explanation-content">
+                            {parse(explanation.content)}
+                          </div>
+                        )}
                         <button
-                          type="button"
-                          className="prompt-toggle-button"
                           onClick={() =>
-                            setExpandedPromptIds((current) => ({
-                              ...current,
-                              [explanation.id]: !current[explanation.id],
-                            }))
+                            deleteExplanation({
+                              variables: { id: explanation.id },
+                              refetchQueries: [
+                                {
+                                  query: GetDocumentDocument,
+                                  variables: { id },
+                                },
+                              ],
+                            })
                           }
+                          className="delete-icon-button delete-explanation-button"
+                          title="Delete explanation"
                         >
-                          {expandedPromptIds[explanation.id]
-                            ? "Hide prompt"
-                            : "Show prompt"}
+                          <FaTrashAlt size={14} />
                         </button>
                       </div>
-                      {expandedPromptIds[explanation.id] && (
-                        <p className="explanation-prompt-text">
-                          {explanation.prompt.text}
-                        </p>
-                      )}
-                      {explanation.content && (
-                        <div className="explanation-content">
-                          {parse(explanation.content)}
-                        </div>
-                      )}
-                      <button
-                        onClick={() =>
-                          deleteExplanation({
-                            variables: { id: explanation.id },
-                            refetchQueries: [
-                              {
-                                query: GetDocumentDocument,
-                                variables: { id },
-                              },
-                            ],
-                          })
-                        }
-                        className="delete-icon-button delete-explanation-button"
-                        title="Delete explanation"
-                      >
-                        <FaTrashAlt size={14} />
-                      </button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

@@ -273,16 +273,27 @@ class GraphQLView(APIView):
             request.data.get("operationName"),
         )
         assert not isinstance(request.user, AnonymousUser)
-        return JsonResponse(
-            {
-                "data": (
-                    graphql_sync(
-                        generate_schema(),
-                        query,
-                        variable_values=variables,
-                        operation_name=operation_name,
-                        context_value={"user": request.user},
-                    ).data
-                )
-            }
+        result = graphql_sync(
+            generate_schema(),
+            query,
+            variable_values=variables,
+            operation_name=operation_name,
+            context_value={"user": request.user},
         )
+        payload: Dict[str, Any] = {"data": result.data}
+        if result.errors:
+            if settings.DEBUG:
+                payload["errors"] = [error.formatted for error in result.errors]
+            else:
+                payload["errors"] = [
+                    {
+                        "message": "Internal error",
+                        "locations": [
+                            {"line": location.line, "column": location.column}
+                            for location in error.locations or []
+                        ],
+                        "path": error.path,
+                    }
+                    for error in result.errors
+                ]
+        return JsonResponse(payload)

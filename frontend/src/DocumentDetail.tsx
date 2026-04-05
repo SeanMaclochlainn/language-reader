@@ -59,9 +59,9 @@ const DocumentDetail = (): JSX.Element => {
     RetryExplanationMutationVariables
   >(RetryExplanationDocument);
   const [selectedPromptId, setSelectedPromptId] = useState<string>("");
-  const [expandedPromptIds, setExpandedPromptIds] = useState<
-    Record<string, boolean>
-  >({});
+  const [expandedPromptIds, setExpandedPromptIds] = useState<Set<string>>(
+    new Set(),
+  );
   const [collapsedExplanationIds, setCollapsedExplanationIds] = useState<
     Set<string>
   >(new Set());
@@ -189,6 +189,9 @@ const DocumentDetail = (): JSX.Element => {
               {completedExplanations.length > 0 && (
                 <div className="explanations-container">
                   {completedExplanations.map((explanation) => {
+                    const isPromptExpanded = expandedPromptIds.has(
+                      explanation.id,
+                    );
                     const isExplanationCollapsed = collapsedExplanationIds.has(
                       explanation.id,
                     );
@@ -205,15 +208,19 @@ const DocumentDetail = (): JSX.Element => {
                               type="button"
                               className="explanation-toggle-button"
                               onClick={() =>
-                                setExpandedPromptIds((current) => ({
-                                  ...current,
-                                  [explanation.id]: !current[explanation.id],
-                                }))
+                                setExpandedPromptIds((current) => {
+                                  const next = new Set(current);
+                                  if (next.has(explanation.id)) {
+                                    next.delete(explanation.id);
+                                  } else {
+                                    next.add(explanation.id);
+                                  }
+
+                                  return next;
+                                })
                               }
                             >
-                              {expandedPromptIds[explanation.id]
-                                ? "Hide prompt"
-                                : "Show prompt"}
+                              {isPromptExpanded ? "Hide prompt" : "Show prompt"}
                             </button>
                             {explanation.content && (
                               <button
@@ -238,7 +245,7 @@ const DocumentDetail = (): JSX.Element => {
                             )}
                           </div>
                         </div>
-                        {expandedPromptIds[explanation.id] && (
+                        {isPromptExpanded && (
                           <p className="explanation-prompt-text">
                             {explanation.prompt.text}
                           </p>

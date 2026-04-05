@@ -118,6 +118,28 @@ def test_document_endpoint_returns_requested_document_for_signed_in_user(
     }
 
 
+def test_document_endpoint_errors_for_document_created_by_other_user(db: None, user: User) -> None:
+    """When we call the document endpoint for a document created by another user, we should receive an error."""
+    other_user_document = Document.objects.create(
+        title="Other user's document",
+        content="some content",
+        created_by=User.objects.create_user(
+            username="other@example.com", email="other@example.com"
+        ),
+    )
+
+    query = f"""
+    {{
+      document(id: "{other_user_document.uuid}") {{
+        id
+      }}
+    }}
+    """
+
+    assert (res := execute_graphql(query, user=user)).errors is not None
+    assert res.data is None
+
+
 def test_create_document(db: None, user: User) -> None:
     """When we call the createDocument mutation then a document should be created."""
     mutation = """

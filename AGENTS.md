@@ -31,3 +31,7 @@
 
 ## Deployment
 - Prefer deploying to Elastic Beanstalk via [deploy.yml](.github/workflows/deploy.yml). Do not use local `eb deploy` unless the user explicitly asks for a local deployment
+
+# Accessibility
+
+Do not add accessibility improvements.

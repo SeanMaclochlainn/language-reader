@@ -59,9 +59,8 @@ const DocumentDetail = (): JSX.Element => {
     RetryExplanationMutationVariables
   >(RetryExplanationDocument);
   const [selectedPromptId, setSelectedPromptId] = useState<string>("");
-  const [expandedPromptIds, setExpandedPromptIds] = useState<Set<string>>(
-    new Set(),
-  );
+  const [expandedExplanationPromptIds, setExpandedExplanationPromptIds] =
+    useState<Set<string>>(new Set());
   const [collapsedExplanationIds, setCollapsedExplanationIds] = useState<
     Set<string>
   >(new Set());
@@ -189,7 +188,7 @@ const DocumentDetail = (): JSX.Element => {
               {completedExplanations.length > 0 && (
                 <div className="explanations-container">
                   {completedExplanations.map((explanation) => {
-                    const isPromptExpanded = expandedPromptIds.has(
+                    const isPromptExpanded = expandedExplanationPromptIds.has(
                       explanation.id,
                     );
                     const isExplanationCollapsed = collapsedExplanationIds.has(
@@ -208,7 +207,7 @@ const DocumentDetail = (): JSX.Element => {
                               type="button"
                               className="explanation-toggle-button"
                               onClick={() =>
-                                setExpandedPromptIds((current) => {
+                                setExpandedExplanationPromptIds((current) => {
                                   const next = new Set(current);
                                   if (next.has(explanation.id)) {
                                     next.delete(explanation.id);

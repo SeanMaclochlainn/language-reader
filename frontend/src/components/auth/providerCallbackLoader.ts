@@ -1,6 +1,5 @@
 import { redirect, type LoaderFunctionArgs } from "react-router-dom";
-import { allauthClient } from "../../api/allauthClient";
-import { getAllauthBrowserV1AuthSession } from "../../generated/allauth";
+import { hasAuthenticatedSession } from "../../auth/session";
 
 export async function providerCallbackLoader({
   request,
@@ -9,11 +8,7 @@ export async function providerCallbackLoader({
     return { message: "Sign-in failed. Please try again." };
   }
 
-  const result = await getAllauthBrowserV1AuthSession({
-    client: allauthClient,
-    signal: request.signal,
-  });
-  if (result.response.status === 200 && result.data?.meta.is_authenticated) {
+  if (await hasAuthenticatedSession()) {
     return redirect("/documents");
   }
 

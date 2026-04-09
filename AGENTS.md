@@ -21,7 +21,7 @@
 - Backend tests mirror the app structure under `backend/tests`—run `cd backend && direnv allow && make test` so Django settings and the virtualenv load correctly.
 - Frontend unit tests use Testing Library; rely on role-based queries and store fixtures beside components.
 - End-to-end suite uses Playwright: `cd frontend && npm run test:e2e` (Docker-based on Linux).
-- Add a when/then docstring to each test.
+- Add a when/then docstring to each backend test.
 - Aim to update or add tests alongside new features or bug fixes; avoid regressing existing coverage.
 
 ## Environment & Tooling Tips

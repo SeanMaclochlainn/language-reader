@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router-dom";
-import { useState, type JSX } from "react";
+import { Fragment, useState, type JSX } from "react";
 import parse from "html-react-parser";
 import { FaTrashAlt, FaArrowLeft } from "react-icons/fa";
 import { useQuery, useMutation } from "@apollo/client/react";
@@ -64,6 +64,7 @@ const DocumentDetail = (): JSX.Element => {
   const [collapsedExplanationIds, setCollapsedExplanationIds] = useState<
     Set<string>
   >(new Set());
+  const [activeSentenceId, setActiveSentenceId] = useState<string | null>(null);
 
   if ((documentLoading && !documentData) || (promptsLoading && !promptsData))
     return <p>Loading…</p>;
@@ -99,7 +100,17 @@ const DocumentDetail = (): JSX.Element => {
   }
 
   return (
-    <div className="document-detail-page">
+    <div
+      className="document-detail-page"
+      onClick={(event) => {
+        if (
+          event.target instanceof Element &&
+          !event.target.closest(".document-sentence")
+        ) {
+          setActiveSentenceId(null);
+        }
+      }}
+    >
       <div className="document-toolbar">
         <div className="document-toolbar-main">
           <Link to="/documents" className="back-link">
@@ -130,155 +141,178 @@ const DocumentDetail = (): JSX.Element => {
       </div>
 
       <div className="document-content">
-        {textSpans.map((textSpan) => {
-          const explanations = document.explanations.items.filter(
-            (e) =>
-              e.startPosition === textSpan.start &&
-              e.endPosition === textSpan.end,
-          );
-          const completedExplanations = explanations.filter(
-            (e) => e.status === ExplanationStatus.Completed,
-          );
-          const hasPendingExplanation = explanations.some(
-            (e) => e.status === ExplanationStatus.Generating,
-          );
-          const failedExplanation = explanations.find(
-            (e) => e.status === ExplanationStatus.Failed,
-          );
+        <div className="document-reading-surface">
+          {textSpans.map((textSpan) => {
+            const explanations = document.explanations.items.filter(
+              (e) =>
+                e.startPosition === textSpan.start &&
+                e.endPosition === textSpan.end,
+            );
+            const completedExplanations = explanations.filter(
+              (e) => e.status === ExplanationStatus.Completed,
+            );
+            const hasCompletedExplanations = completedExplanations.length > 0;
+            const hasPendingExplanation = explanations.some(
+              (e) => e.status === ExplanationStatus.Generating,
+            );
+            const failedExplanation = explanations.find(
+              (e) => e.status === ExplanationStatus.Failed,
+            );
+            const sentenceId = `${textSpan.start}-${textSpan.end}`;
 
-          return (
-            <div
-              key={`${textSpan.start}-${textSpan.end}`}
-              className="line-container"
-            >
-              <div className="line-content">
-                <p className="line-text">{textSpan.text}</p>
-                <button
-                  className="explain-button"
-                  onClick={() =>
-                    explainDocument({
-                      variables: {
-                        documentId: document.id,
-                        startPosition: textSpan.start,
-                        endPosition: textSpan.end,
-                        promptId,
-                      },
-                    })
-                  }
-                  disabled={hasPendingExplanation}
+            return (
+              <Fragment key={sentenceId}>
+                <span
+                  className={`document-sentence${
+                    activeSentenceId === sentenceId ? " is-active" : ""
+                  }`}
+                  onClick={() => setActiveSentenceId(sentenceId)}
                 >
-                  {hasPendingExplanation ? "Generating..." : "Generate"}
-                </button>
-              </div>
-              {failedExplanation && (
-                <div className="explanation-error">
-                  Failed to generate explanation.
-                  <button
-                    className="retry-button"
-                    onClick={() =>
-                      retryExplanation({
-                        variables: { id: failedExplanation.id },
-                      })
-                    }
-                  >
-                    Retry
-                  </button>
-                </div>
-              )}
-              {completedExplanations.length > 0 && (
-                <div className="explanations-container">
-                  {completedExplanations.map((explanation) => {
-                    const isPromptExpanded = expandedExplanationPromptIds.has(
-                      explanation.id,
-                    );
-                    const isExplanationCollapsed = collapsedExplanationIds.has(
-                      explanation.id,
-                    );
-
-                    return (
-                      <div key={explanation.id} className="explanation-box">
-                        <div className="explanation-prompt">
-                          <p className="explanation-prompt-label">Prompt</p>
-                          <p className="explanation-prompt-title">
-                            {explanation.prompt.title}
-                          </p>
-                          <div className="explanation-actions">
-                            <button
-                              type="button"
-                              className="explanation-toggle-button"
-                              onClick={() =>
-                                setExpandedExplanationPromptIds((current) => {
-                                  const next = new Set(current);
-                                  if (next.has(explanation.id)) {
-                                    next.delete(explanation.id);
-                                  } else {
-                                    next.add(explanation.id);
-                                  }
-
-                                  return next;
-                                })
-                              }
-                            >
-                              {isPromptExpanded ? "Hide prompt" : "Show prompt"}
-                            </button>
-                            {explanation.content && (
-                              <button
-                                type="button"
-                                className="explanation-toggle-button"
-                                onClick={() =>
-                                  setCollapsedExplanationIds((current) => {
-                                    const next = new Set(current);
-                                    next[
-                                      next.has(explanation.id)
-                                        ? "delete"
-                                        : "add"
-                                    ](explanation.id);
-                                    return next;
-                                  })
-                                }
-                              >
-                                {isExplanationCollapsed
-                                  ? "Show explanation"
-                                  : "Hide explanation"}
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                        {isPromptExpanded && (
-                          <p className="explanation-prompt-text">
-                            {explanation.prompt.text}
-                          </p>
-                        )}
-                        {explanation.content && !isExplanationCollapsed && (
-                          <div className="explanation-content">
-                            {parse(explanation.content)}
-                          </div>
-                        )}
+                  {textSpan.text}
+                  {activeSentenceId === sentenceId && (
+                    <button
+                      type="button"
+                      className="explain-button sentence-generate-button"
+                      onClick={() =>
+                        explainDocument({
+                          variables: {
+                            documentId: document.id,
+                            startPosition: textSpan.start,
+                            endPosition: textSpan.end,
+                            promptId,
+                          },
+                        })
+                      }
+                      disabled={hasPendingExplanation}
+                    >
+                      {hasPendingExplanation ? "Generating..." : "Generate"}
+                    </button>
+                  )}
+                </span>
+                {(failedExplanation || hasCompletedExplanations) && (
+                  <div className="sentence-followup">
+                    {failedExplanation && (
+                      <div className="explanation-error">
+                        Failed to generate explanation.
                         <button
+                          className="retry-button"
                           onClick={() =>
-                            deleteExplanation({
-                              variables: { id: explanation.id },
-                              refetchQueries: [
-                                {
-                                  query: GetDocumentDocument,
-                                  variables: { id },
-                                },
-                              ],
+                            retryExplanation({
+                              variables: { id: failedExplanation.id },
                             })
                           }
-                          className="delete-icon-button delete-explanation-button"
-                          title="Delete explanation"
                         >
-                          <FaTrashAlt size={14} />
+                          Retry
                         </button>
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          );
-        })}
+                    )}
+                    {hasCompletedExplanations && (
+                      <div className="explanations-container">
+                        {completedExplanations.map((explanation) => {
+                          const isPromptExpanded =
+                            expandedExplanationPromptIds.has(explanation.id);
+                          const isExplanationCollapsed =
+                            collapsedExplanationIds.has(explanation.id);
+
+                          return (
+                            <div
+                              key={explanation.id}
+                              className="explanation-box"
+                            >
+                              <div className="explanation-prompt">
+                                <p className="explanation-prompt-label">
+                                  Prompt
+                                </p>
+                                <p className="explanation-prompt-title">
+                                  {explanation.prompt.title}
+                                </p>
+                                <div className="explanation-actions">
+                                  <button
+                                    type="button"
+                                    className="explanation-toggle-button"
+                                    onClick={() =>
+                                      setExpandedExplanationPromptIds(
+                                        (current) => {
+                                          const next = new Set(current);
+                                          if (next.has(explanation.id)) {
+                                            next.delete(explanation.id);
+                                          } else {
+                                            next.add(explanation.id);
+                                          }
+
+                                          return next;
+                                        },
+                                      )
+                                    }
+                                  >
+                                    {isPromptExpanded
+                                      ? "Hide prompt"
+                                      : "Show prompt"}
+                                  </button>
+                                  {explanation.content && (
+                                    <button
+                                      type="button"
+                                      className="explanation-toggle-button"
+                                      onClick={() =>
+                                        setCollapsedExplanationIds(
+                                          (current) => {
+                                            const next = new Set(current);
+                                            next[
+                                              next.has(explanation.id)
+                                                ? "delete"
+                                                : "add"
+                                            ](explanation.id);
+                                            return next;
+                                          },
+                                        )
+                                      }
+                                    >
+                                      {isExplanationCollapsed
+                                        ? "Show explanation"
+                                        : "Hide explanation"}
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                              {isPromptExpanded && (
+                                <p className="explanation-prompt-text">
+                                  {explanation.prompt.text}
+                                </p>
+                              )}
+                              {explanation.content &&
+                                !isExplanationCollapsed && (
+                                  <div className="explanation-content">
+                                    {parse(explanation.content)}
+                                  </div>
+                                )}
+                              <button
+                                onClick={() =>
+                                  deleteExplanation({
+                                    variables: { id: explanation.id },
+                                    refetchQueries: [
+                                      {
+                                        query: GetDocumentDocument,
+                                        variables: { id },
+                                      },
+                                    ],
+                                  })
+                                }
+                                className="delete-icon-button delete-explanation-button"
+                                title="Delete explanation"
+                              >
+                                <FaTrashAlt size={14} />
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </Fragment>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

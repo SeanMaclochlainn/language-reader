@@ -14,21 +14,28 @@
 1. Add enough logging or visibility to tell whether explanations remain in ~GENERATING~ past a reasonable threshold.
 2. If this occurs in real usage, decide whether to alert, auto-fail, or make them retryable.
 
-* 4. Decide what prompt content should be user-facing
+* 4. Enforce one explanation per sentence and prompt
+
+1. Treat ~(document, start_position, end_position, prompt)~ as a unique explanation target.
+2. Add a backend uniqueness constraint so duplicate explanation rows cannot accumulate for the same sentence/prompt pair.
+3. Change explanation creation/retry flows to reuse or update the existing row instead of always inserting a new one.
+4. Once that invariant is enforced, simplify the frontend to assume at most one failed/completed explanation per sentence and prompt.
+
+* 5. Decide what prompt content should be user-facing
 
 1. Decide whether the product should expose raw ~prompt.text~, only prompt titles, a derived preview, or a separate user-facing ~description~ field.
 2. If parts of ~prompt.text~ are internal-only, decide how to separate product-facing prompt copy from implementation-facing prompt instructions.
 
-* 5. Revisit prompt picker rendering after the prompt exposure decision
+* 6. Revisit prompt picker rendering after the prompt exposure decision
 
 1. Once the user-facing prompt model is decided, revisit the document prompt picker so users can understand how prompt choices differ before generation.
 2. Choose the UI shape only after that decision, for example a select with preview text, a show-details affordance, richer prompt cards, or an advanced-only control.
 
-* 6. Handle consecutive delimiters more gracefully
+* 7. Handle consecutive delimiters more gracefully
 
 1. Revisit the default text-span splitting for consecutive delimiters like ~Hello!!~ and ~Really?!~. Start from ~frontend/src/DocumentDetail.test.tsx~, ~renders generate buttons for text containing consecutive delimiters~, which uses the ~Hello!!\n\nWhat?~ fixture.
 
-* 7. Enable HSTS after HTTPS has been stable for a while
+* 8. Enable HSTS after HTTPS has been stable for a while
 
 1. Start with a short HSTS ~max-age~.
 2. Verify both ~www.languagebreakdown.com~ and ~languagebreakdown.com~ return the header over HTTPS.

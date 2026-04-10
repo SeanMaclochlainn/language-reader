@@ -341,7 +341,7 @@ describe("DocumentDetail", () => {
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
   });
 
-  test("hides completed explanations on initial load and shows them for the active sentence", async () => {
+  test("hides completed explanations on initial load and shows collapsed cards for the active sentence", async () => {
     setUseQueryMock({
       document: createMockDocumentData("Line 1", [
         {
@@ -370,8 +370,12 @@ describe("DocumentDetail", () => {
 
     await user.click(screen.getByText("Line 1"));
 
+    expect(screen.getAllByText("Test Prompt")).toHaveLength(2);
     expect(
-      screen.getByText("This is the completed explanation"),
+      screen.queryByText("This is the completed explanation"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Show explanation" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Generate" })).not.toBeDisabled();
   });
@@ -470,6 +474,49 @@ describe("DocumentDetail", () => {
     expect(screen.queryByText(fullPromptText)).not.toBeInTheDocument();
   });
 
+  test("keeps expanded explanations visible when activating a different sentence", async () => {
+    setUseQueryMock({
+      document: createMockDocumentData("Line 1\nLine 2", [
+        {
+          id: "0b7ef975-9024-4fbd-8f08-074cdc8759af",
+          content: "This is the completed explanation",
+          startPosition: 1,
+          endPosition: 6,
+          status: ExplanationStatus.Completed,
+          prompt: {
+            id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+            title: "Explanation Prompt",
+            text: "Explain this document",
+          },
+        },
+      ]),
+      prompts: createMockPromptsData(),
+    });
+
+    const user = userEvent.setup();
+
+    renderDocumentDetail();
+
+    await user.click(screen.getByText("Line 1"));
+    await user.click(screen.getByRole("button", { name: "Show explanation" }));
+
+    expect(
+      screen.getByText("This is the completed explanation"),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByText("Line 2"));
+
+    expect(
+      screen.getByText("This is the completed explanation"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Hide explanation" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Generate" }),
+    ).toBeInTheDocument();
+  });
+
   test("shows and hides a completed explanation per card", async () => {
     setUseQueryMock({
       document: createMockDocumentData("Line 1", [
@@ -500,15 +547,6 @@ describe("DocumentDetail", () => {
     await user.click(screen.getByText("Line 1"));
 
     expect(
-      screen.getByText("This is the completed explanation"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Hide explanation" }),
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Hide explanation" }));
-
-    expect(
       screen.queryByText("This is the completed explanation"),
     ).not.toBeInTheDocument();
     expect(
@@ -520,5 +558,14 @@ describe("DocumentDetail", () => {
     expect(
       screen.getByText("This is the completed explanation"),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Hide explanation" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Hide explanation" }));
+
+    expect(
+      screen.queryByText("This is the completed explanation"),
+    ).not.toBeInTheDocument();
   });
 });

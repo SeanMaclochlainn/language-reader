@@ -61,7 +61,7 @@ const DocumentDetail = (): JSX.Element => {
   const [selectedPromptId, setSelectedPromptId] = useState<string>("");
   const [expandedExplanationPromptIds, setExpandedExplanationPromptIds] =
     useState<Set<string>>(new Set());
-  const [collapsedExplanationIds, setCollapsedExplanationIds] = useState<
+  const [expandedExplanationIds, setExpandedExplanationIds] = useState<
     Set<string>
   >(new Set());
   const [activeSentenceId, setActiveSentenceId] = useState<string | null>(null);
@@ -107,6 +107,7 @@ const DocumentDetail = (): JSX.Element => {
           event.target instanceof Element &&
           !event.target.closest(".document-sentence, .sentence-followup")
         ) {
+          setExpandedExplanationPromptIds(new Set());
           setActiveSentenceId(null);
         }
       }}
@@ -159,8 +160,14 @@ const DocumentDetail = (): JSX.Element => {
               (e) => e.status === ExplanationStatus.Failed,
             );
             const sentenceId = `${textSpan.start}-${textSpan.end}`;
+            const visibleCompletedExplanations =
+              activeSentenceId === sentenceId
+                ? completedExplanations
+                : completedExplanations.filter((e) =>
+                    expandedExplanationIds.has(e.id),
+                  );
             const shouldShowCompletedExplanations =
-              activeSentenceId === sentenceId && hasCompletedExplanations;
+              visibleCompletedExplanations.length > 0;
 
             return (
               <Fragment key={sentenceId}>
@@ -168,7 +175,13 @@ const DocumentDetail = (): JSX.Element => {
                   className={`document-sentence${
                     hasCompletedExplanations ? " has-explanations" : ""
                   }${activeSentenceId === sentenceId ? " is-active" : ""}`}
-                  onClick={() => setActiveSentenceId(sentenceId)}
+                  onClick={() => {
+                    if (activeSentenceId !== sentenceId) {
+                      setExpandedExplanationPromptIds(new Set());
+                    }
+
+                    setActiveSentenceId(sentenceId);
+                  }}
                 >
                   {textSpan.text}
                   {activeSentenceId === sentenceId && (
@@ -210,11 +223,11 @@ const DocumentDetail = (): JSX.Element => {
                     )}
                     {shouldShowCompletedExplanations && (
                       <div className="explanations-container">
-                        {completedExplanations.map((explanation) => {
+                        {visibleCompletedExplanations.map((explanation) => {
                           const isPromptExpanded =
                             expandedExplanationPromptIds.has(explanation.id);
-                          const isExplanationCollapsed =
-                            collapsedExplanationIds.has(explanation.id);
+                          const isExplanationExpanded =
+                            expandedExplanationIds.has(explanation.id);
 
                           return (
                             <div
@@ -256,22 +269,20 @@ const DocumentDetail = (): JSX.Element => {
                                       type="button"
                                       className="explanation-toggle-button"
                                       onClick={() =>
-                                        setCollapsedExplanationIds(
-                                          (current) => {
-                                            const next = new Set(current);
-                                            next[
-                                              next.has(explanation.id)
-                                                ? "delete"
-                                                : "add"
-                                            ](explanation.id);
-                                            return next;
-                                          },
-                                        )
+                                        setExpandedExplanationIds((current) => {
+                                          const next = new Set(current);
+                                          if (next.has(explanation.id)) {
+                                            next.delete(explanation.id);
+                                          } else {
+                                            next.add(explanation.id);
+                                          }
+                                          return next;
+                                        })
                                       }
                                     >
-                                      {isExplanationCollapsed
-                                        ? "Show explanation"
-                                        : "Hide explanation"}
+                                      {isExplanationExpanded
+                                        ? "Hide explanation"
+                                        : "Show explanation"}
                                     </button>
                                   )}
                                 </div>
@@ -281,12 +292,11 @@ const DocumentDetail = (): JSX.Element => {
                                   {explanation.prompt.text}
                                 </p>
                               )}
-                              {explanation.content &&
-                                !isExplanationCollapsed && (
-                                  <div className="explanation-content">
-                                    {parse(explanation.content)}
-                                  </div>
-                                )}
+                              {explanation.content && isExplanationExpanded && (
+                                <div className="explanation-content">
+                                  {parse(explanation.content)}
+                                </div>
+                              )}
                               <button
                                 onClick={() =>
                                   deleteExplanation({

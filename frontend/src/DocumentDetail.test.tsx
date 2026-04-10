@@ -167,18 +167,30 @@ describe("DocumentDetail", () => {
     expect(screen.getByText("Line 1")).toBeInTheDocument();
   });
 
-  test("renders explain buttons for each line", () => {
+  test("shows a generate button only for the active sentence", async () => {
     setUseQueryMock({
       document: createMockDocumentData("Line 1\nLine 2"),
       prompts: createMockPromptsData("0d59f895-c267-46b3-8d79-7fb86e0253f1"),
     });
 
+    const user = userEvent.setup();
+
     renderDocumentDetail();
 
-    expect(screen.getAllByRole("button", { name: "Generate" })).toHaveLength(2);
+    expect(
+      screen.queryByRole("button", { name: "Generate" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByText("Line 1"));
+
+    expect(screen.getAllByRole("button", { name: "Generate" })).toHaveLength(1);
+
+    await user.click(screen.getByText("Line 2"));
+
+    expect(screen.getAllByRole("button", { name: "Generate" })).toHaveLength(1);
   });
 
-  test("calls explain mutation with start and end of line as arguments", async () => {
+  test("calls explain mutation with start and end of the active sentence as arguments", async () => {
     setUseQueryMock({
       document: createMockDocumentData("Line 1\nLine 2\nLine 3"),
       prompts: createMockPromptsData(),
@@ -194,10 +206,12 @@ describe("DocumentDetail", () => {
 
     renderDocumentDetail();
 
-    const explainButtons = screen.getAllByRole("button", { name: "Generate" });
-    await user.click(explainButtons[0]);
-    await user.click(explainButtons[1]);
-    await user.click(explainButtons[2]);
+    await user.click(screen.getByText("Line 1"));
+    await user.click(screen.getByRole("button", { name: "Generate" }));
+    await user.click(screen.getByText("Line 2"));
+    await user.click(screen.getByRole("button", { name: "Generate" }));
+    await user.click(screen.getByText("Line 3"));
+    await user.click(screen.getByRole("button", { name: "Generate" }));
 
     expect(mockedExplainSelection).toHaveBeenCalledWith({
       variables: {
@@ -225,32 +239,52 @@ describe("DocumentDetail", () => {
     });
   });
 
-  test("renders generate buttons for sentence-like spans bounded by punctuation and line breaks", () => {
+  test("renders sentence-like spans bounded by punctuation and line breaks", async () => {
     setUseQueryMock({
       document: createMockDocumentData("あ。B!\nC?"),
       prompts: createMockPromptsData(),
     });
 
+    const user = userEvent.setup();
+
     renderDocumentDetail();
 
-    expect(screen.getAllByRole("button", { name: "Generate" })).toHaveLength(3);
+    expect(screen.getByText("あ。")).toBeInTheDocument();
+    expect(screen.getByText("B!")).toBeInTheDocument();
+    expect(screen.getByText("C?")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Generate" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByText("B!"));
+
+    expect(
+      screen.getByRole("button", { name: "Generate" }),
+    ).toBeInTheDocument();
   });
 
-  test("renders generate buttons for text containing consecutive delimiters", () => {
+  test("renders sentence-like spans for text containing consecutive delimiters", async () => {
     setUseQueryMock({
       document: createMockDocumentData("Hello!!\n\nWhat?"),
       prompts: createMockPromptsData(),
     });
 
+    const user = userEvent.setup();
+
     renderDocumentDetail();
 
-    expect(screen.getAllByRole("button", { name: "Generate" })).toHaveLength(3);
     expect(screen.getByText("Hello!")).toBeInTheDocument();
     expect(screen.getByText("!")).toBeInTheDocument();
     expect(screen.getByText("What?")).toBeInTheDocument();
+
+    await user.click(screen.getByText("!"));
+
+    expect(
+      screen.getByRole("button", { name: "Generate" }),
+    ).toBeInTheDocument();
   });
 
-  test("When an explanation is generating, the button should display 'Generating...' and be disabled", () => {
+  test("When an explanation is generating, the active sentence button should display 'Generating...' and be disabled", async () => {
     setUseQueryMock({
       document: createMockDocumentData("Line 1", [
         {
@@ -269,7 +303,11 @@ describe("DocumentDetail", () => {
       prompts: createMockPromptsData(),
     });
 
+    const user = userEvent.setup();
+
     renderDocumentDetail();
+
+    await user.click(screen.getByText("Line 1"));
 
     expect(
       screen.getByRole("button", { name: "Generating..." }),
@@ -303,7 +341,7 @@ describe("DocumentDetail", () => {
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
   });
 
-  test("displays completed explanation and shows normal button state", () => {
+  test("displays completed explanation and shows the active sentence generate button in the normal state", async () => {
     setUseQueryMock({
       document: createMockDocumentData("Line 1", [
         {
@@ -322,13 +360,40 @@ describe("DocumentDetail", () => {
       prompts: createMockPromptsData(),
     });
 
+    const user = userEvent.setup();
+
     renderDocumentDetail();
 
     expect(
       screen.getByText("This is the completed explanation"),
     ).toBeInTheDocument();
 
+    await user.click(screen.getByText("Line 1"));
+
     expect(screen.getByRole("button", { name: "Generate" })).not.toBeDisabled();
+  });
+
+  test("clears the active sentence when clicking outside the reading surface", async () => {
+    setUseQueryMock({
+      document: createMockDocumentData("Line 1\nLine 2"),
+      prompts: createMockPromptsData(),
+    });
+
+    const user = userEvent.setup();
+
+    renderDocumentDetail();
+
+    await user.click(screen.getByText("Line 1"));
+
+    expect(
+      screen.getByRole("button", { name: "Generate" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("heading", { name: "Test Document" }));
+
+    expect(
+      screen.queryByRole("button", { name: "Generate" }),
+    ).not.toBeInTheDocument();
   });
 
   test("shows prompt title and toggles the full prompt text for a completed explanation", async () => {

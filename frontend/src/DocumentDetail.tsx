@@ -105,7 +105,7 @@ const DocumentDetail = (): JSX.Element => {
       onClick={(event) => {
         if (
           event.target instanceof Element &&
-          !event.target.closest(".document-sentence")
+          !event.target.closest(".document-sentence, .sentence-followup")
         ) {
           setActiveSentenceId(null);
         }
@@ -159,13 +159,15 @@ const DocumentDetail = (): JSX.Element => {
               (e) => e.status === ExplanationStatus.Failed,
             );
             const sentenceId = `${textSpan.start}-${textSpan.end}`;
+            const shouldShowCompletedExplanations =
+              activeSentenceId === sentenceId && hasCompletedExplanations;
 
             return (
               <Fragment key={sentenceId}>
                 <span
                   className={`document-sentence${
-                    activeSentenceId === sentenceId ? " is-active" : ""
-                  }`}
+                    hasCompletedExplanations ? " has-explanations" : ""
+                  }${activeSentenceId === sentenceId ? " is-active" : ""}`}
                   onClick={() => setActiveSentenceId(sentenceId)}
                 >
                   {textSpan.text}
@@ -189,7 +191,7 @@ const DocumentDetail = (): JSX.Element => {
                     </button>
                   )}
                 </span>
-                {(failedExplanation || hasCompletedExplanations) && (
+                {(failedExplanation || shouldShowCompletedExplanations) && (
                   <div className="sentence-followup">
                     {failedExplanation && (
                       <div className="explanation-error">
@@ -206,7 +208,7 @@ const DocumentDetail = (): JSX.Element => {
                         </button>
                       </div>
                     )}
-                    {hasCompletedExplanations && (
+                    {shouldShowCompletedExplanations && (
                       <div className="explanations-container">
                         {completedExplanations.map((explanation) => {
                           const isPromptExpanded =

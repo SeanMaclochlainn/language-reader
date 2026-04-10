@@ -341,7 +341,7 @@ describe("DocumentDetail", () => {
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
   });
 
-  test("displays completed explanation and shows the active sentence generate button in the normal state", async () => {
+  test("hides completed explanations on initial load and shows them for the active sentence", async () => {
     setUseQueryMock({
       document: createMockDocumentData("Line 1", [
         {
@@ -365,12 +365,43 @@ describe("DocumentDetail", () => {
     renderDocumentDetail();
 
     expect(
-      screen.getByText("This is the completed explanation"),
-    ).toBeInTheDocument();
+      screen.queryByText("This is the completed explanation"),
+    ).not.toBeInTheDocument();
 
     await user.click(screen.getByText("Line 1"));
 
+    expect(
+      screen.getByText("This is the completed explanation"),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Generate" })).not.toBeDisabled();
+  });
+
+  test("marks sentences with completed explanations even when they are hidden", () => {
+    setUseQueryMock({
+      document: createMockDocumentData("Line 1\nLine 2", [
+        {
+          id: "0b7ef975-9024-4fbd-8f08-074cdc8759b0",
+          content: "This is the completed explanation",
+          startPosition: 1,
+          endPosition: 6,
+          status: ExplanationStatus.Completed,
+          prompt: {
+            id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+            title: "Test Prompt",
+            text: "Explain this document",
+          },
+        },
+      ]),
+      prompts: createMockPromptsData(),
+    });
+
+    renderDocumentDetail();
+
+    expect(screen.getByText("Line 1")).toHaveClass(
+      "document-sentence",
+      "has-explanations",
+    );
+    expect(screen.getByText("Line 2")).not.toHaveClass("has-explanations");
   });
 
   test("clears the active sentence when clicking outside the reading surface", async () => {
@@ -422,6 +453,10 @@ describe("DocumentDetail", () => {
 
     renderDocumentDetail();
 
+    expect(screen.queryByText("Explanation Prompt")).not.toBeInTheDocument();
+
+    await user.click(screen.getByText("Line 1"));
+
     expect(screen.getAllByText("Prompt")).toHaveLength(2);
     expect(screen.getByText("Explanation Prompt")).toBeInTheDocument();
     expect(screen.queryByText(fullPromptText)).not.toBeInTheDocument();
@@ -457,6 +492,12 @@ describe("DocumentDetail", () => {
     const user = userEvent.setup();
 
     renderDocumentDetail();
+
+    expect(
+      screen.queryByText("This is the completed explanation"),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByText("Line 1"));
 
     expect(
       screen.getByText("This is the completed explanation"),

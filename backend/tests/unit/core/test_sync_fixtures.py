@@ -1,0 +1,14 @@
+from django.core.management import call_command
+
+from language_reader.core.models import Document
+from language_reader.core.models import LRUser as User
+
+
+def test_sync_fixtures_assigns_documents_to_requested_owner(db: None) -> None:
+    """When sync_fixtures runs with owner_email, then fixture documents should be assigned to that user."""
+    user = User.objects.create_user(username="owner@example.com", email="owner@example.com")
+
+    call_command("sync_fixtures", owner_email=user.email)
+
+    assert Document.objects.count() == 4
+    assert Document.objects.filter(created_by=user).count() == 4

@@ -21,27 +21,21 @@
 3. Change explanation creation/retry flows to reuse or update the existing row instead of always inserting a new one.
 4. Once that invariant is enforced, simplify the frontend to assume at most one failed/completed explanation per sentence and prompt.
 
-* 5. Investigate explanations dropping the first character
-
-1. Reproduce the issue seen on ~/document/f6dfe1bd-dcdc-452c-8175-03c8bdb494f2~, where explanations appear to be missing the first character or so.
-2. Determine whether the truncation comes from selection boundaries, stored explanation content, or frontend rendering.
-3. Add a regression test once the source of the truncation is understood.
-
-* 6. Decide what prompt content should be user-facing
+* 5. Decide what prompt content should be user-facing
 
 1. Decide whether the product should expose raw ~prompt.text~, only prompt titles, a derived preview, or a separate user-facing ~description~ field.
 2. If parts of ~prompt.text~ are internal-only, decide how to separate product-facing prompt copy from implementation-facing prompt instructions.
 
-* 7. Revisit prompt picker rendering after the prompt exposure decision
+* 6. Revisit prompt picker rendering after the prompt exposure decision
 
 1. Once the user-facing prompt model is decided, revisit the document prompt picker so users can understand how prompt choices differ before generation.
 2. Choose the UI shape only after that decision, for example a select with preview text, a show-details affordance, richer prompt cards, or an advanced-only control.
 
-* 8. Handle consecutive delimiters more gracefully
+* 7. Handle consecutive delimiters more gracefully
 
 1. Revisit the default text-span splitting for consecutive delimiters like ~Hello!!~ and ~Really?!~. Start from ~frontend/src/DocumentDetail.test.tsx~, ~renders generate buttons for text containing consecutive delimiters~, which uses the ~Hello!!\n\nWhat?~ fixture.
 
-* 9. Enable HSTS after HTTPS has been stable for a while
+* 8. Enable HSTS after HTTPS has been stable for a while
 
 1. Start with a short HSTS ~max-age~.
 2. Verify both ~www.languagebreakdown.com~ and ~languagebreakdown.com~ return the header over HTTPS.

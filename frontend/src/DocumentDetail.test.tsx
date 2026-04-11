@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import type { DocumentNode } from "@apollo/client";
 import { BrowserRouter } from "react-router-dom";
 import { vi } from "vitest";
 import userEvent from "@testing-library/user-event";
@@ -9,6 +10,7 @@ import {
   ExplanationStatus,
   GetDocumentDocument,
   GetPromptsDocument,
+  RetryExplanationDocument,
 } from "./generated/graphql";
 
 vi.mock("react-router-dom", async () => {
@@ -339,6 +341,97 @@ describe("DocumentDetail", () => {
       screen.getByText("Failed to generate explanation."),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+  });
+
+  test("auto-expands a successfully retried explanation", async () => {
+    const prompts = createMockPromptsData();
+    const failedExplanation = {
+      id: "b3d8a7c1-5e2f-4d6a-9c0b-1f3e5d7a9b2c",
+      content: null,
+      startPosition: 1,
+      endPosition: 6,
+      status: ExplanationStatus.Failed,
+      prompt: {
+        id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+        title: "Test Prompt",
+        text: "Explain this document",
+      },
+    } as const;
+    const completedExplanation = {
+      ...failedExplanation,
+      content: "This is the completed explanation",
+      status: ExplanationStatus.Completed,
+    } as const;
+    let documentResult = createMockDocumentData("Line 1", [failedExplanation]);
+
+    setUseQueryMock({
+      document: documentResult,
+      prompts,
+    });
+
+    const mockedRetryExplanation = vi.fn().mockImplementation(() => {
+      documentResult = createMockDocumentData("Line 1", [completedExplanation]);
+      setUseQueryMock({
+        document: documentResult,
+        prompts,
+      });
+      return Promise.resolve({ data: { retryExplanation: true } });
+    });
+
+    vi.mocked(useMutation).mockImplementation((document: DocumentNode) => {
+      if (document === RetryExplanationDocument) {
+        return [
+          mockedRetryExplanation,
+          {
+            loading: false,
+            error: undefined,
+            data: null,
+            called: false,
+            client: null as never,
+            reset: vi.fn(),
+          },
+        ];
+      }
+      return [
+        vi.fn(),
+        {
+          loading: false,
+          error: undefined,
+          data: null,
+          called: false,
+          client: null as never,
+          reset: vi.fn(),
+        },
+      ];
+    });
+
+    const user = userEvent.setup();
+    const view = renderDocumentDetail();
+
+    expect(
+      screen.getByText("Failed to generate explanation."),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+
+    view.rerender(
+      <BrowserRouter>
+        <DocumentDetail />
+      </BrowserRouter>,
+    );
+
+    await waitFor(() =>
+      expect(
+        screen.getByText("This is the completed explanation"),
+      ).toBeInTheDocument(),
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Hide explanation" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Failed to generate explanation."),
+    ).not.toBeInTheDocument();
   });
 
   test("hides completed explanations on initial load and shows collapsed cards for the active sentence", async () => {

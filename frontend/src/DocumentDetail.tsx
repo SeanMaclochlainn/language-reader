@@ -211,11 +211,14 @@ const DocumentDetail = (): JSX.Element => {
                         Failed to generate explanation.
                         <button
                           className="retry-button"
-                          onClick={() =>
+                          onClick={() => {
+                            setExpandedExplanationIds((current) =>
+                              new Set(current).add(failedExplanation.id),
+                            );
                             retryExplanation({
                               variables: { id: failedExplanation.id },
-                            })
-                          }
+                            });
+                          }}
                         >
                           Retry
                         </button>

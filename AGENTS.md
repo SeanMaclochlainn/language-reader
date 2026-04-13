@@ -34,4 +34,4 @@
 
 ## Accessibility
 
-Do not add accessibility improvements.
+Do not add accessibility work.

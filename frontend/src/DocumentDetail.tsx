@@ -65,6 +65,7 @@ const DocumentDetail = (): JSX.Element => {
     Set<string>
   >(new Set());
   const [activeSentenceId, setActiveSentenceId] = useState<string | null>(null);
+  const [isPromptMenuOpen, setIsPromptMenuOpen] = useState(false);
 
   if ((documentLoading && !documentData) || (promptsLoading && !promptsData))
     return <p>Loading…</p>;
@@ -73,6 +74,7 @@ const DocumentDetail = (): JSX.Element => {
   const document = documentData!.document;
   const prompts = promptsData!.prompts.items;
   const promptId = selectedPromptId || prompts[0].id;
+  const selectedPrompt = prompts.find((prompt) => prompt.id === promptId)!;
 
   const textSpans: TextSpan[] = [];
   const unitDelimiters = new Set(["。", "！", "？", ".", "!", "?", "\n"]);
@@ -108,6 +110,7 @@ const DocumentDetail = (): JSX.Element => {
           !event.target.closest(".document-sentence, .sentence-followup")
         ) {
           setExpandedExplanationPromptIds(new Set());
+          setIsPromptMenuOpen(false);
           setActiveSentenceId(null);
         }
       }}
@@ -118,26 +121,6 @@ const DocumentDetail = (): JSX.Element => {
             <FaArrowLeft /> Documents
           </Link>
           <h1>{document.title}</h1>
-        </div>
-
-        <div className="prompt-selector">
-          <label
-            className="prompt-selector-label"
-            htmlFor="document-prompt-select"
-          >
-            Prompt
-          </label>
-          <select
-            id="document-prompt-select"
-            value={promptId}
-            onChange={(e) => setSelectedPromptId(e.target.value)}
-          >
-            {prompts.map((prompt) => (
-              <option key={prompt.id} value={prompt.id}>
-                {prompt.title}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 
@@ -178,6 +161,7 @@ const DocumentDetail = (): JSX.Element => {
                   onClick={() => {
                     if (activeSentenceId !== sentenceId) {
                       setExpandedExplanationPromptIds(new Set());
+                      setIsPromptMenuOpen(false);
                     }
 
                     setActiveSentenceId(sentenceId);
@@ -185,23 +169,58 @@ const DocumentDetail = (): JSX.Element => {
                 >
                   {textSpan.text}
                   {activeSentenceId === sentenceId && (
-                    <button
-                      type="button"
-                      className="explain-button sentence-generate-button"
-                      onClick={() =>
-                        explainDocument({
-                          variables: {
-                            documentId: document.id,
-                            startPosition: textSpan.start,
-                            endPosition: textSpan.end,
-                            promptId,
-                          },
-                        })
-                      }
-                      disabled={hasPendingExplanation}
-                    >
-                      {hasPendingExplanation ? "Generating..." : "Generate"}
-                    </button>
+                    <span className="sentence-generate-actions">
+                      <button
+                        type="button"
+                        className="explain-button sentence-generate-button-primary"
+                        onClick={() => {
+                          setIsPromptMenuOpen(false);
+                          explainDocument({
+                            variables: {
+                              documentId: document.id,
+                              startPosition: textSpan.start,
+                              endPosition: textSpan.end,
+                              promptId,
+                            },
+                          });
+                        }}
+                        disabled={hasPendingExplanation}
+                      >
+                        {hasPendingExplanation ? "Generating..." : "Generate"}
+                      </button>
+                      <button
+                        type="button"
+                        className="sentence-generate-button-toggle"
+                        onClick={() =>
+                          setIsPromptMenuOpen((current) => !current)
+                        }
+                        disabled={hasPendingExplanation}
+                      >
+                        <span className="sentence-generate-button-toggle-label">
+                          {selectedPrompt.title}
+                        </span>
+                        <span>▾</span>
+                      </button>
+                      {isPromptMenuOpen && (
+                        <span className="sentence-prompt-menu">
+                          {prompts.map((prompt) => (
+                            <button
+                              key={prompt.id}
+                              type="button"
+                              className={`sentence-prompt-menu-item${
+                                prompt.id === promptId ? " is-selected" : ""
+                              }`}
+                              onClick={() => {
+                                setSelectedPromptId(prompt.id);
+                                setIsPromptMenuOpen(false);
+                              }}
+                            >
+                              {prompt.title}
+                            </button>
+                          ))}
+                        </span>
+                      )}
+                    </span>
                   )}
                 </span>
                 {(failedExplanation || shouldShowCompletedExplanations) && (

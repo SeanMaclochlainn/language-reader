@@ -1,5 +1,11 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import type { DocumentNode } from "@apollo/client";
+import {
+  ApolloClient,
+  ApolloLink,
+  InMemoryCache,
+  type OperationVariables,
+} from "@apollo/client/core";
 import { BrowserRouter } from "react-router-dom";
 import { vi } from "vitest";
 import userEvent from "@testing-library/user-event";
@@ -41,22 +47,50 @@ const renderDocumentDetail = () => {
   );
 };
 
+const getPromptToggle = (title: string): HTMLButtonElement => {
+  const button = screen.getByText(title).closest("button");
+  if (!(button instanceof HTMLButtonElement)) {
+    throw new Error(`No prompt toggle button found for ${title}`);
+  }
+  return button;
+};
+
+const createUseMutationResult = (
+  mutateFn: useMutation.MutationFunction<unknown, OperationVariables>,
+): useMutation.ResultTuple<unknown, OperationVariables> => [
+  mutateFn,
+  {
+    loading: false,
+    error: undefined,
+    data: null,
+    called: false,
+    client: new ApolloClient({
+      cache: new InMemoryCache(),
+      link: ApolloLink.empty(),
+    }),
+    reset: vi.fn(),
+  },
+];
+
 const createMockPromptsData = (
   promptId = "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+) =>
+  createMockPromptsDataWithItems([
+    {
+      id: promptId,
+      title: "Test Prompt",
+      text: "Explain this document",
+    },
+  ]);
+
+const createMockPromptsDataWithItems = (
+  items: Array<{ id: string; title: string; text: string }>,
 ) =>
   ({
     loading: false,
     error: undefined,
     data: {
-      prompts: {
-        items: [
-          {
-            id: promptId,
-            title: "Test Prompt",
-            text: "Explain this document",
-          },
-        ],
-      },
+      prompts: { items },
     },
   }) as unknown as ReturnType<typeof useQuery>;
 
@@ -112,10 +146,7 @@ describe("DocumentDetail", () => {
     vi.mocked(useMutation).mockReset();
     setUseQueryMock();
 
-    vi.mocked(useMutation).mockReturnValue([
-      vi.fn(),
-      { loading: false, error: undefined, data: null },
-    ] as unknown as ReturnType<typeof useMutation>);
+    vi.mocked(useMutation).mockReturnValue(createUseMutationResult(vi.fn()));
   });
 
   test('shows "Loading…" when prompts are being loaded', () => {
@@ -192,6 +223,81 @@ describe("DocumentDetail", () => {
     expect(screen.getAllByRole("button", { name: "Generate" })).toHaveLength(1);
   });
 
+  test("uses the newly selected prompt for the next Generate click", async () => {
+    setUseQueryMock({
+      document: createMockDocumentData("Line 1"),
+      prompts: createMockPromptsDataWithItems([
+        {
+          id: "prompt-1",
+          title: "Prompt One",
+          text: "Explain this document",
+        },
+        {
+          id: "prompt-2",
+          title: "Prompt Two",
+          text: "Break down each word",
+        },
+      ]),
+    });
+
+    const mockedExplainSelection = vi.fn();
+    vi.mocked(useMutation).mockReturnValue(
+      createUseMutationResult(mockedExplainSelection),
+    );
+
+    const user = userEvent.setup();
+
+    renderDocumentDetail();
+
+    await user.click(screen.getByText("Line 1"));
+    await user.click(getPromptToggle("Prompt One"));
+    await user.click(getPromptToggle("Prompt Two"));
+    await user.click(screen.getByRole("button", { name: "Generate" }));
+
+    expect(mockedExplainSelection).toHaveBeenCalledWith({
+      variables: {
+        documentId: "c2a14641-b5f8-4f74-ab30-278b3a206178",
+        startPosition: 1,
+        endPosition: 6,
+        promptId: "prompt-2",
+      },
+    });
+  });
+
+  test("closes the prompt menu when clicking away", async () => {
+    setUseQueryMock({
+      document: createMockDocumentData("Line 1"),
+      prompts: createMockPromptsDataWithItems([
+        {
+          id: "prompt-1",
+          title: "Prompt One",
+          text: "Explain this document",
+        },
+        {
+          id: "prompt-2",
+          title: "Prompt Two",
+          text: "Break down each word",
+        },
+      ]),
+    });
+
+    const user = userEvent.setup();
+
+    renderDocumentDetail();
+
+    await user.click(screen.getByText("Line 1"));
+    await user.click(getPromptToggle("Prompt One"));
+
+    expect(screen.getByText("Prompt Two")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("heading", { name: "Test Document" }));
+
+    expect(screen.queryByText("Prompt Two")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Generate" }),
+    ).not.toBeInTheDocument();
+  });
+
   test("calls explain mutation with start and end of the active sentence as arguments", async () => {
     setUseQueryMock({
       document: createMockDocumentData("Line 1\nLine 2\nLine 3"),
@@ -199,10 +305,9 @@ describe("DocumentDetail", () => {
     });
 
     const mockedExplainSelection = vi.fn();
-    vi.mocked(useMutation).mockReturnValue([
-      mockedExplainSelection,
-      {},
-    ] as unknown as ReturnType<typeof useMutation>);
+    vi.mocked(useMutation).mockReturnValue(
+      createUseMutationResult(mockedExplainSelection),
+    );
 
     const user = userEvent.setup();
 
@@ -380,29 +485,9 @@ describe("DocumentDetail", () => {
 
     vi.mocked(useMutation).mockImplementation((document: DocumentNode) => {
       if (document === RetryExplanationDocument) {
-        return [
-          mockedRetryExplanation,
-          {
-            loading: false,
-            error: undefined,
-            data: null,
-            called: false,
-            client: null as never,
-            reset: vi.fn(),
-          },
-        ];
+        return createUseMutationResult(mockedRetryExplanation);
       }
-      return [
-        vi.fn(),
-        {
-          loading: false,
-          error: undefined,
-          data: null,
-          called: false,
-          client: null as never,
-          reset: vi.fn(),
-        },
-      ];
+      return createUseMutationResult(vi.fn());
     });
 
     const user = userEvent.setup();
@@ -554,7 +639,7 @@ describe("DocumentDetail", () => {
 
     await user.click(screen.getByText("Line 1"));
 
-    expect(screen.getAllByText("Prompt")).toHaveLength(2);
+    expect(screen.getAllByText("Prompt")).toHaveLength(1);
     expect(screen.getByText("Explanation Prompt")).toBeInTheDocument();
     expect(screen.queryByText(fullPromptText)).not.toBeInTheDocument();
 

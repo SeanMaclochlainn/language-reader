@@ -315,7 +315,10 @@ const DocumentDetail = (): JSX.Element => {
                                 </p>
                               )}
                               {explanation.content && isExplanationExpanded && (
-                                <div className="explanation-content">
+                                <div
+                                  className="explanation-content"
+                                  data-explanation-uuid={explanation.id}
+                                >
                                   {parse(explanation.content)}
                                 </div>
                               )}

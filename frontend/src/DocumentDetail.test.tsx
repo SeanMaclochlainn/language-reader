@@ -16,6 +16,7 @@ import {
   ExplanationStatus,
   GetDocumentDocument,
   GetPromptsDocument,
+  ExplanationType,
   RetryExplanationDocument,
 } from "./generated/graphql";
 
@@ -80,11 +81,17 @@ const createMockPromptsData = (
       id: promptId,
       title: "Test Prompt",
       text: "Explain this document",
+      explanationType: ExplanationType.BreakdownExplanation,
     },
   ]);
 
 const createMockPromptsDataWithItems = (
-  items: Array<{ id: string; title: string; text: string }>,
+  items: Array<{
+    id: string;
+    title: string;
+    text: string;
+    explanationType: ExplanationType;
+  }>,
 ) =>
   ({
     loading: false,
@@ -111,6 +118,19 @@ const createMockDocumentData = (
     },
     refetch: vi.fn().mockResolvedValue({}),
   }) as unknown as ReturnType<typeof useQuery>;
+
+const createMockExplanationContent = (): NonNullable<
+  Explanation["content"]
+> => ({
+  __typename: "BreakdownExplanationResult",
+  entries: [
+    {
+      sourceText: "言葉",
+      reading: "ことば",
+      explanation: "This is the completed explanation",
+    },
+  ],
+});
 
 function mockQueryResult(
   partial: Partial<ReturnType<typeof useQuery>>,
@@ -231,11 +251,13 @@ describe("DocumentDetail", () => {
           id: "prompt-1",
           title: "Prompt One",
           text: "Explain this document",
+          explanationType: ExplanationType.BreakdownExplanation,
         },
         {
           id: "prompt-2",
           title: "Prompt Two",
-          text: "Break down each word",
+          text: "Break down words",
+          explanationType: ExplanationType.BreakdownExplanation,
         },
       ]),
     });
@@ -272,11 +294,13 @@ describe("DocumentDetail", () => {
           id: "prompt-1",
           title: "Prompt One",
           text: "Explain this document",
+          explanationType: ExplanationType.BreakdownExplanation,
         },
         {
           id: "prompt-2",
           title: "Prompt Two",
-          text: "Break down each word",
+          text: "Break down words",
+          explanationType: ExplanationType.BreakdownExplanation,
         },
       ]),
     });
@@ -404,6 +428,7 @@ describe("DocumentDetail", () => {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Test Prompt",
             text: "Explain this document",
+            explanationType: ExplanationType.BreakdownExplanation,
           },
         },
       ]),
@@ -434,6 +459,7 @@ describe("DocumentDetail", () => {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Test Prompt",
             text: "Explain this document",
+            explanationType: ExplanationType.BreakdownExplanation,
           },
         },
       ]),
@@ -460,11 +486,12 @@ describe("DocumentDetail", () => {
         id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
         title: "Test Prompt",
         text: "Explain this document",
+        explanationType: ExplanationType.BreakdownExplanation,
       },
     } as const;
     const completedExplanation = {
       ...failedExplanation,
-      content: "This is the completed explanation",
+      content: createMockExplanationContent(),
       status: ExplanationStatus.Completed,
     } as const;
     let documentResult = createMockDocumentData("Line 1", [failedExplanation]);
@@ -507,7 +534,7 @@ describe("DocumentDetail", () => {
 
     await waitFor(() =>
       expect(
-        screen.getByText("This is the completed explanation"),
+        screen.getByText(/This is the completed explanation/),
       ).toBeInTheDocument(),
     );
 
@@ -524,7 +551,7 @@ describe("DocumentDetail", () => {
       document: createMockDocumentData("Line 1", [
         {
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759ad",
-          content: "This is the completed explanation",
+          content: createMockExplanationContent(),
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Completed,
@@ -532,6 +559,7 @@ describe("DocumentDetail", () => {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Test Prompt",
             text: "Explain this document",
+            explanationType: ExplanationType.BreakdownExplanation,
           },
         },
       ]),
@@ -543,14 +571,14 @@ describe("DocumentDetail", () => {
     renderDocumentDetail();
 
     expect(
-      screen.queryByText("This is the completed explanation"),
+      screen.queryByText(/This is the completed explanation/),
     ).not.toBeInTheDocument();
 
     await user.click(screen.getByText("Line 1"));
 
     expect(screen.getAllByText("Test Prompt")).toHaveLength(2);
     expect(
-      screen.queryByText("This is the completed explanation"),
+      screen.queryByText(/This is the completed explanation/),
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Show explanation" }),
@@ -563,7 +591,7 @@ describe("DocumentDetail", () => {
       document: createMockDocumentData("Line 1\nLine 2", [
         {
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759b0",
-          content: "This is the completed explanation",
+          content: createMockExplanationContent(),
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Completed,
@@ -571,6 +599,7 @@ describe("DocumentDetail", () => {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Test Prompt",
             text: "Explain this document",
+            explanationType: ExplanationType.BreakdownExplanation,
           },
         },
       ]),
@@ -617,7 +646,7 @@ describe("DocumentDetail", () => {
       document: createMockDocumentData("Line 1", [
         {
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759ae",
-          content: "This is the completed explanation",
+          content: createMockExplanationContent(),
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Completed,
@@ -625,6 +654,7 @@ describe("DocumentDetail", () => {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Explanation Prompt",
             text: "Explain the grammar and preserve line breaks.\nUse concise bullets.",
+            explanationType: ExplanationType.BreakdownExplanation,
           },
         },
       ]),
@@ -657,7 +687,7 @@ describe("DocumentDetail", () => {
       document: createMockDocumentData("Line 1\nLine 2", [
         {
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759af",
-          content: "This is the completed explanation",
+          content: createMockExplanationContent(),
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Completed,
@@ -665,6 +695,7 @@ describe("DocumentDetail", () => {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Explanation Prompt",
             text: "Explain this document",
+            explanationType: ExplanationType.BreakdownExplanation,
           },
         },
       ]),
@@ -678,14 +709,15 @@ describe("DocumentDetail", () => {
     await user.click(screen.getByText("Line 1"));
     await user.click(screen.getByRole("button", { name: "Show explanation" }));
 
+    expect(screen.queryByText("Answer:")).not.toBeInTheDocument();
     expect(
-      screen.getByText("This is the completed explanation"),
+      screen.getByText(/This is the completed explanation/),
     ).toBeInTheDocument();
 
     await user.click(screen.getByText("Line 2"));
 
     expect(
-      screen.getByText("This is the completed explanation"),
+      screen.getByText(/This is the completed explanation/),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Hide explanation" }),
@@ -700,7 +732,7 @@ describe("DocumentDetail", () => {
       document: createMockDocumentData("Line 1", [
         {
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759af",
-          content: "This is the completed explanation",
+          content: createMockExplanationContent(),
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Completed,
@@ -708,6 +740,7 @@ describe("DocumentDetail", () => {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Explanation Prompt",
             text: "Explain this document",
+            explanationType: ExplanationType.BreakdownExplanation,
           },
         },
       ]),
@@ -719,13 +752,13 @@ describe("DocumentDetail", () => {
     renderDocumentDetail();
 
     expect(
-      screen.queryByText("This is the completed explanation"),
+      screen.queryByText(/This is the completed explanation/),
     ).not.toBeInTheDocument();
 
     await user.click(screen.getByText("Line 1"));
 
     expect(
-      screen.queryByText("This is the completed explanation"),
+      screen.queryByText(/This is the completed explanation/),
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Show explanation" }),
@@ -734,7 +767,7 @@ describe("DocumentDetail", () => {
     await user.click(screen.getByRole("button", { name: "Show explanation" }));
 
     expect(
-      screen.getByText("This is the completed explanation"),
+      screen.getByText(/This is the completed explanation/),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Hide explanation" }),
@@ -743,7 +776,41 @@ describe("DocumentDetail", () => {
     await user.click(screen.getByRole("button", { name: "Hide explanation" }));
 
     expect(
-      screen.queryByText("This is the completed explanation"),
+      screen.queryByText(/This is the completed explanation/),
     ).not.toBeInTheDocument();
+  });
+
+  test("renders the explanation wrapper with the explanation uuid", async () => {
+    setUseQueryMock({
+      document: createMockDocumentData("Line 1", [
+        {
+          id: "0b7ef975-9024-4fbd-8f08-074cdc8759b1",
+          content: createMockExplanationContent(),
+          startPosition: 1,
+          endPosition: 6,
+          status: ExplanationStatus.Completed,
+          prompt: {
+            id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+            title: "Explanation Prompt",
+            text: "Explain this document",
+            explanationType: ExplanationType.BreakdownExplanation,
+          },
+        },
+      ]),
+      prompts: createMockPromptsData(),
+    });
+
+    const user = userEvent.setup();
+
+    renderDocumentDetail();
+
+    await user.click(screen.getByText("Line 1"));
+    await user.click(screen.getByRole("button", { name: "Show explanation" }));
+
+    expect(
+      document.querySelector(
+        '[data-explanation-uuid="0b7ef975-9024-4fbd-8f08-074cdc8759b1"]',
+      ),
+    ).toBeInTheDocument();
   });
 });

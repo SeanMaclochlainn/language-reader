@@ -3,8 +3,9 @@
   "model": "reader_core.prompt",
   "fields": {
     "uuid": "21281dcd-6625-4a5e-b034-04610675d484",
-    "title": "Break down each word",
-    "text": "Translate this as if I am an English speaker beginning to learn Japanese. Break down and explain each word.\n\nOutput only a valid HTML fragment. Do not include <html>, <head>, or <body> tags. Use <ruby> and <rt> tags for furigana and use hiragana in the <rt>.\n\nOutput a single <ul>.For each word, use one <li> containing a <ruby> tag and a plain text explanation. Do not nest <ul> tags inside list items.\n\nDo not include Markdown code blocks."
+    "title": "Break down words",
+    "text": "Translate this as if I am an English speaker beginning to learn Japanese. Break down and explain each word.",
+    "explanation_type": "breakdown_explanation"
   }
 },
 {
@@ -12,7 +13,8 @@
   "fields": {
     "uuid": "a72eb596-4e66-46f5-89fd-e61b543c3405",
     "title": "Add furigana",
-    "text": "Add the furigana for this text.\n\nOutput only a valid HTML fragment. Do not include <html>, <head>, or <body> tags.Use <ruby> and <rt> tags for furigana and use hiragana in the <rt>.\n\nDo not include Markdown code blocks."
+    "text": "Add the furigana for this text.",
+    "explanation_type": "inline_annotations"
   }
 }
 ]

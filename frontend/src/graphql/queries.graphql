@@ -6,13 +6,29 @@ query GetDocument($id: ID!) {
     explanations {
       items {
         id
-        content
+        content {
+          __typename
+          ... on BreakdownExplanationResult {
+            entries {
+              sourceText
+              reading
+              explanation
+            }
+          }
+          ... on InlineAnnotationsResult {
+            segments {
+              text
+              reading
+            }
+          }
+        }
         startPosition
         endPosition
         prompt {
           id
           title
           text
+          explanationType
         }
         status
       }
@@ -36,6 +52,7 @@ query GetPrompts {
       id
       title
       text
+      explanationType
     }
   }
 }

@@ -42,11 +42,21 @@ class PromptManager(models.Manager["Prompt"]):
         return self.get(uuid=uuid)
 
 
+class ExplanationType(models.TextChoices):
+    BREAKDOWN_EXPLANATION = "breakdown_explanation"
+    INLINE_ANNOTATIONS = "inline_annotations"
+
+
 class Prompt(models.Model):
     objects = PromptManager()
     uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
     title = models.CharField(max_length=100)
     text = models.TextField()
+    explanation_type = models.CharField(
+        max_length=30,
+        choices=ExplanationType.choices,
+        default=ExplanationType.BREAKDOWN_EXPLANATION,
+    )
 
     def natural_key(self) -> Tuple[str, ...]:
         return (str(self.uuid),)
@@ -64,7 +74,7 @@ class ExplanationStatus(models.TextChoices):
 class Explanation(models.Model):
     uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
     document = models.ForeignKey(Document, on_delete=models.CASCADE)
-    content = models.TextField(blank=True, null=True)
+    content = models.JSONField(blank=True, null=True)
     start_position = models.IntegerField()
     end_position = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
@@ -77,4 +87,4 @@ class Explanation(models.Model):
         return (str(self.uuid),)
 
     def __str__(self) -> str:
-        return f"{self.content[:10]}..." if self.content else "No content"
+        return f"{self.content}"

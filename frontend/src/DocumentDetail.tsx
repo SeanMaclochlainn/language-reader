@@ -1,6 +1,5 @@
 import { useParams, Link } from "react-router-dom";
 import { Fragment, useState, type JSX } from "react";
-import parse from "html-react-parser";
 import { FaTrashAlt, FaArrowLeft } from "react-icons/fa";
 import { useQuery, useMutation } from "@apollo/client/react";
 import {
@@ -21,6 +20,7 @@ import {
   type RetryExplanationMutation,
   type RetryExplanationMutationVariables,
 } from "./generated/graphql";
+import { ExplanationContent } from "./ExplanationContent";
 import "./styles/delete-icon-button.css";
 import "./styles/navigation.css";
 import "./DocumentDetail.css";
@@ -319,7 +319,9 @@ const DocumentDetail = (): JSX.Element => {
                                   className="explanation-content"
                                   data-explanation-uuid={explanation.id}
                                 >
-                                  {parse(explanation.content)}
+                                  <ExplanationContent
+                                    content={explanation.content}
+                                  />
                                 </div>
                               )}
                               <button

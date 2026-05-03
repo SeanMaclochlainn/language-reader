@@ -16,7 +16,35 @@
     "document": [
       "d2da0eff-4b4a-43a3-ac6a-3012bb581873"
     ],
-    "content": "<p>\n  <ruby>僕<rt>ぼく</rt></ruby>は <ruby>人間<rt>にんげん</rt></ruby>だ <ruby>お前ら<rt>おまえら</rt></ruby> <ruby>バケモン<rt>ばけもん</rt></ruby>とは <ruby>違<rt>ちが</rt></ruby>うんだ！\n</p>\n\n<p>\n  <strong>僕<rt>ぼく</rt></strong>: I (used by males, informal)<br>\n  <strong>は</strong>: Topic marker, similar to \"is\" in English.<br>\n  <strong>人間<rt>にんげん</rt></strong>: human.<br>\n  <strong>だ</strong>: copula (to be).<br>\n  <strong>お前ら<rt>おまえら</rt></strong>: you all (informal, often used in a casual or confrontational manner).<br>\n  <strong>バケモン<rt>ばけもん</rt></strong>: monster.<br>\n  <strong>とは</strong>: indicates a contrast or difference, similar to \"is\" or \"as for\".<br>\n  <strong>違<rt>ちが</rt></strong>: to be different.<br>\n  <strong>うんだ</strong>: a colloquial way to confirm something, indicating a strong assertion or declaration.\n</p>\n\n<p>\n  Literal Translation: \"I am a human. You all are different from monsters!\"\n</p>",
+    "content": {
+      "entries": [
+        {
+          "source_text": "僕",
+          "reading": "ぼく",
+          "explanation": "An informal first-person pronoun often used by male speakers."
+        },
+        {
+          "source_text": "人間",
+          "reading": "にんげん",
+          "explanation": "This identifies the speaker as an ordinary human being."
+        },
+        {
+          "source_text": "お前ら",
+          "reading": "おまえら",
+          "explanation": "A rough, confrontational way to address more than one person."
+        },
+        {
+          "source_text": "バケモン",
+          "reading": "ばけもん",
+          "explanation": "A casual or rough form of バケモノ, used here as an insult."
+        },
+        {
+          "source_text": "違うんだ",
+          "reading": "ちがうんだ",
+          "explanation": "This stresses that the speaker is not the same as the monsters."
+        }
+      ]
+    },
     "start_position": 1,
     "end_position": 20,
     "created_at": "2025-04-08T23:48:08.016Z",

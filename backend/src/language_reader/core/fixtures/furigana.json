@@ -14,7 +14,34 @@
   "fields": {
     "uuid": "9a03c88a-91d6-4209-a6f5-c1e723af0366",
     "document": ["511596c4-3805-44fe-8c38-9367fc6a94d7"],
-    "content": "<ruby>人<rt>ひと</rt></ruby>の<ruby>肉<rt>にく</rt></ruby>なんて <ruby>食<rt>た</rt></ruby>べられるわけないだろ",
+    "content": {
+      "segments": [
+        {
+          "text": "人",
+          "reading": "ひと"
+        },
+        {
+          "text": "の",
+          "reading": null
+        },
+        {
+          "text": "肉",
+          "reading": "にく"
+        },
+        {
+          "text": "なんて ",
+          "reading": null
+        },
+        {
+          "text": "食べられる",
+          "reading": "たべられる"
+        },
+        {
+          "text": "わけないだろ",
+          "reading": null
+        }
+      ]
+    },
     "start_position": 1,
     "end_position": 18,
     "created_at": "2025-04-05T14:40:15.313Z",

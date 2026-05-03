@@ -287,6 +287,29 @@
   margin-bottom: 0;
 }
 
+.breakdown-explanation-list {
+  display: grid;
+  gap: 8px;
+}
+
+.breakdown-explanation-entry {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 16px;
+  align-items: center;
+}
+
+.breakdown-explanation-entry dt {
+  min-width: 0;
+  font-weight: 700;
+}
+
+.breakdown-explanation-entry dd {
+  min-width: 0;
+  margin: 0;
+  white-space: pre-line;
+}
+
 .delete-explanation-button {
   position: absolute;
   top: 10px;

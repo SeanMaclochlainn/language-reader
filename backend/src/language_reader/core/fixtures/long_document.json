@@ -16,7 +16,30 @@
     "document": [
       "f6dfe1bd-dcdc-452c-8175-03c8bdb494f2"
     ],
-    "content": "<ul>\n    <li>\n        <ruby>どう <rt>どう</rt></ruby> - \"how?\" Here it works like \"well?\" or \"what about that?\" to challenge the listener.\n    </li>\n    <li>\n        <ruby>？ <rt></rt></ruby> - A question mark marking the short opening question.\n    </li>\n    <li>\n        <ruby>私 <rt>わたし</rt></ruby> - \"I\" or \"me\". This is the first person pronoun used by speakers to refer to themselves.\n    </li>\n    <li>\n        <ruby>が <rt>が</rt></ruby> - A particle that indicates the subject of the sentence. It marks \"私\" (I) as the subject.\n    </li>\n    <li>\n        <ruby>バケモノ <rt>ばけもの</rt></ruby> - \"monster\". This term can refer to a creature that is strange or frightening.\n    </li>\n    <li>\n        <ruby>なら <rt>なら</rt></ruby> - A conditional particle that implies \"if\". In this context, it can be translated as \"if (I) am\".\n    </li>\n    <li>\n        <ruby>あんた <rt>あんた</rt></ruby> - \"you\". This is an informal way to refer to the listener, often used in casual or confrontational contexts.\n    </li>\n    <li>\n        <ruby>は <rt>は</rt></ruby> - A particle that marks the topic of the sentence. It sets up the contrast or comparison with the subject (\"私\").\n    </li>\n    <li>\n        <ruby>何 <rt>なに</rt></ruby> - \"what\". This word is used to ask about something or to inquire about the identity of something.\n    </li>\n    <li>\n        <ruby>なん <rt>なん</rt></ruby> - A colloquial contraction of \"何\" (what) that is often used in speech.\n    </li>\n    <li>\n        <ruby>だよ <rt>だよ</rt></ruby> - A colloquial way to end a sentence, often used for emphasis or to assert a statement. \n    </li>\n    <li>\n        <ruby>？ <rt></rt></ruby> - A question mark, indicating that the sentence is a question.\n    </li>\n</ul>",
+    "content": {
+      "entries": [
+        {
+          "source_text": "どう",
+          "reading": null,
+          "explanation": "An abrupt opener that challenges the listener."
+        },
+        {
+          "source_text": "私がバケモノなら",
+          "reading": "わたしがばけものなら",
+          "explanation": "なら sets up a hypothetical condition based on the accusation."
+        },
+        {
+          "source_text": "あんた",
+          "reading": null,
+          "explanation": "A blunt, informal way of addressing the other person."
+        },
+        {
+          "source_text": "何なんだよ",
+          "reading": "なんなんだよ",
+          "explanation": "A forceful challenge that pushes the accusation back onto the listener."
+        }
+      ]
+    },
     "start_position": 56,
     "end_position": 78,
     "created_at": "2025-04-09T22:40:13.487Z",
@@ -33,7 +56,35 @@
     "document": [
       "f6dfe1bd-dcdc-452c-8175-03c8bdb494f2"
     ],
-    "content": "<ul>\n    <li>\n        <ruby>僕<rt>ぼく</rt></ruby> - \"I\" or \"me,\" an informal first-person pronoun typically used by males.\n    </li>\n    <li>\n        <ruby>は<rt>は</rt></ruby> - A topic marker that marks <ruby>僕<rt>ぼく</rt></ruby> as the topic of the sentence.\n    </li>\n    <li>\n        <ruby>人間<rt>にんげん</rt></ruby> - \"human\" or \"person\"\n        <ul>\n            <li>人 (にん) - means \"person\" or \"human\".</li>\n            <li>間 (げん) - in this context, it’s used to refer to humanity as a whole.</li>\n        </ul>\n    </li>\n    <li>\n        <ruby>だ<rt>だ</rt></ruby> - This is a copula, similar to \"is\" in English.\n        <ul>\n            <li>Used to assert that the subject is a certain state or identity.</li>\n        </ul>\n    </li>\n    <li>\n        <ruby>お前ら<rt>おまえら</rt></ruby> - \"you all\" or \"you guys\"\n        <ul>\n            <li>お前 (おまえ) - this means \"you\", fairly informal and sometimes rude depending on context.</li>\n            <li>ら - this is a suffix that indicates plural for pronouns.</li>\n        </ul>\n    </li>\n    <li>\n        <ruby>バケモン<rt>ばけもの</rt></ruby> - \"monster\"\n        <ul>\n            <li>Borrowed from English, it denotes a creature that is often strange or frightful.</li>\n        </ul>\n    </li>\n    <li>\n        <ruby>とは<rt>とは</rt></ruby> - \"as for\" or \"regarding\"\n        <ul>\n            <li>This phrase is used to denote a topic you are discussing.</li>\n        </ul>\n    </li>\n    <li>\n        <ruby>違う<rt>ちがう</rt></ruby> - \"different\" or \"to be different\"\n        <ul>\n            <li>This verb means \"to differ\" or \"to be not like\".</li>\n        </ul>\n    </li>\n    <li>\n        <ruby>ん<rt>ん</rt></ruby> - A casual copula used for emphasis.\n        <ul>\n            <li>It serves to put more emphasis on the statement, translating to \"is\" in a more colloquial sense.</li>\n        </ul>\n    </li>\n    <li>\n        <ruby>だ<rt>だ</rt></ruby> - Again, just like before, this is a copula.\n        <ul>\n            <li>This reinforces the statement from \"だ\" before, emphasizing the assertion.</li>\n        </ul>\n    </li>\n    <li>\n        <ruby>！<rt>！</rt></ruby> - An exclamation mark, used to express strong feelings or emphasis.\n    </li>\n</ul>",
+    "content": {
+      "entries": [
+        {
+          "source_text": "僕",
+          "reading": "ぼく",
+          "explanation": "An informal first-person pronoun that makes the statement personal."
+        },
+        {
+          "source_text": "人間",
+          "reading": "にんげん",
+          "explanation": "This is the identity the speaker strongly claims for themselves."
+        },
+        {
+          "source_text": "お前ら",
+          "reading": "おまえら",
+          "explanation": "A rough plural address aimed at the other side."
+        },
+        {
+          "source_text": "バケモン",
+          "reading": "ばけもん",
+          "explanation": "A rough, colloquial way to say monster."
+        },
+        {
+          "source_text": "とは違うんだ",
+          "reading": "とはちがうんだ",
+          "explanation": "This draws a sharp contrast between the speaker and the monsters."
+        }
+      ]
+    },
     "start_position": 35,
     "end_position": 54,
     "created_at": "2025-04-09T22:40:43.800Z",
@@ -50,7 +101,25 @@
     "document": [
       "f6dfe1bd-dcdc-452c-8175-03c8bdb494f2"
     ],
-    "content": "<ul>\n    <li>\n        <ruby>なんで<rt>なんで</rt></ruby> - This means \"why.\" It's used to ask for reasons or explanations about something.\n    </li>\n    <li>\n        <ruby>こんな<rt>こんな</rt></ruby> - This means \"like this\" or \"such.\" It indicates something that is close to the speaker or in the speaker's surroundings.\n    </li>\n    <li>\n        <ruby>こと<rt>こと</rt></ruby> - This means \"thing\" or \"matter.\" It's a general term used to refer to an event, action, or situation.\n    </li>\n    <li>\n        <ruby>すん<rt>すん</rt></ruby> - This is a colloquial form of the verb \"する\" (suru), meaning \"to do.\" In this context, it refers to the action that is being questioned.\n    </li>\n    <li>\n        <ruby>だよ<rt>だよ</rt></ruby> - This is a phrase used to give emphasis or certainty, similar to saying \"you know\" or \"I tell you\" in English. It adds a friendly or casual tone to the sentence.\n    </li>\n</ul>",
+    "content": {
+      "entries": [
+        {
+          "source_text": "なんで",
+          "reading": null,
+          "explanation": "A direct question asking for the reason behind an action."
+        },
+        {
+          "source_text": "こんなこと",
+          "reading": null,
+          "explanation": "Refers to the shocking or upsetting act the speaker is reacting to."
+        },
+        {
+          "source_text": "すんだよ",
+          "reading": "するんだよ",
+          "explanation": "A colloquial contraction of するんだよ that adds emphasis and frustration."
+        }
+      ]
+    },
     "start_position": 1,
     "end_position": 14,
     "created_at": "2025-04-09T22:48:41.557Z",
@@ -67,7 +136,35 @@
     "document": [
       "f6dfe1bd-dcdc-452c-8175-03c8bdb494f2"
     ],
-    "content": "<ul>\n    <li>\n        <ruby>人<rt>ひと</rt></ruby> - This means \"person\" or \"human.\" Here it is part of <ruby>人の肉<rt>ひとのにく</rt></ruby>, \"human flesh.\"\n    </li>\n    <li>\n        <ruby>の<rt>の</rt></ruby> - A particle that indicates possession or a relationship, similar to \"of\" in English.\n    </li>\n    <li>\n        <ruby>肉<rt>にく</rt></ruby> - This means \"meat\" in English. It refers to the flesh of animals used as food.\n    </li>\n    <li>\n        <ruby>なんて<rt>なんて</rt></ruby> - This phrase is used to indicate disbelief or to downplay the significance of something, similar to saying \"like\" or \"such as\" in English.\n    </li>\n    <li>\n        <ruby>食べられる<rt>たべられる</rt></ruby> - This means \"can eat\" or \"be eaten.\" It is the potential form of the verb \"食べる\" (to eat).\n    </li>\n    <li>\n        <ruby>わけ<rt>わけ</rt></ruby> - It means \"reason\" or \"meaning.\" In this context, it implies \"there's no way\" or \"no reason.\"\n    </li>\n    <li>\n        <ruby>ない<rt>ない</rt></ruby> - This is a negative form used to indicate \"not\" or \"there is not.\"\n    </li>\n    <li>\n        <ruby>だろ<rt>だろ</rt></ruby> - This is a conversational ending particle that indicates a questioning tone or seeking agreement, similar to \"right?\" in English.\n    </li>\n</ul>",
+    "content": {
+      "entries": [
+        {
+          "source_text": "人の肉",
+          "reading": "ひとのにく",
+          "explanation": "The phrase combines 人 and 肉 to specify human meat or flesh."
+        },
+        {
+          "source_text": "なんて",
+          "reading": null,
+          "explanation": "Adds a dismissive or horrified tone to what follows."
+        },
+        {
+          "source_text": "食べられる",
+          "reading": "たべられる",
+          "explanation": "Potential form of 食べる, meaning to be able to eat."
+        },
+        {
+          "source_text": "わけない",
+          "reading": null,
+          "explanation": "A set phrase used to strongly deny possibility."
+        },
+        {
+          "source_text": "だろ",
+          "reading": null,
+          "explanation": "A rough sentence ending seeking agreement or stressing the obviousness of the point."
+        }
+      ]
+    },
     "start_position": 16,
     "end_position": 33,
     "created_at": "2025-04-09T22:49:23.148Z",

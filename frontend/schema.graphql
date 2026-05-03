@@ -4,10 +4,6 @@ type Query {
   prompts: PromptList!
 }
 
-type DocumentList {
-  items: [Document!]!
-}
-
 type Document {
   id: ID!
   title: String!
@@ -21,23 +17,54 @@ type ExplanationList {
 
 type Explanation {
   id: ID!
-  content: String
+  content: ExplanationContent
   startPosition: Int!
   endPosition: Int!
   prompt: Prompt!
   status: ExplanationStatus!
 }
 
+union ExplanationContent = BreakdownExplanationResult | InlineAnnotationsResult
+
+type BreakdownExplanationResult {
+  entries: [BreakdownExplanationEntry!]!
+}
+
+type BreakdownExplanationEntry {
+  sourceText: String!
+  reading: String
+  explanation: String!
+}
+
+type InlineAnnotationsResult {
+  segments: [AnnotatedSegment!]!
+}
+
+type AnnotatedSegment {
+  text: String!
+  reading: String
+}
+
 type Prompt {
   id: ID!
   title: String!
   text: String!
+  explanationType: ExplanationType!
+}
+
+enum ExplanationType {
+  BREAKDOWN_EXPLANATION
+  INLINE_ANNOTATIONS
 }
 
 enum ExplanationStatus {
   GENERATING
   COMPLETED
   FAILED
+}
+
+type DocumentList {
+  items: [Document!]!
 }
 
 type PromptList {

@@ -18,13 +18,24 @@ from graphql import (
     GraphQLResolveInfo,
     GraphQLSchema,
     GraphQLString,
+    GraphQLUnionType,
     graphql_sync,
 )
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
-from language_reader.core.models import Document, Explanation, ExplanationStatus, Prompt
+from language_reader.core.explanation_schemas import (
+    SCHEMA_BY_EXPLANATION_TYPE,
+    BreakdownExplanation,
+)
+from language_reader.core.models import (
+    Document,
+    Explanation,
+    ExplanationStatus,
+    ExplanationType,
+    Prompt,
+)
 from language_reader.core.tasks import populate_explanation
 
 
@@ -33,27 +44,34 @@ def serialize_prompt(prompt: Prompt) -> Dict[str, Any]:
         "id": str(prompt.uuid),
         "title": prompt.title,
         "text": prompt.text,
+        "explanationType": prompt.explanation_type,
     }
 
 
 def serialize_document(doc: Document) -> Dict[str, Any]:
+    explanation_items = []
+    for explanation in doc.explanation_set.all():
+        explanation_items.append(
+            {
+                "id": str(explanation.uuid),
+                "content": (
+                    None
+                    if explanation.content is None
+                    else SCHEMA_BY_EXPLANATION_TYPE[
+                        ExplanationType(explanation.prompt.explanation_type)
+                    ].model_validate(explanation.content)
+                ),
+                "startPosition": explanation.start_position,
+                "endPosition": explanation.end_position,
+                "prompt": serialize_prompt(explanation.prompt),
+                "status": explanation.status,
+            }
+        )
     return {
         "id": str(doc.uuid),
         "title": doc.title,
         "content": doc.content,
-        "explanations": {
-            "items": [
-                {
-                    "id": explanation.uuid,
-                    "content": explanation.content,
-                    "startPosition": explanation.start_position,
-                    "endPosition": explanation.end_position,
-                    "prompt": serialize_prompt(explanation.prompt),
-                    "status": explanation.status,
-                }
-                for explanation in doc.explanation_set.all()
-            ]
-        },
+        "explanations": {"items": explanation_items},
     }
 
 
@@ -62,13 +80,66 @@ GraphQLExplanationStatus = GraphQLEnumType(
     {name: value for name, value in ExplanationStatus.__members__.items()},
 )
 
+GraphQLExplanationType = GraphQLEnumType(
+    "ExplanationType",
+    {name: value for name, value in ExplanationType.__members__.items()},
+)
+
 GraphQLPrompt = GraphQLObjectType(
     "Prompt",
     fields={
         "id": GraphQLField(GraphQLNonNull(GraphQLID)),
         "title": GraphQLField(GraphQLNonNull(GraphQLString)),
         "text": GraphQLField(GraphQLNonNull(GraphQLString)),
+        "explanationType": GraphQLField(GraphQLNonNull(GraphQLExplanationType)),
     },
+)
+
+GraphQLAnnotatedSegment = GraphQLObjectType(
+    "AnnotatedSegment",
+    fields={
+        "text": GraphQLField(GraphQLNonNull(GraphQLString)),
+        "reading": GraphQLField(GraphQLString),
+    },
+)
+
+GraphQLBreakdownExplanationEntry = GraphQLObjectType(
+    "BreakdownExplanationEntry",
+    fields={
+        "sourceText": GraphQLField(
+            GraphQLNonNull(GraphQLString),
+            resolve=lambda entry, info: entry.source_text,
+        ),
+        "reading": GraphQLField(GraphQLString),
+        "explanation": GraphQLField(GraphQLNonNull(GraphQLString)),
+    },
+)
+GraphQLBreakdownExplanationResult = GraphQLObjectType(
+    "BreakdownExplanationResult",
+    fields={
+        "entries": GraphQLField(
+            GraphQLNonNull(GraphQLList(GraphQLNonNull(GraphQLBreakdownExplanationEntry)))
+        ),
+    },
+)
+
+GraphQLInlineAnnotationsResult = GraphQLObjectType(
+    "InlineAnnotationsResult",
+    fields={
+        "segments": GraphQLField(
+            GraphQLNonNull(GraphQLList(GraphQLNonNull(GraphQLAnnotatedSegment)))
+        ),
+    },
+)
+
+GraphQLExplanationContent = GraphQLUnionType(
+    "ExplanationContent",
+    types=[GraphQLBreakdownExplanationResult, GraphQLInlineAnnotationsResult],
+    resolve_type=lambda content, info, _abstract_type: (
+        "BreakdownExplanationResult"
+        if isinstance(content, BreakdownExplanation)
+        else "InlineAnnotationsResult"
+    ),
 )
 
 GraphQLDocument = GraphQLObjectType(
@@ -90,7 +161,7 @@ GraphQLDocument = GraphQLObjectType(
                                             "Explanation",
                                             fields={
                                                 "id": GraphQLField(GraphQLNonNull(GraphQLID)),
-                                                "content": GraphQLField(GraphQLString),
+                                                "content": GraphQLField(GraphQLExplanationContent),
                                                 "startPosition": GraphQLField(
                                                     GraphQLNonNull(GraphQLInt)
                                                 ),
@@ -111,7 +182,7 @@ GraphQLDocument = GraphQLObjectType(
                         ),
                     },
                 )
-            )
+            ),
         ),
     },
 )

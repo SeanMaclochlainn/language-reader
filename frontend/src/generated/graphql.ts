@@ -28,6 +28,24 @@ export type Scalars = {
   Float: { input: number; output: number };
 };
 
+export type AnnotatedSegment = {
+  __typename?: "AnnotatedSegment";
+  reading: Maybe<Scalars["String"]["output"]>;
+  text: Scalars["String"]["output"];
+};
+
+export type BreakdownExplanationEntry = {
+  __typename?: "BreakdownExplanationEntry";
+  explanation: Scalars["String"]["output"];
+  reading: Maybe<Scalars["String"]["output"]>;
+  sourceText: Scalars["String"]["output"];
+};
+
+export type BreakdownExplanationResult = {
+  __typename?: "BreakdownExplanationResult";
+  entries: Array<BreakdownExplanationEntry>;
+};
+
 export type Document = {
   __typename?: "Document";
   content: Scalars["String"]["output"];
@@ -43,13 +61,17 @@ export type DocumentList = {
 
 export type Explanation = {
   __typename?: "Explanation";
-  content?: Maybe<Scalars["String"]["output"]>;
+  content: Maybe<ExplanationContent>;
   endPosition: Scalars["Int"]["output"];
   id: Scalars["ID"]["output"];
   prompt: Prompt;
   startPosition: Scalars["Int"]["output"];
   status: ExplanationStatus;
 };
+
+export type ExplanationContent =
+  | BreakdownExplanationResult
+  | InlineAnnotationsResult;
 
 export type ExplanationList = {
   __typename?: "ExplanationList";
@@ -61,6 +83,16 @@ export enum ExplanationStatus {
   Failed = "FAILED",
   Generating = "GENERATING",
 }
+
+export enum ExplanationType {
+  BreakdownExplanation = "BREAKDOWN_EXPLANATION",
+  InlineAnnotations = "INLINE_ANNOTATIONS",
+}
+
+export type InlineAnnotationsResult = {
+  __typename?: "InlineAnnotationsResult";
+  segments: Array<AnnotatedSegment>;
+};
 
 export type Mutation = {
   __typename?: "Mutation";
@@ -97,6 +129,7 @@ export type MutationRetryExplanationArgs = {
 
 export type Prompt = {
   __typename?: "Prompt";
+  explanationType: ExplanationType;
   id: Scalars["ID"]["output"];
   text: Scalars["String"]["output"];
   title: Scalars["String"]["output"];
@@ -188,15 +221,34 @@ export type GetDocumentQuery = {
       items: Array<{
         __typename?: "Explanation";
         id: string;
-        content?: string | null;
         startPosition: number;
         endPosition: number;
         status: ExplanationStatus;
+        content:
+          | {
+              __typename: "BreakdownExplanationResult";
+              entries: Array<{
+                __typename?: "BreakdownExplanationEntry";
+                sourceText: string;
+                reading: string | null;
+                explanation: string;
+              }>;
+            }
+          | {
+              __typename: "InlineAnnotationsResult";
+              segments: Array<{
+                __typename?: "AnnotatedSegment";
+                text: string;
+                reading: string | null;
+              }>;
+            }
+          | null;
         prompt: {
           __typename?: "Prompt";
           id: string;
           title: string;
           text: string;
+          explanationType: ExplanationType;
         };
       }>;
     };
@@ -229,6 +281,7 @@ export type GetPromptsQuery = {
       id: string;
       title: string;
       text: string;
+      explanationType: ExplanationType;
     }>;
   };
 };
@@ -597,6 +650,104 @@ export const GetDocumentDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "content" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "__typename" },
+                                  },
+                                  {
+                                    kind: "InlineFragment",
+                                    typeCondition: {
+                                      kind: "NamedType",
+                                      name: {
+                                        kind: "Name",
+                                        value: "BreakdownExplanationResult",
+                                      },
+                                    },
+                                    selectionSet: {
+                                      kind: "SelectionSet",
+                                      selections: [
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "entries",
+                                          },
+                                          selectionSet: {
+                                            kind: "SelectionSet",
+                                            selections: [
+                                              {
+                                                kind: "Field",
+                                                name: {
+                                                  kind: "Name",
+                                                  value: "sourceText",
+                                                },
+                                              },
+                                              {
+                                                kind: "Field",
+                                                name: {
+                                                  kind: "Name",
+                                                  value: "reading",
+                                                },
+                                              },
+                                              {
+                                                kind: "Field",
+                                                name: {
+                                                  kind: "Name",
+                                                  value: "explanation",
+                                                },
+                                              },
+                                            ],
+                                          },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                  {
+                                    kind: "InlineFragment",
+                                    typeCondition: {
+                                      kind: "NamedType",
+                                      name: {
+                                        kind: "Name",
+                                        value: "InlineAnnotationsResult",
+                                      },
+                                    },
+                                    selectionSet: {
+                                      kind: "SelectionSet",
+                                      selections: [
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "segments",
+                                          },
+                                          selectionSet: {
+                                            kind: "SelectionSet",
+                                            selections: [
+                                              {
+                                                kind: "Field",
+                                                name: {
+                                                  kind: "Name",
+                                                  value: "text",
+                                                },
+                                              },
+                                              {
+                                                kind: "Field",
+                                                name: {
+                                                  kind: "Name",
+                                                  value: "reading",
+                                                },
+                                              },
+                                            ],
+                                          },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                ],
+                              },
                             },
                             {
                               kind: "Field",
@@ -623,6 +774,13 @@ export const GetDocumentDocument = {
                                   {
                                     kind: "Field",
                                     name: { kind: "Name", value: "text" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "explanationType",
+                                    },
                                   },
                                 ],
                               },
@@ -709,6 +867,10 @@ export const GetPromptsDocument = {
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
                       { kind: "Field", name: { kind: "Name", value: "text" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "explanationType" },
+                      },
                     ],
                   },
                 },

@@ -1,16 +1,33 @@
-from language_reader.core.models import Document, Explanation
-from language_reader.core.models import LRUser as User
-from language_reader.core.models import Prompt
+from language_reader.core.models import (
+    Document,
+    Explanation,
+    ExplanationStatus,
+    ExplanationType,
+    LRUser,
+    Prompt,
+)
 from tests.graphql_helpers import execute_graphql
 
 
-def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: User) -> None:
+def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: LRUser) -> None:
     """When we call the documents endpoint then the signed-in user's documents should be returned."""
     doc = Document.objects.create(title="Sample document", created_by=user)
-    prompt = Prompt.objects.create(text="Sample prompt")
+    prompt = Prompt.objects.create(
+        title="Sample",
+        text="Sample prompt",
+        explanation_type=ExplanationType.BREAKDOWN_EXPLANATION,
+    )
     explanation = Explanation.objects.create(
         document=doc,
-        content="Sample explanation",
+        content={
+            "entries": [
+                {
+                    "source_text": "こんにちは",
+                    "reading": "こんにちは",
+                    "explanation": "A greeting.",
+                }
+            ],
+        },
         start_position=0,
         end_position=1,
         prompt=prompt,
@@ -26,13 +43,23 @@ def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: Us
           explanations{
             items{
               id
-              content
+              content{
+                __typename
+                ... on BreakdownExplanationResult{
+                  entries{
+                    sourceText
+                    reading
+                    explanation
+                  }
+                }
+              }
               startPosition
               endPosition
               status
               prompt{
                 id
                 text
+                explanationType
               }
             }
           }
@@ -50,13 +77,23 @@ def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: Us
                 "items": [
                     {
                         "id": str(explanation.uuid),
-                        "content": "Sample explanation",
+                        "content": {
+                            "__typename": "BreakdownExplanationResult",
+                            "entries": [
+                                {
+                                    "sourceText": "こんにちは",
+                                    "reading": "こんにちは",
+                                    "explanation": "A greeting.",
+                                }
+                            ],
+                        },
                         "startPosition": 0,
                         "endPosition": 1,
                         "status": "GENERATING",
                         "prompt": {
                             "id": str(prompt.uuid),
                             "text": prompt.text,
+                            "explanationType": "BREAKDOWN_EXPLANATION",
                         },
                     }
                 ]
@@ -65,12 +102,101 @@ def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: Us
     ]
 
 
-def test_documents_endpoint_excludes_documents_created_by_other_users(db: None, user: User) -> None:
+def test_documents_endpoint_returns_inline_annotations(db: None, user: LRUser) -> None:
+    """When we call the documents endpoint then inline annotation explanations should be serialized via their own content type."""
+    doc = Document.objects.create(title="Sample document", created_by=user)
+    prompt = Prompt.objects.create(
+        title="Add furigana",
+        text="Add furigana",
+        explanation_type=ExplanationType.INLINE_ANNOTATIONS,
+    )
+    explanation = Explanation.objects.create(
+        document=doc,
+        content={
+            "segments": [
+                {
+                    "text": "昨日",
+                    "reading": "きのう",
+                },
+                {"text": "は", "reading": None},
+                {
+                    "text": "雨",
+                    "reading": "あめ",
+                },
+                {"text": "でした。", "reading": None},
+            ],
+        },
+        start_position=0,
+        end_position=7,
+        prompt=prompt,
+        status=ExplanationStatus.COMPLETED,
+    )
+
+    query = """
+    {
+      documents{
+        items{
+          explanations{
+            items{
+              id
+              content{
+                __typename
+                ... on InlineAnnotationsResult{
+                  segments{
+                    text
+                    reading
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    """
+    assert (res := execute_graphql(query, user=user)).data
+    assert res.data["documents"]["items"] == [
+        {
+            "explanations": {
+                "items": [
+                    {
+                        "id": str(explanation.uuid),
+                        "content": {
+                            "__typename": "InlineAnnotationsResult",
+                            "segments": [
+                                {
+                                    "text": "昨日",
+                                    "reading": "きのう",
+                                },
+                                {
+                                    "text": "は",
+                                    "reading": None,
+                                },
+                                {
+                                    "text": "雨",
+                                    "reading": "あめ",
+                                },
+                                {
+                                    "text": "でした。",
+                                    "reading": None,
+                                },
+                            ],
+                        },
+                    }
+                ]
+            }
+        }
+    ]
+
+
+def test_documents_endpoint_excludes_documents_created_by_other_users(
+    db: None, user: LRUser
+) -> None:
     """When we call the documents endpoint then documents created by another user should not be returned."""
     doc = Document.objects.create(title="Sample document", created_by=user)
     Document.objects.create(
         title="Other user's document",
-        created_by=User.objects.create_user(
+        created_by=LRUser.objects.create_user(
             username="other@example.com", email="other@example.com"
         ),
     )
@@ -89,7 +215,7 @@ def test_documents_endpoint_excludes_documents_created_by_other_users(db: None, 
 
 
 def test_document_endpoint_returns_requested_document_for_signed_in_user(
-    db: None, user: User
+    db: None, user: LRUser
 ) -> None:
     """When we call the document endpoint then the requested signed-in user's document should be returned."""
     doc = Document.objects.create(
@@ -118,12 +244,69 @@ def test_document_endpoint_returns_requested_document_for_signed_in_user(
     }
 
 
-def test_document_endpoint_errors_for_document_created_by_other_user(db: None, user: User) -> None:
+def test_document_endpoint_returns_generating_explanation_without_content(
+    db: None, user: LRUser
+) -> None:
+    """When an explanation is still generating then the document query should return null content."""
+    doc = Document.objects.create(
+        title="Sample document",
+        content="こんにちは",
+        created_by=user,
+    )
+    prompt = Prompt.objects.create(
+        title="Break down words",
+        text="Explain this",
+        explanation_type=ExplanationType.BREAKDOWN_EXPLANATION,
+    )
+    explanation = Explanation.objects.create(
+        document=doc,
+        content=None,
+        start_position=1,
+        end_position=5,
+        prompt=prompt,
+        status=ExplanationStatus.GENERATING,
+    )
+
+    query = f"""
+    {{
+      document(id: "{doc.uuid}") {{
+        explanations {{
+          items {{
+            id
+            content {{
+              __typename
+            }}
+            status
+          }}
+        }}
+      }}
+    }}
+    """
+
+    assert (res := execute_graphql(query, user=user)).errors is None
+    assert res.data == {
+        "document": {
+            "explanations": {
+                "items": [
+                    {
+                        "id": str(explanation.uuid),
+                        "content": None,
+                        "status": "GENERATING",
+                    }
+                ]
+            }
+        }
+    }
+
+
+def test_document_endpoint_errors_for_document_created_by_other_user(
+    db: None, user: LRUser
+) -> None:
     """When we call the document endpoint for a document created by another user, we should receive an error."""
     other_user_document = Document.objects.create(
         title="Other user's document",
         content="some content",
-        created_by=User.objects.create_user(
+        created_by=LRUser.objects.create_user(
             username="other@example.com", email="other@example.com"
         ),
     )
@@ -140,7 +323,7 @@ def test_document_endpoint_errors_for_document_created_by_other_user(db: None, u
     assert res.data is None
 
 
-def test_create_document(db: None, user: User) -> None:
+def test_create_document(db: None, user: LRUser) -> None:
     """When we call the createDocument mutation then a document should be created."""
     mutation = """
     mutation {
@@ -155,7 +338,7 @@ def test_create_document(db: None, user: User) -> None:
     assert Document.objects.get(title="Sample document", content="some content")
 
 
-def test_delete_document(db: None, user: User) -> None:
+def test_delete_document(db: None, user: LRUser) -> None:
     """When we call the deleteDocument mutation, the document should be deleted."""
     document = Document.objects.create(
         title="Sample document",
@@ -175,13 +358,13 @@ def test_delete_document(db: None, user: User) -> None:
 
 
 def test_delete_document_does_not_delete_document_created_by_other_user(
-    db: None, user: User
+    db: None, user: LRUser
 ) -> None:
     """When we call the deleteDocument mutation, a document created by another user should not be deleted."""
     document = Document.objects.create(
         title="Other user's document",
         content="some content",
-        created_by=User.objects.create_user(
+        created_by=LRUser.objects.create_user(
             username="other@example.com", email="other@example.com"
         ),
     )

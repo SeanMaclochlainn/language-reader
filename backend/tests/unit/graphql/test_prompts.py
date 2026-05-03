@@ -4,9 +4,17 @@ from tests.graphql_helpers import execute_graphql
 
 
 def test_prompts_endpoint(db: None, user: User) -> None:
-    """When we call the prompts endpoint a paginated list of prompts should be returned"""
-    sample_prompt = Prompt.objects.create(text="Sample prompt")
-    another_prompt = Prompt.objects.create(text="Another prompt")
+    """When we call the prompts endpoint, a paginated list of prompts should be returned."""
+    sample_prompt = Prompt.objects.create(
+        title="Sample",
+        text="Sample prompt",
+        explanation_type="breakdown_explanation",
+    )
+    another_prompt = Prompt.objects.create(
+        title="Another",
+        text="Another prompt",
+        explanation_type="inline_annotations",
+    )
 
     query = """
     {
@@ -14,6 +22,7 @@ def test_prompts_endpoint(db: None, user: User) -> None:
         items{
           id
           text
+          explanationType
         }
       }
     }
@@ -24,8 +33,16 @@ def test_prompts_endpoint(db: None, user: User) -> None:
         [
             p in res.data["prompts"]["items"]
             for p in [
-                {"id": f"{sample_prompt.uuid}", "text": "Sample prompt"},
-                {"id": f"{another_prompt.uuid}", "text": "Another prompt"},
+                {
+                    "id": f"{sample_prompt.uuid}",
+                    "text": "Sample prompt",
+                    "explanationType": "BREAKDOWN_EXPLANATION",
+                },
+                {
+                    "id": f"{another_prompt.uuid}",
+                    "text": "Another prompt",
+                    "explanationType": "INLINE_ANNOTATIONS",
+                },
             ]
         ]
     )

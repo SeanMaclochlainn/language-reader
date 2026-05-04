@@ -19,7 +19,7 @@ test("user can retry a failed explanation", async ({ page }) => {
 
   await page.getByRole("button", { name: "Retry" }).click();
 
-  await expect(page.getByText("Mock explanation for:")).toBeVisible({
+  await expect(page.getByText("Prompt used:")).toBeVisible({
     timeout: 10000,
   });
 

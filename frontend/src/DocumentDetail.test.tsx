@@ -638,50 +638,6 @@ describe("DocumentDetail", () => {
     ).not.toBeInTheDocument();
   });
 
-  test("shows prompt title and toggles the full prompt text for a completed explanation", async () => {
-    const fullPromptText =
-      /Explain the grammar and preserve line breaks\.\s*Use concise bullets\./;
-
-    setUseQueryMock({
-      document: createMockDocumentData("Line 1", [
-        {
-          id: "0b7ef975-9024-4fbd-8f08-074cdc8759ae",
-          content: createMockExplanationContent(),
-          startPosition: 1,
-          endPosition: 6,
-          status: ExplanationStatus.Completed,
-          prompt: {
-            id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
-            title: "Explanation Prompt",
-            text: "Explain the grammar and preserve line breaks.\nUse concise bullets.",
-            explanationType: ExplanationType.BreakdownExplanation,
-          },
-        },
-      ]),
-      prompts: createMockPromptsData(),
-    });
-
-    const user = userEvent.setup();
-
-    renderDocumentDetail();
-
-    expect(screen.queryByText("Explanation Prompt")).not.toBeInTheDocument();
-
-    await user.click(screen.getByText("Line 1"));
-
-    expect(screen.getAllByText("Prompt")).toHaveLength(1);
-    expect(screen.getByText("Explanation Prompt")).toBeInTheDocument();
-    expect(screen.queryByText(fullPromptText)).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Show prompt" }));
-
-    expect(screen.getByText(fullPromptText)).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Hide prompt" }));
-
-    expect(screen.queryByText(fullPromptText)).not.toBeInTheDocument();
-  });
-
   test("keeps expanded explanations visible when activating a different sentence", async () => {
     setUseQueryMock({
       document: createMockDocumentData("Line 1\nLine 2", [

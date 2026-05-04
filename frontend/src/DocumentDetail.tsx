@@ -59,8 +59,6 @@ const DocumentDetail = (): JSX.Element => {
     RetryExplanationMutationVariables
   >(RetryExplanationDocument);
   const [selectedPromptId, setSelectedPromptId] = useState<string>("");
-  const [expandedExplanationPromptIds, setExpandedExplanationPromptIds] =
-    useState<Set<string>>(new Set());
   const [expandedExplanationIds, setExpandedExplanationIds] = useState<
     Set<string>
   >(new Set());
@@ -109,7 +107,6 @@ const DocumentDetail = (): JSX.Element => {
           event.target instanceof Element &&
           !event.target.closest(".document-sentence, .sentence-followup")
         ) {
-          setExpandedExplanationPromptIds(new Set());
           setIsPromptMenuOpen(false);
           setActiveSentenceId(null);
         }
@@ -160,7 +157,6 @@ const DocumentDetail = (): JSX.Element => {
                   }${activeSentenceId === sentenceId ? " is-active" : ""}`}
                   onClick={() => {
                     if (activeSentenceId !== sentenceId) {
-                      setExpandedExplanationPromptIds(new Set());
                       setIsPromptMenuOpen(false);
                     }
 
@@ -246,8 +242,6 @@ const DocumentDetail = (): JSX.Element => {
                     {shouldShowCompletedExplanations && (
                       <div className="explanations-container">
                         {visibleCompletedExplanations.map((explanation) => {
-                          const isPromptExpanded =
-                            expandedExplanationPromptIds.has(explanation.id);
                           const isExplanationExpanded =
                             expandedExplanationIds.has(explanation.id);
 
@@ -257,35 +251,10 @@ const DocumentDetail = (): JSX.Element => {
                               className="explanation-box"
                             >
                               <div className="explanation-prompt">
-                                <p className="explanation-prompt-label">
-                                  Prompt
-                                </p>
                                 <p className="explanation-prompt-title">
                                   {explanation.prompt.title}
                                 </p>
                                 <div className="explanation-actions">
-                                  <button
-                                    type="button"
-                                    className="explanation-toggle-button"
-                                    onClick={() =>
-                                      setExpandedExplanationPromptIds(
-                                        (current) => {
-                                          const next = new Set(current);
-                                          if (next.has(explanation.id)) {
-                                            next.delete(explanation.id);
-                                          } else {
-                                            next.add(explanation.id);
-                                          }
-
-                                          return next;
-                                        },
-                                      )
-                                    }
-                                  >
-                                    {isPromptExpanded
-                                      ? "Hide prompt"
-                                      : "Show prompt"}
-                                  </button>
                                   {explanation.content && (
                                     <button
                                       type="button"
@@ -309,11 +278,6 @@ const DocumentDetail = (): JSX.Element => {
                                   )}
                                 </div>
                               </div>
-                              {isPromptExpanded && (
-                                <p className="explanation-prompt-text">
-                                  {explanation.prompt.text}
-                                </p>
-                              )}
                               {explanation.content && isExplanationExpanded && (
                                 <div
                                   className="explanation-content"

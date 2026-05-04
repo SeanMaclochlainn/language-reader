@@ -27,7 +27,6 @@ query GetDocument($id: ID!) {
         prompt {
           id
           title
-          text
           explanationType
         }
         status
@@ -51,7 +50,6 @@ query GetPrompts {
     items {
       id
       title
-      text
       explanationType
     }
   }

@@ -247,7 +247,6 @@ export type GetDocumentQuery = {
           __typename?: "Prompt";
           id: string;
           title: string;
-          text: string;
           explanationType: ExplanationType;
         };
       }>;
@@ -280,7 +279,6 @@ export type GetPromptsQuery = {
       __typename?: "Prompt";
       id: string;
       title: string;
-      text: string;
       explanationType: ExplanationType;
     }>;
   };
@@ -773,10 +771,6 @@ export const GetDocumentDocument = {
                                   },
                                   {
                                     kind: "Field",
-                                    name: { kind: "Name", value: "text" },
-                                  },
-                                  {
-                                    kind: "Field",
                                     name: {
                                       kind: "Name",
                                       value: "explanationType",
@@ -866,7 +860,6 @@ export const GetPromptsDocument = {
                     selections: [
                       { kind: "Field", name: { kind: "Name", value: "id" } },
                       { kind: "Field", name: { kind: "Name", value: "title" } },
-                      { kind: "Field", name: { kind: "Name", value: "text" } },
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "explanationType" },

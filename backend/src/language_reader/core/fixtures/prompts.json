@@ -16,5 +16,14 @@
     "text": "Add the furigana for this text.",
     "explanation_type": "inline_annotations"
   }
+},
+{
+  "model": "reader_core.prompt",
+  "fields": {
+    "uuid": "5f8bc1d0-985d-4563-9714-64759f06778d",
+    "title": "Add romaji",
+    "text": "Add romaji for each part of this text",
+    "explanation_type": "inline_annotations"
+  }
 }
 ]

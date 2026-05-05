@@ -104,14 +104,8 @@ def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: LR
 
 def test_documents_endpoint_returns_inline_annotations(db: None, user: LRUser) -> None:
     """When we call the documents endpoint then inline annotation explanations should be serialized via their own content type."""
-    doc = Document.objects.create(title="Sample document", created_by=user)
-    prompt = Prompt.objects.create(
-        title="Add furigana",
-        text="Add furigana",
-        explanation_type=ExplanationType.INLINE_ANNOTATIONS,
-    )
     explanation = Explanation.objects.create(
-        document=doc,
+        document=Document.objects.create(title="Sample document", created_by=user),
         content={
             "segments": [
                 {
@@ -128,7 +122,11 @@ def test_documents_endpoint_returns_inline_annotations(db: None, user: LRUser) -
         },
         start_position=0,
         end_position=7,
-        prompt=prompt,
+        prompt=Prompt.objects.create(
+            title="Add furigana",
+            text="Add furigana",
+            explanation_type=ExplanationType.INLINE_ANNOTATIONS,
+        ),
         status=ExplanationStatus.COMPLETED,
     )
 

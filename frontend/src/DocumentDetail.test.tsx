@@ -538,9 +538,7 @@ describe("DocumentDetail", () => {
       ).toBeInTheDocument(),
     );
 
-    expect(
-      screen.getByRole("button", { name: "Hide explanation" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hide" })).toBeInTheDocument();
     expect(
       screen.queryByText("Failed to generate explanation."),
     ).not.toBeInTheDocument();
@@ -580,9 +578,7 @@ describe("DocumentDetail", () => {
     expect(
       screen.queryByText(/This is the completed explanation/),
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Show explanation" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Generate" })).not.toBeDisabled();
   });
 
@@ -663,7 +659,7 @@ describe("DocumentDetail", () => {
     renderDocumentDetail();
 
     await user.click(screen.getByText("Line 1"));
-    await user.click(screen.getByRole("button", { name: "Show explanation" }));
+    await user.click(screen.getByRole("button", { name: "Show" }));
 
     expect(screen.queryByText("Answer:")).not.toBeInTheDocument();
     expect(
@@ -675,9 +671,7 @@ describe("DocumentDetail", () => {
     expect(
       screen.getByText(/This is the completed explanation/),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Hide explanation" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hide" })).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Generate" }),
     ).toBeInTheDocument();
@@ -716,20 +710,16 @@ describe("DocumentDetail", () => {
     expect(
       screen.queryByText(/This is the completed explanation/),
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Show explanation" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Show explanation" }));
+    await user.click(screen.getByRole("button", { name: "Show" }));
 
     expect(
       screen.getByText(/This is the completed explanation/),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Hide explanation" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hide" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Hide explanation" }));
+    await user.click(screen.getByRole("button", { name: "Hide" }));
 
     expect(
       screen.queryByText(/This is the completed explanation/),
@@ -761,7 +751,7 @@ describe("DocumentDetail", () => {
     renderDocumentDetail();
 
     await user.click(screen.getByText("Line 1"));
-    await user.click(screen.getByRole("button", { name: "Show explanation" }));
+    await user.click(screen.getByRole("button", { name: "Show" }));
 
     expect(
       document.querySelector(

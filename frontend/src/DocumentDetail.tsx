@@ -271,9 +271,7 @@ const DocumentDetail = (): JSX.Element => {
                                         })
                                       }
                                     >
-                                      {isExplanationExpanded
-                                        ? "Hide explanation"
-                                        : "Show explanation"}
+                                      {isExplanationExpanded ? "Hide" : "Show"}
                                     </button>
                                   )}
                                 </div>

@@ -1,6 +1,13 @@
 from django.conf import settings
-from django.http import HttpRequest, HttpResponse
+from django.http import FileResponse, HttpRequest, HttpResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
+
+
+def favicon_view(request: HttpRequest) -> FileResponse:
+    return FileResponse(
+        (settings.FRONTEND_DIR / "dist" / "favicon.svg").open("rb"),
+        content_type="image/svg+xml",
+    )
 
 
 @ensure_csrf_cookie

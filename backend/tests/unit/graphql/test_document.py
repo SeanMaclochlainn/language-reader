@@ -187,6 +187,63 @@ def test_documents_endpoint_returns_inline_annotations(db: None, user: LRUser) -
     ]
 
 
+def test_documents_endpoint_returns_plain_explanations(db: None, user: LRUser) -> None:
+    """When documents are queried, plain explanations should use their own content type."""
+    explanation = Explanation.objects.create(
+        document=Document.objects.create(title="Sample document", created_by=user),
+        content={
+            "translation": "How are you?",
+            "note": None,
+        },
+        start_position=0,
+        end_position=5,
+        prompt=Prompt.objects.create(
+            title="Translate",
+            text="Translate into natural English. Set note to null unless nuance matters.",
+            explanation_type=ExplanationType.PLAIN_EXPLANATION,
+        ),
+        status=ExplanationStatus.COMPLETED,
+    )
+
+    query = """
+    {
+      documents{
+        items{
+          explanations{
+            items{
+              id
+              content{
+                __typename
+                ... on PlainExplanationResult{
+                  translation
+                  note
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    """
+    assert (res := execute_graphql(query, user=user)).data
+    assert res.data["documents"]["items"] == [
+        {
+            "explanations": {
+                "items": [
+                    {
+                        "id": str(explanation.uuid),
+                        "content": {
+                            "__typename": "PlainExplanationResult",
+                            "translation": "How are you?",
+                            "note": None,
+                        },
+                    }
+                ]
+            }
+        }
+    ]
+
+
 def test_documents_endpoint_excludes_documents_created_by_other_users(
     db: None, user: LRUser
 ) -> None:

@@ -28,6 +28,7 @@ from rest_framework.views import APIView
 from language_reader.core.explanation_schemas import (
     SCHEMA_BY_EXPLANATION_TYPE,
     BreakdownExplanation,
+    PlainExplanation,
 )
 from language_reader.core.models import (
     Document,
@@ -132,13 +133,30 @@ GraphQLInlineAnnotationsResult = GraphQLObjectType(
     },
 )
 
+
+GraphQLPlainExplanationResult = GraphQLObjectType(
+    "PlainExplanationResult",
+    fields={
+        "translation": GraphQLField(GraphQLNonNull(GraphQLString)),
+        "note": GraphQLField(GraphQLString),
+    },
+)
+
 GraphQLExplanationContent = GraphQLUnionType(
     "ExplanationContent",
-    types=[GraphQLBreakdownExplanationResult, GraphQLInlineAnnotationsResult],
+    types=[
+        GraphQLBreakdownExplanationResult,
+        GraphQLInlineAnnotationsResult,
+        GraphQLPlainExplanationResult,
+    ],
     resolve_type=lambda content, info, _abstract_type: (
         "BreakdownExplanationResult"
         if isinstance(content, BreakdownExplanation)
-        else "InlineAnnotationsResult"
+        else (
+            "PlainExplanationResult"
+            if isinstance(content, PlainExplanation)
+            else "InlineAnnotationsResult"
+        )
     ),
 )
 

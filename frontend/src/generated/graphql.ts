@@ -71,7 +71,8 @@ export type Explanation = {
 
 export type ExplanationContent =
   | BreakdownExplanationResult
-  | InlineAnnotationsResult;
+  | InlineAnnotationsResult
+  | PlainExplanationResult;
 
 export type ExplanationList = {
   __typename?: "ExplanationList";
@@ -87,6 +88,7 @@ export enum ExplanationStatus {
 export enum ExplanationType {
   BreakdownExplanation = "BREAKDOWN_EXPLANATION",
   InlineAnnotations = "INLINE_ANNOTATIONS",
+  PlainExplanation = "PLAIN_EXPLANATION",
 }
 
 export type InlineAnnotationsResult = {
@@ -125,6 +127,12 @@ export type MutationExplainSelectionArgs = {
 
 export type MutationRetryExplanationArgs = {
   id: Scalars["ID"]["input"];
+};
+
+export type PlainExplanationResult = {
+  __typename?: "PlainExplanationResult";
+  note: Maybe<Scalars["String"]["output"]>;
+  translation: Scalars["String"]["output"];
 };
 
 export type Prompt = {
@@ -241,6 +249,11 @@ export type GetDocumentQuery = {
                 text: string;
                 reading: string | null;
               }>;
+            }
+          | {
+              __typename: "PlainExplanationResult";
+              translation: string;
+              note: string | null;
             }
           | null;
         prompt: {
@@ -740,6 +753,32 @@ export const GetDocumentDocument = {
                                               },
                                             ],
                                           },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                  {
+                                    kind: "InlineFragment",
+                                    typeCondition: {
+                                      kind: "NamedType",
+                                      name: {
+                                        kind: "Name",
+                                        value: "PlainExplanationResult",
+                                      },
+                                    },
+                                    selectionSet: {
+                                      kind: "SelectionSet",
+                                      selections: [
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "translation",
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: { kind: "Name", value: "note" },
                                         },
                                       ],
                                     },

@@ -64,3 +64,37 @@ test("renders inline annotations as ruby text", () => {
   expect(screen.getByText("雨")).toContainHTML("<ruby>雨<rt>あめ</rt></ruby>");
   expect(screen.getByText(/でした。/)).toBeInTheDocument();
 });
+
+test("renders plain explanation content with an optional note", () => {
+  render(
+    <ExplanationContent
+      content={
+        {
+          __typename: "PlainExplanationResult",
+          translation: "How are you?",
+          note: "A casual greeting.",
+        } satisfies NonNullable<Explanation["content"]>
+      }
+    />,
+  );
+
+  expect(screen.getByText("How are you?")).toBeInTheDocument();
+  expect(screen.getByText("A casual greeting.")).toBeInTheDocument();
+});
+
+test("renders plain explanation content without a null note", () => {
+  render(
+    <ExplanationContent
+      content={
+        {
+          __typename: "PlainExplanationResult",
+          translation: "Thank you.",
+          note: null,
+        } satisfies NonNullable<Explanation["content"]>
+      }
+    />,
+  );
+
+  expect(screen.getByText("Thank you.")).toBeInTheDocument();
+  expect(screen.queryByText("null")).not.toBeInTheDocument();
+});

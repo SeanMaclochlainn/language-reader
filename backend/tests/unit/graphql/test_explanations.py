@@ -82,9 +82,7 @@ def test_explain_selection(db: None, mock_explainer: None, user: User) -> None:
     """
     execute_graphql(mutation, user=user)
 
-    explanation = Explanation.objects.get()
-
-    assert explanation.content == {
+    assert Explanation.objects.get().content == {
         "entries": [
             {
                 "source_text": "こんにちは",
@@ -159,9 +157,7 @@ def test_explain_selection_persists_inline_annotations(
     """
     execute_graphql(mutation, user=user)
 
-    explanation = Explanation.objects.get()
-
-    assert explanation.content == {
+    assert Explanation.objects.get().content == {
         "segments": [
             {
                 "text": "昨日",

@@ -32,12 +32,18 @@ class InlineAnnotations(ResultModel):
     segments: list[AnnotatedSegment]
 
 
-type ExplanationResult = BreakdownExplanation | InlineAnnotations
+class PlainExplanation(ResultModel):
+    translation: str
+    note: str | None = None
+
+
+type ExplanationResult = BreakdownExplanation | InlineAnnotations | PlainExplanation
 
 
 SCHEMA_BY_EXPLANATION_TYPE: dict[
-    ExplanationType, type[BreakdownExplanation] | type[InlineAnnotations]
+    ExplanationType, type[BreakdownExplanation] | type[InlineAnnotations] | type[PlainExplanation]
 ] = {
+    ExplanationType.PLAIN_EXPLANATION: PlainExplanation,
     ExplanationType.BREAKDOWN_EXPLANATION: BreakdownExplanation,
     ExplanationType.INLINE_ANNOTATIONS: InlineAnnotations,
 }

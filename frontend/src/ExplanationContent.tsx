@@ -42,6 +42,17 @@ export const ExplanationContent = ({
     );
   }
 
+  if (content.__typename === "PlainExplanationResult") {
+    return (
+      <>
+        <p className="plain-explanation-translation">{content.translation}</p>
+        {content.note && (
+          <p className="plain-explanation-note">{content.note}</p>
+        )}
+      </>
+    );
+  }
+
   return (
     <>
       {content.entries.length > 0 && (

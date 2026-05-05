@@ -21,6 +21,10 @@ query GetDocument($id: ID!) {
               reading
             }
           }
+          ... on PlainExplanationResult {
+            translation
+            note
+          }
         }
         startPosition
         endPosition

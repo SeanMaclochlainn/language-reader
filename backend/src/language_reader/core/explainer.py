@@ -7,6 +7,7 @@ from language_reader.core.explanation_schemas import (
     BreakdownExplanation,
     ExplanationResult,
     InlineAnnotations,
+    PlainExplanation,
 )
 from language_reader.core.models import ExplanationType
 
@@ -31,5 +32,5 @@ class OpenAIExplainer(Explainer):
         )
         if (parsed := response.output_parsed) is None:
             raise ValueError("OpenAI returned no parsed payload")
-        assert isinstance(parsed, BreakdownExplanation | InlineAnnotations)
+        assert isinstance(parsed, BreakdownExplanation | InlineAnnotations | PlainExplanation)
         return parsed

@@ -9,6 +9,7 @@ from language_reader.core.explanation_schemas import (
     ExplanationEntry,
     ExplanationResult,
     InlineAnnotations,
+    PlainExplanation,
 )
 from language_reader.core.models import Document, Explanation, ExplanationType
 from language_reader.core.models import LRUser as User
@@ -56,6 +57,15 @@ class MockExplainer(Explainer):
                         text="でした。",
                     ),
                 ]
+            )
+        if (
+            text == "元気ですか？"
+            and prompt == "plain explanation"
+            and explanation_type == ExplanationType.PLAIN_EXPLANATION
+        ):
+            return PlainExplanation(
+                translation="How are you?",
+                note=None,
             )
         raise ValueError()
 
@@ -170,6 +180,26 @@ def test_explain_selection_persists_inline_annotations(
             },
             {"text": "でした。", "reading": None},
         ],
+    }
+
+
+def test_explain_selection_persists_plain_explanation(
+    db: None, mock_explainer: None, user: User
+) -> None:
+    """When we use a plain prompt, translation-first content should be persisted."""
+    mutation = f"""
+    mutation {{
+      explainSelection(documentId: "{Document.objects.create(content='元気ですか？', created_by=user).uuid}",
+      startPosition: 1,
+      endPosition: 6,
+      promptId: "{Prompt.objects.create(title="Translate", text="plain explanation", explanation_type=ExplanationType.PLAIN_EXPLANATION).uuid}")
+    }}
+    """
+    execute_graphql(mutation, user=user)
+
+    assert Explanation.objects.get().content == {
+        "translation": "How are you?",
+        "note": None,
     }
 
 

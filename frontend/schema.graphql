@@ -24,7 +24,10 @@ type Explanation {
   status: ExplanationStatus!
 }
 
-union ExplanationContent = BreakdownExplanationResult | InlineAnnotationsResult
+union ExplanationContent =
+  | BreakdownExplanationResult
+  | InlineAnnotationsResult
+  | PlainExplanationResult
 
 type BreakdownExplanationResult {
   entries: [BreakdownExplanationEntry!]!
@@ -40,6 +43,11 @@ type InlineAnnotationsResult {
   segments: [AnnotatedSegment!]!
 }
 
+type PlainExplanationResult {
+  translation: String!
+  note: String
+}
+
 type AnnotatedSegment {
   text: String!
   reading: String
@@ -53,6 +61,7 @@ type Prompt {
 }
 
 enum ExplanationType {
+  PLAIN_EXPLANATION
   BREAKDOWN_EXPLANATION
   INLINE_ANNOTATIONS
 }

@@ -94,7 +94,7 @@
 
 .sentence-generate-actions {
   position: absolute;
-  right: 0;
+  left: 0;
   bottom: calc(100% + var(--space-2));
   z-index: 1;
   display: inline-flex;
@@ -141,7 +141,7 @@
 .sentence-prompt-menu {
   position: absolute;
   top: calc(100% + var(--space-2));
-  right: 0;
+  left: 0;
   display: grid;
   gap: var(--space-1);
   min-width: max(100%, 180px);

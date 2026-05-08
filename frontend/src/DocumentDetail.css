@@ -189,7 +189,7 @@
 
 .explain-button {
   padding: var(--space-2) var(--space-4);
-  background-color: #28a745;
+  background-color: var(--color-primary);
   color: var(--color-surface);
   border: none;
   border-radius: var(--radius-sm);
@@ -199,11 +199,15 @@
 }
 
 .explain-button:hover {
-  background-color: #218838;
+  background-color: color-mix(
+    in srgb,
+    var(--color-primary) 88%,
+    var(--color-text) 12%
+  );
 }
 
 .explain-button:disabled {
-  background-color: #6c757d;
+  background-color: var(--color-text-muted);
   cursor: not-allowed;
 }
 

@@ -102,7 +102,11 @@
   box-shadow: 0 10px 24px color-mix(in srgb, var(--color-text) 16%, transparent);
 }
 
-.sentence-generate-button-primary {
+.explain-button.sentence-generate-button-primary {
+  display: inline-grid;
+  width: 40px;
+  padding: var(--space-2);
+  place-items: center;
   border-radius: var(--radius-sm) 0 0 var(--radius-sm);
 }
 

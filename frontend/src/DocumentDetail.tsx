@@ -1,6 +1,7 @@
 import { useParams, Link } from "react-router-dom";
 import { Fragment, useState, type JSX } from "react";
 import { FaTrashAlt, FaArrowLeft } from "react-icons/fa";
+import { MdAutoAwesome } from "react-icons/md";
 import { useQuery, useMutation } from "@apollo/client/react";
 import {
   GetDocumentDocument,
@@ -140,12 +141,12 @@ const DocumentDetail = (): JSX.Element => {
               (e) => e.status === ExplanationStatus.Failed,
             );
             const sentenceId = `${textSpan.start}-${textSpan.end}`;
-            const visibleCompletedExplanations =
-              activeSentenceId === sentenceId
-                ? completedExplanations
-                : completedExplanations.filter((e) =>
-                    expandedExplanationIds.has(e.id),
-                  );
+            const isActiveSentence = activeSentenceId === sentenceId;
+            const visibleCompletedExplanations = isActiveSentence
+              ? completedExplanations
+              : completedExplanations.filter((e) =>
+                  expandedExplanationIds.has(e.id),
+                );
             const shouldShowCompletedExplanations =
               visibleCompletedExplanations.length > 0;
 
@@ -154,7 +155,7 @@ const DocumentDetail = (): JSX.Element => {
                 <span
                   className={`document-sentence${
                     hasCompletedExplanations ? " has-explanations" : ""
-                  }${activeSentenceId === sentenceId ? " is-active" : ""}`}
+                  }${isActiveSentence ? " is-active" : ""}`}
                   onClick={() => {
                     if (activeSentenceId !== sentenceId) {
                       setIsPromptMenuOpen(false);
@@ -164,7 +165,7 @@ const DocumentDetail = (): JSX.Element => {
                   }}
                 >
                   {textSpan.text}
-                  {activeSentenceId === sentenceId && (
+                  {isActiveSentence && (
                     <span className="sentence-generate-actions">
                       <button
                         type="button"
@@ -181,8 +182,11 @@ const DocumentDetail = (): JSX.Element => {
                           });
                         }}
                         disabled={hasPendingExplanation}
+                        title={
+                          hasPendingExplanation ? "Generating..." : "Generate"
+                        }
                       >
-                        {hasPendingExplanation ? "Generating..." : "Generate"}
+                        <MdAutoAwesome />
                       </button>
                       <button
                         type="button"

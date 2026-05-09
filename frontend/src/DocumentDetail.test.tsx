@@ -14,6 +14,7 @@ import { useQuery, useMutation } from "@apollo/client/react";
 import {
   Explanation,
   ExplanationStatus,
+  ExplainSelectionDocument,
   GetDocumentDocument,
   GetPromptsDocument,
   ExplanationType,
@@ -57,9 +58,14 @@ const getPromptToggle = (title: string): HTMLButtonElement => {
 };
 
 const createUseMutationResult = (
-  mutateFn: useMutation.MutationFunction<unknown, OperationVariables>,
+  mutateFn: useMutation.MutationFunction<unknown, OperationVariables> = () =>
+    Promise.resolve({ data: undefined }),
 ): useMutation.ResultTuple<unknown, OperationVariables> => [
-  mutateFn,
+  ((options) =>
+    Promise.resolve(mutateFn(options))) as useMutation.MutationFunction<
+    unknown,
+    OperationVariables
+  >,
   {
     loading: false,
     error: undefined,
@@ -166,7 +172,7 @@ describe("DocumentDetail", () => {
     vi.mocked(useMutation).mockReset();
     setUseQueryMock();
 
-    vi.mocked(useMutation).mockReturnValue(createUseMutationResult(vi.fn()));
+    vi.mocked(useMutation).mockReturnValue(createUseMutationResult());
   });
 
   test('shows "Loading…" when prompts are being loaded', () => {
@@ -276,14 +282,16 @@ describe("DocumentDetail", () => {
     await user.click(getPromptToggle("Prompt Two"));
     await user.click(screen.getByRole("button", { name: "Generate" }));
 
-    expect(mockedExplainSelection).toHaveBeenCalledWith({
-      variables: {
-        documentId: "c2a14641-b5f8-4f74-ab30-278b3a206178",
-        startPosition: 1,
-        endPosition: 6,
-        promptId: "prompt-2",
-      },
-    });
+    expect(mockedExplainSelection).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variables: {
+          documentId: "c2a14641-b5f8-4f74-ab30-278b3a206178",
+          startPosition: 1,
+          endPosition: 6,
+          promptId: "prompt-2",
+        },
+      }),
+    );
   });
 
   test("closes the prompt menu when clicking away", async () => {
@@ -337,37 +345,19 @@ describe("DocumentDetail", () => {
 
     renderDocumentDetail();
 
-    await user.click(screen.getByText("Line 1"));
-    await user.click(screen.getByRole("button", { name: "Generate" }));
     await user.click(screen.getByText("Line 2"));
     await user.click(screen.getByRole("button", { name: "Generate" }));
-    await user.click(screen.getByText("Line 3"));
-    await user.click(screen.getByRole("button", { name: "Generate" }));
 
-    expect(mockedExplainSelection).toHaveBeenCalledWith({
-      variables: {
-        documentId: "c2a14641-b5f8-4f74-ab30-278b3a206178",
-        startPosition: 1,
-        endPosition: 6,
-        promptId: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
-      },
-    });
-    expect(mockedExplainSelection).toHaveBeenCalledWith({
-      variables: {
-        documentId: "c2a14641-b5f8-4f74-ab30-278b3a206178",
-        startPosition: 8,
-        endPosition: 13,
-        promptId: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
-      },
-    });
-    expect(mockedExplainSelection).toHaveBeenCalledWith({
-      variables: {
-        documentId: "c2a14641-b5f8-4f74-ab30-278b3a206178",
-        startPosition: 15,
-        endPosition: 20,
-        promptId: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
-      },
-    });
+    expect(mockedExplainSelection).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variables: {
+          documentId: "c2a14641-b5f8-4f74-ab30-278b3a206178",
+          startPosition: 8,
+          endPosition: 13,
+          promptId: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+        },
+      }),
+    );
   });
 
   test("renders sentence-like spans bounded by punctuation and line breaks", async () => {
@@ -446,6 +436,92 @@ describe("DocumentDetail", () => {
     ).toBeDisabled();
   });
 
+  test("disables Generate for other sentences while an explanation is generating", async () => {
+    setUseQueryMock({
+      document: createMockDocumentData("Line 1\nLine 2", [
+        {
+          id: "c2a14641-b5f8-4f74-ab30-278b3a206178",
+          content: null,
+          startPosition: 1,
+          endPosition: 6,
+          status: ExplanationStatus.Generating,
+          prompt: {
+            id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+            title: "Test Prompt",
+            text: "Explain this document",
+            explanationType: ExplanationType.BreakdownExplanation,
+          },
+        },
+      ]),
+      prompts: createMockPromptsData(),
+    });
+
+    const user = userEvent.setup();
+
+    renderDocumentDetail();
+
+    await user.click(screen.getByText("Line 2"));
+
+    expect(
+      screen.getByRole("button", { name: "Generating..." }),
+    ).toBeDisabled();
+  });
+
+  test("shows a spinner on the clicked Generate button before the mutation returns", async () => {
+    vi.mocked(useMutation).mockImplementation((document: DocumentNode) => {
+      if (document === ExplainSelectionDocument) {
+        return createUseMutationResult(() => new Promise(() => undefined));
+      }
+      return createUseMutationResult();
+    });
+
+    setUseQueryMock({
+      document: createMockDocumentData("Line 1"),
+      prompts: createMockPromptsData(),
+    });
+
+    const user = userEvent.setup();
+
+    renderDocumentDetail();
+
+    await user.click(screen.getByText("Line 1"));
+    await user.click(screen.getByRole("button", { name: "Generate" }));
+
+    const generateButton = screen.getByRole("button", {
+      name: "Generating...",
+    });
+    expect(generateButton).toBeDisabled();
+    expect(
+      generateButton.querySelector(".sentence-generate-spinner"),
+    ).toBeInTheDocument();
+  });
+
+  test("disables Generate for other sentences while the explanation start request is in flight", async () => {
+    vi.mocked(useMutation).mockImplementation((document: DocumentNode) => {
+      if (document === ExplainSelectionDocument) {
+        return createUseMutationResult(() => new Promise(() => undefined));
+      }
+      return createUseMutationResult();
+    });
+
+    setUseQueryMock({
+      document: createMockDocumentData("Line 1\nLine 2"),
+      prompts: createMockPromptsData(),
+    });
+
+    const user = userEvent.setup();
+
+    renderDocumentDetail();
+
+    await user.click(screen.getByText("Line 1"));
+    await user.click(screen.getByRole("button", { name: "Generate" }));
+    await user.click(screen.getByText("Line 2"));
+
+    expect(
+      screen.getByRole("button", { name: "Generating..." }),
+    ).toBeDisabled();
+  });
+
   test("displays error message and retry button for failed explanation", () => {
     setUseQueryMock({
       document: createMockDocumentData("Line 1", [
@@ -514,7 +590,7 @@ describe("DocumentDetail", () => {
       if (document === RetryExplanationDocument) {
         return createUseMutationResult(mockedRetryExplanation);
       }
-      return createUseMutationResult(vi.fn());
+      return createUseMutationResult();
     });
 
     const user = userEvent.setup();

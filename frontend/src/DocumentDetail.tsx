@@ -65,6 +65,7 @@ const DocumentDetail = (): JSX.Element => {
   >(new Set());
   const [activeSentenceId, setActiveSentenceId] = useState<string | null>(null);
   const [isPromptMenuOpen, setIsPromptMenuOpen] = useState(false);
+  const [isStartingExplanation, setIsStartingExplanation] = useState(false);
 
   if ((documentLoading && !documentData) || (promptsLoading && !promptsData))
     return <p>Loading…</p>;
@@ -74,6 +75,11 @@ const DocumentDetail = (): JSX.Element => {
   const prompts = promptsData!.prompts.items;
   const promptId = selectedPromptId || prompts[0].id;
   const selectedPrompt = prompts.find((prompt) => prompt.id === promptId)!;
+  const isGenerationPending =
+    isStartingExplanation ||
+    document.explanations.items.some(
+      (e) => e.status === ExplanationStatus.Generating,
+    );
 
   const textSpans: TextSpan[] = [];
   const unitDelimiters = new Set(["。", "！", "？", ".", "!", "?", "\n"]);
@@ -134,9 +140,6 @@ const DocumentDetail = (): JSX.Element => {
               (e) => e.status === ExplanationStatus.Completed,
             );
             const hasCompletedExplanations = completedExplanations.length > 0;
-            const hasPendingExplanation = explanations.some(
-              (e) => e.status === ExplanationStatus.Generating,
-            );
             const failedExplanation = explanations.find(
               (e) => e.status === ExplanationStatus.Failed,
             );
@@ -172,21 +175,30 @@ const DocumentDetail = (): JSX.Element => {
                         className="explain-button sentence-generate-button-primary"
                         onClick={() => {
                           setIsPromptMenuOpen(false);
-                          explainDocument({
+                          setIsStartingExplanation(true);
+                          void explainDocument({
                             variables: {
                               documentId: document.id,
                               startPosition: textSpan.start,
                               endPosition: textSpan.end,
                               promptId,
                             },
-                          });
+                            refetchQueries: [
+                              { query: GetDocumentDocument, variables: { id } },
+                            ],
+                            awaitRefetchQueries: true,
+                          }).finally(() => setIsStartingExplanation(false));
                         }}
-                        disabled={hasPendingExplanation}
+                        disabled={isGenerationPending}
                         title={
-                          hasPendingExplanation ? "Generating..." : "Generate"
+                          isGenerationPending ? "Generating..." : "Generate"
                         }
                       >
-                        <MdAutoAwesome />
+                        {isGenerationPending ? (
+                          <span className="sentence-generate-spinner" />
+                        ) : (
+                          <MdAutoAwesome />
+                        )}
                       </button>
                       <button
                         type="button"
@@ -194,7 +206,6 @@ const DocumentDetail = (): JSX.Element => {
                         onClick={() =>
                           setIsPromptMenuOpen((current) => !current)
                         }
-                        disabled={hasPendingExplanation}
                       >
                         <span className="sentence-generate-button-toggle-label">
                           {selectedPrompt.title}

@@ -110,6 +110,21 @@
   border-radius: var(--radius-sm) 0 0 var(--radius-sm);
 }
 
+.sentence-generate-spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+  animation: sentence-generate-spin 0.8s linear infinite;
+}
+
+@keyframes sentence-generate-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .sentence-generate-button-toggle {
   display: inline-flex;
   align-items: center;
@@ -134,7 +149,7 @@
 .sentence-generate-button-toggle:disabled {
   background-color: var(--color-surface-muted);
   color: var(--color-text-muted);
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .sentence-generate-button-toggle-label {
@@ -208,7 +223,7 @@
 
 .explain-button:disabled {
   background-color: var(--color-text-muted);
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .explanations-container {

@@ -138,6 +138,24 @@ const createMockExplanationContent = (): NonNullable<
   ],
 });
 
+const createMockPlainExplanationContent = (
+  note = "Short note.",
+): NonNullable<Explanation["content"]> => ({
+  __typename: "PlainExplanationResult",
+  translation: "This is a short translation.",
+  note,
+});
+
+const createMockInlineAnnotationsContent = (): NonNullable<
+  Explanation["content"]
+> => ({
+  __typename: "InlineAnnotationsResult",
+  segments: Array.from({ length: 80 }, (_, index) => ({
+    text: `文${index}`,
+    reading: `ぶん${index}`,
+  })),
+});
+
 function mockQueryResult(
   partial: Partial<ReturnType<typeof useQuery>>,
 ): ReturnType<typeof useQuery> {
@@ -620,7 +638,7 @@ describe("DocumentDetail", () => {
     ).not.toBeInTheDocument();
   });
 
-  test("hides completed explanations on initial load and shows collapsed cards for the active sentence", async () => {
+  test("hides completed explanations on initial load and shows cards in the floating preview for the active sentence", async () => {
     setUseQueryMock({
       document: createMockDocumentData("Line 1", [
         {
@@ -652,10 +670,167 @@ describe("DocumentDetail", () => {
 
     expect(screen.getAllByText("Test Prompt")).toHaveLength(2);
     expect(
-      screen.queryByText(/This is the completed explanation/),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Show" })).toBeInTheDocument();
+      document
+        .querySelector(".sentence-explanation-popover")
+        ?.textContent.includes("This is the completed explanation"),
+    ).toBe(true);
+    expect(
+      screen.getByRole("button", { name: "Show in document" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Generate" })).not.toBeDisabled();
+  });
+
+  test("shows short explanations fully in the floating preview without a drawer action", async () => {
+    setUseQueryMock({
+      document: createMockDocumentData("Line 1", [
+        {
+          id: "0b7ef975-9024-4fbd-8f08-074cdc8759b2",
+          content: createMockPlainExplanationContent(),
+          startPosition: 1,
+          endPosition: 6,
+          status: ExplanationStatus.Completed,
+          prompt: {
+            id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+            title: "Translate",
+            text: "Translate this sentence",
+            explanationType: ExplanationType.PlainExplanation,
+          },
+        },
+      ]),
+      prompts: createMockPromptsData(),
+    });
+
+    const user = userEvent.setup();
+
+    renderDocumentDetail();
+
+    await user.click(screen.getByText("Line 1"));
+
+    expect(
+      screen.getByText("This is a short translation."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Short note.")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Read more" }),
+    ).not.toBeInTheDocument();
+  });
+
+  test("does not open inline annotations in the drawer", async () => {
+    setUseQueryMock({
+      document: createMockDocumentData("Line 1", [
+        {
+          id: "0b7ef975-9024-4fbd-8f08-074cdc8759b5",
+          content: createMockInlineAnnotationsContent(),
+          startPosition: 1,
+          endPosition: 6,
+          status: ExplanationStatus.Completed,
+          prompt: {
+            id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+            title: "Add furigana",
+            text: "Add furigana",
+            explanationType: ExplanationType.InlineAnnotations,
+          },
+        },
+      ]),
+      prompts: createMockPromptsData(),
+    });
+
+    const user = userEvent.setup();
+
+    renderDocumentDetail();
+
+    await user.click(screen.getByText("Line 1"));
+
+    expect(screen.getByText("文0")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Read more" }),
+    ).not.toBeInTheDocument();
+  });
+
+  test("closes the floating preview when clicking the document shell outside the centered page", async () => {
+    setUseQueryMock({
+      document: createMockDocumentData("Line 1", [
+        {
+          id: "0b7ef975-9024-4fbd-8f08-074cdc8759b4",
+          content: createMockPlainExplanationContent(),
+          startPosition: 1,
+          endPosition: 6,
+          status: ExplanationStatus.Completed,
+          prompt: {
+            id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+            title: "Translate",
+            text: "Translate this sentence",
+            explanationType: ExplanationType.PlainExplanation,
+          },
+        },
+      ]),
+      prompts: createMockPromptsData(),
+    });
+
+    const user = userEvent.setup();
+
+    renderDocumentDetail();
+
+    await user.click(screen.getByText("Line 1"));
+
+    expect(
+      document.querySelector(".sentence-explanation-popover"),
+    ).toBeInTheDocument();
+
+    await user.click(document.querySelector(".document-detail-shell")!);
+
+    expect(
+      document.querySelector(".sentence-explanation-popover"),
+    ).not.toBeInTheDocument();
+  });
+
+  test("opens long explanations in the drawer from the floating preview", async () => {
+    setUseQueryMock({
+      document: createMockDocumentData("Line 1", [
+        {
+          id: "0b7ef975-9024-4fbd-8f08-074cdc8759b3",
+          content: createMockPlainExplanationContent(
+            "This is a deliberately long explanation note with enough detail to require the drawer. It explains nuance, context, grammar, and alternative translations so the popover should stay compact.",
+          ),
+          startPosition: 1,
+          endPosition: 6,
+          status: ExplanationStatus.Completed,
+          prompt: {
+            id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+            title: "Translate",
+            text: "Translate this sentence",
+            explanationType: ExplanationType.PlainExplanation,
+          },
+        },
+      ]),
+      prompts: createMockPromptsData(),
+    });
+
+    const user = userEvent.setup();
+
+    renderDocumentDetail();
+
+    await user.click(screen.getByText("Line 1"));
+
+    expect(
+      document
+        .querySelector(".sentence-explanation-summary")
+        ?.textContent.includes("alternative translations"),
+    ).toBe(true);
+    expect(
+      document.querySelector(".sentence-explanation-preview-note"),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Read more" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Translate" }),
+    ).toBeInTheDocument();
+    expect(
+      document
+        .querySelector(".explanation-drawer-content")
+        ?.textContent.includes("alternative translations"),
+    ).toBe(true);
   });
 
   test("marks sentences with completed explanations even when they are hidden", () => {
@@ -735,7 +910,7 @@ describe("DocumentDetail", () => {
     renderDocumentDetail();
 
     await user.click(screen.getByText("Line 1"));
-    await user.click(screen.getByRole("button", { name: "Show" }));
+    await user.click(screen.getByRole("button", { name: "Show in document" }));
 
     expect(screen.queryByText("Answer:")).not.toBeInTheDocument();
     expect(
@@ -784,11 +959,15 @@ describe("DocumentDetail", () => {
     await user.click(screen.getByText("Line 1"));
 
     expect(
-      screen.queryByText(/This is the completed explanation/),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Show" })).toBeInTheDocument();
+      document
+        .querySelector(".sentence-explanation-popover")
+        ?.textContent.includes("This is the completed explanation"),
+    ).toBe(true);
+    expect(
+      screen.getByRole("button", { name: "Show in document" }),
+    ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Show" }));
+    await user.click(screen.getByRole("button", { name: "Show in document" }));
 
     expect(
       screen.getByText(/This is the completed explanation/),
@@ -798,7 +977,9 @@ describe("DocumentDetail", () => {
     await user.click(screen.getByRole("button", { name: "Hide" }));
 
     expect(
-      screen.queryByText(/This is the completed explanation/),
+      document.querySelector(
+        '[data-explanation-uuid="0b7ef975-9024-4fbd-8f08-074cdc8759af"]',
+      ),
     ).not.toBeInTheDocument();
   });
 
@@ -827,7 +1008,7 @@ describe("DocumentDetail", () => {
     renderDocumentDetail();
 
     await user.click(screen.getByText("Line 1"));
-    await user.click(screen.getByRole("button", { name: "Show" }));
+    await user.click(screen.getByRole("button", { name: "Show in document" }));
 
     expect(
       document.querySelector(

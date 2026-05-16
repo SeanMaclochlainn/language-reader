@@ -87,6 +87,14 @@
     color-mix(in srgb, var(--color-primary) 28%, transparent);
 }
 
+.document-sentence.has-expanded-explanations {
+  background-color: color-mix(
+    in srgb,
+    var(--color-surface) 88%,
+    var(--color-primary) 12%
+  );
+}
+
 .document-sentence.is-active {
   background-color: color-mix(
     in srgb,

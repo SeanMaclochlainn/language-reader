@@ -288,6 +288,10 @@ const DocumentDetail = (): JSX.Element => {
                   <span
                     className={`document-sentence${
                       hasCompletedExplanations ? " has-explanations" : ""
+                    }${
+                      shouldShowCompletedExplanations
+                        ? " has-expanded-explanations"
+                        : ""
                     }${isActiveSentence ? " is-active" : ""}`}
                     onClick={() => {
                       if (activeSentenceId !== sentenceId) {

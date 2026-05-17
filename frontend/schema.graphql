@@ -22,6 +22,7 @@ type Explanation {
   endPosition: Int!
   prompt: Prompt!
   status: ExplanationStatus!
+  isVisible: Boolean!
 }
 
 union ExplanationContent =
@@ -91,4 +92,5 @@ type Mutation {
   ): Boolean!
   deleteExplanation(id: ID!): Boolean!
   retryExplanation(id: ID!): Boolean!
+  setExplanationVisibility(id: ID!, isVisible: Boolean!): Explanation!
 }

@@ -83,6 +83,7 @@ class Explanation(models.Model):
     status = models.CharField(
         max_length=20, choices=ExplanationStatus.choices, default=ExplanationStatus.GENERATING
     )
+    is_visible = models.BooleanField(default=False)
 
     def natural_key(self) -> Tuple[str, ...]:
         return (str(self.uuid),)

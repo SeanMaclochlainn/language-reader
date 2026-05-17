@@ -9,6 +9,7 @@ import {
   ExplainSelectionDocument,
   DeleteExplanationDocument,
   RetryExplanationDocument,
+  SetExplanationVisibilityDocument,
   ExplanationStatus,
   type GetDocumentQuery,
   type GetDocumentQueryVariables,
@@ -20,6 +21,8 @@ import {
   type DeleteExplanationMutationVariables,
   type RetryExplanationMutation,
   type RetryExplanationMutationVariables,
+  type SetExplanationVisibilityMutation,
+  type SetExplanationVisibilityMutationVariables,
 } from "./generated/graphql";
 import { ExplanationContent } from "./ExplanationContent";
 import "./styles/delete-icon-button.css";
@@ -175,10 +178,11 @@ const DocumentDetail = (): JSX.Element => {
     RetryExplanationMutation,
     RetryExplanationMutationVariables
   >(RetryExplanationDocument);
+  const [setExplanationVisibility] = useMutation<
+    SetExplanationVisibilityMutation,
+    SetExplanationVisibilityMutationVariables
+  >(SetExplanationVisibilityDocument);
   const [selectedPromptId, setSelectedPromptId] = useState<string>("");
-  const [expandedExplanationIds, setExpandedExplanationIds] = useState<
-    Set<string>
-  >(new Set());
   const [activeSentenceId, setActiveSentenceId] = useState<string | null>(null);
   const [isPromptMenuOpen, setIsPromptMenuOpen] = useState(false);
   const [isStartingExplanation, setIsStartingExplanation] = useState(false);
@@ -202,6 +206,21 @@ const DocumentDetail = (): JSX.Element => {
     document.explanations.items.some(
       (e) => e.status === ExplanationStatus.Generating,
     );
+  const updateExplanationVisibility = (
+    explanationId: string,
+    isVisible: boolean,
+  ) => {
+    void setExplanationVisibility({
+      optimisticResponse: {
+        setExplanationVisibility: {
+          __typename: "Explanation",
+          id: explanationId,
+          isVisible,
+        },
+      },
+      variables: { id: explanationId, isVisible },
+    });
+  };
 
   const textSpans: TextSpan[] = [];
   const unitDelimiters = new Set(["。", "！", "？", ".", "!", "?", "\n"]);
@@ -273,12 +292,10 @@ const DocumentDetail = (): JSX.Element => {
               const sentenceId = `${textSpan.start}-${textSpan.end}`;
               const isActiveSentence = activeSentenceId === sentenceId;
               const visibleCompletedExplanations = completedExplanations.filter(
-                (e) => expandedExplanationIds.has(e.id),
+                (e) => e.isVisible,
               );
               const previewExplanations = isActiveSentence
-                ? completedExplanations.filter(
-                    (e) => !expandedExplanationIds.has(e.id),
-                  )
+                ? completedExplanations.filter((e) => !e.isVisible)
                 : [];
               const shouldShowCompletedExplanations =
                 visibleCompletedExplanations.length > 0;
@@ -405,10 +422,9 @@ const DocumentDetail = (): JSX.Element => {
                                         type="button"
                                         className="explain-button"
                                         onClick={() =>
-                                          setExpandedExplanationIds((current) =>
-                                            new Set(current).add(
-                                              explanation.id,
-                                            ),
+                                          updateExplanationVisibility(
+                                            explanation.id,
+                                            true,
                                           )
                                         }
                                       >
@@ -458,9 +474,6 @@ const DocumentDetail = (): JSX.Element => {
                           <button
                             className="retry-button"
                             onClick={() => {
-                              setExpandedExplanationIds((current) =>
-                                new Set(current).add(failedExplanation.id),
-                              );
                               retryExplanation({
                                 variables: { id: failedExplanation.id },
                               });
@@ -487,11 +500,10 @@ const DocumentDetail = (): JSX.Element => {
                                       type="button"
                                       className="explanation-toggle-button"
                                       onClick={() =>
-                                        setExpandedExplanationIds((current) => {
-                                          const next = new Set(current);
-                                          next.delete(explanation.id);
-                                          return next;
-                                        })
+                                        updateExplanationVisibility(
+                                          explanation.id,
+                                          false,
+                                        )
                                       }
                                     >
                                       Hide

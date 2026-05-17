@@ -49,30 +49,34 @@ def serialize_prompt(prompt: Prompt) -> Dict[str, Any]:
     }
 
 
+def serialize_explanation(explanation: Explanation) -> Dict[str, Any]:
+    return {
+        "id": str(explanation.uuid),
+        "content": (
+            None
+            if explanation.content is None
+            else SCHEMA_BY_EXPLANATION_TYPE[
+                ExplanationType(explanation.prompt.explanation_type)
+            ].model_validate(explanation.content)
+        ),
+        "startPosition": explanation.start_position,
+        "endPosition": explanation.end_position,
+        "prompt": serialize_prompt(explanation.prompt),
+        "status": explanation.status,
+        "isVisible": explanation.is_visible,
+    }
+
+
 def serialize_document(doc: Document) -> Dict[str, Any]:
-    explanation_items = []
-    for explanation in doc.explanation_set.all():
-        explanation_items.append(
-            {
-                "id": str(explanation.uuid),
-                "content": (
-                    None
-                    if explanation.content is None
-                    else SCHEMA_BY_EXPLANATION_TYPE[
-                        ExplanationType(explanation.prompt.explanation_type)
-                    ].model_validate(explanation.content)
-                ),
-                "startPosition": explanation.start_position,
-                "endPosition": explanation.end_position,
-                "prompt": serialize_prompt(explanation.prompt),
-                "status": explanation.status,
-            }
-        )
     return {
         "id": str(doc.uuid),
         "title": doc.title,
         "content": doc.content,
-        "explanations": {"items": explanation_items},
+        "explanations": {
+            "items": [
+                serialize_explanation(explanation) for explanation in doc.explanation_set.all()
+            ]
+        },
     }
 
 
@@ -160,6 +164,19 @@ GraphQLExplanationContent = GraphQLUnionType(
     ),
 )
 
+GraphQLExplanation = GraphQLObjectType(
+    "Explanation",
+    fields={
+        "id": GraphQLField(GraphQLNonNull(GraphQLID)),
+        "content": GraphQLField(GraphQLExplanationContent),
+        "startPosition": GraphQLField(GraphQLNonNull(GraphQLInt)),
+        "endPosition": GraphQLField(GraphQLNonNull(GraphQLInt)),
+        "prompt": GraphQLField(GraphQLNonNull(GraphQLPrompt)),
+        "status": GraphQLField(GraphQLNonNull(GraphQLExplanationStatus)),
+        "isVisible": GraphQLField(GraphQLNonNull(GraphQLBoolean)),
+    },
+)
+
 GraphQLDocument = GraphQLObjectType(
     "Document",
     fields={
@@ -172,31 +189,7 @@ GraphQLDocument = GraphQLObjectType(
                     "ExplanationList",
                     fields={
                         "items": GraphQLField(
-                            GraphQLNonNull(
-                                GraphQLList(
-                                    GraphQLNonNull(
-                                        GraphQLObjectType(
-                                            "Explanation",
-                                            fields={
-                                                "id": GraphQLField(GraphQLNonNull(GraphQLID)),
-                                                "content": GraphQLField(GraphQLExplanationContent),
-                                                "startPosition": GraphQLField(
-                                                    GraphQLNonNull(GraphQLInt)
-                                                ),
-                                                "endPosition": GraphQLField(
-                                                    GraphQLNonNull(GraphQLInt)
-                                                ),
-                                                "prompt": GraphQLField(
-                                                    GraphQLNonNull(GraphQLPrompt)
-                                                ),
-                                                "status": GraphQLField(
-                                                    GraphQLNonNull(GraphQLExplanationStatus)
-                                                ),
-                                            },
-                                        )
-                                    )
-                                )
-                            )
+                            GraphQLNonNull(GraphQLList(GraphQLNonNull(GraphQLExplanation)))
                         ),
                     },
                 )
@@ -234,6 +227,15 @@ def resolve_retry_explanation(root: Any, info: GraphQLResolveInfo, id: str) -> b
     explanation.save()
     populate_explanation.delay(explanation.uuid)
     return True
+
+
+def resolve_set_explanation_visibility(
+    root: Any, info: GraphQLResolveInfo, id: str, isVisible: bool
+) -> Dict[str, Any]:
+    explanation = Explanation.objects.get(uuid=id)
+    explanation.is_visible = isVisible
+    explanation.save()
+    return serialize_explanation(explanation)
 
 
 def generate_schema() -> GraphQLSchema:
@@ -334,6 +336,14 @@ def generate_schema() -> GraphQLSchema:
                     "id": GraphQLArgument(GraphQLNonNull(GraphQLID)),
                 },
                 resolve=resolve_retry_explanation,
+            ),
+            "setExplanationVisibility": GraphQLField(
+                GraphQLNonNull(GraphQLExplanation),
+                args={
+                    "id": GraphQLArgument(GraphQLNonNull(GraphQLID)),
+                    "isVisible": GraphQLArgument(GraphQLNonNull(GraphQLBoolean)),
+                },
+                resolve=resolve_set_explanation_visibility,
             ),
         },
     )

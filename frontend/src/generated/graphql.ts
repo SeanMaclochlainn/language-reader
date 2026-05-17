@@ -64,6 +64,7 @@ export type Explanation = {
   content: Maybe<ExplanationContent>;
   endPosition: Scalars["Int"]["output"];
   id: Scalars["ID"]["output"];
+  isVisible: Scalars["Boolean"]["output"];
   prompt: Prompt;
   startPosition: Scalars["Int"]["output"];
   status: ExplanationStatus;
@@ -103,6 +104,7 @@ export type Mutation = {
   deleteExplanation: Scalars["Boolean"]["output"];
   explainSelection: Scalars["Boolean"]["output"];
   retryExplanation: Scalars["Boolean"]["output"];
+  setExplanationVisibility: Explanation;
 };
 
 export type MutationCreateDocumentArgs = {
@@ -127,6 +129,11 @@ export type MutationExplainSelectionArgs = {
 
 export type MutationRetryExplanationArgs = {
   id: Scalars["ID"]["input"];
+};
+
+export type MutationSetExplanationVisibilityArgs = {
+  id: Scalars["ID"]["input"];
+  isVisible: Scalars["Boolean"]["input"];
 };
 
 export type PlainExplanationResult = {
@@ -213,6 +220,20 @@ export type RetryExplanationMutation = {
   retryExplanation: boolean;
 };
 
+export type SetExplanationVisibilityMutationVariables = Exact<{
+  id: Scalars["ID"]["input"];
+  isVisible: Scalars["Boolean"]["input"];
+}>;
+
+export type SetExplanationVisibilityMutation = {
+  __typename?: "Mutation";
+  setExplanationVisibility: {
+    __typename: "Explanation";
+    id: string;
+    isVisible: boolean;
+  };
+};
+
 export type GetDocumentQueryVariables = Exact<{
   id: Scalars["ID"]["input"];
 }>;
@@ -232,6 +253,7 @@ export type GetDocumentQuery = {
         startPosition: number;
         endPosition: number;
         status: ExplanationStatus;
+        isVisible: boolean;
         content:
           | {
               __typename: "BreakdownExplanationResult";
@@ -603,6 +625,78 @@ export const RetryExplanationDocument = {
   RetryExplanationMutation,
   RetryExplanationMutationVariables
 >;
+export const SetExplanationVisibilityDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SetExplanationVisibility" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "isVisible" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "Boolean" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "setExplanationVisibility" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "isVisible" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "isVisible" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "isVisible" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  SetExplanationVisibilityMutation,
+  SetExplanationVisibilityMutationVariables
+>;
 export const GetDocumentDocument = {
   kind: "Document",
   definitions: [
@@ -821,6 +915,10 @@ export const GetDocumentDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "status" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "isVisible" },
                             },
                           ],
                         },

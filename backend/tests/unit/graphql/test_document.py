@@ -56,6 +56,7 @@ def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: LR
               startPosition
               endPosition
               status
+              isVisible
               prompt{
                 id
                 text
@@ -90,6 +91,7 @@ def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: LR
                         "startPosition": 0,
                         "endPosition": 1,
                         "status": "GENERATING",
+                        "isVisible": False,
                         "prompt": {
                             "id": str(prompt.uuid),
                             "text": prompt.text,

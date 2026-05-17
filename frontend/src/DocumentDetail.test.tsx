@@ -12,13 +12,14 @@ import userEvent from "@testing-library/user-event";
 import DocumentDetail from "./DocumentDetail";
 import { useQuery, useMutation } from "@apollo/client/react";
 import {
-  Explanation,
   ExplanationStatus,
   ExplainSelectionDocument,
   GetDocumentDocument,
   GetPromptsDocument,
   ExplanationType,
   RetryExplanationDocument,
+  SetExplanationVisibilityDocument,
+  type Explanation,
 } from "./generated/graphql";
 
 vi.mock("react-router-dom", async () => {
@@ -432,6 +433,7 @@ describe("DocumentDetail", () => {
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Generating,
+          isVisible: false,
           prompt: {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Test Prompt",
@@ -463,6 +465,7 @@ describe("DocumentDetail", () => {
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Generating,
+          isVisible: false,
           prompt: {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Test Prompt",
@@ -549,6 +552,7 @@ describe("DocumentDetail", () => {
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Failed,
+          isVisible: false,
           prompt: {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Test Prompt",
@@ -576,6 +580,7 @@ describe("DocumentDetail", () => {
       startPosition: 1,
       endPosition: 6,
       status: ExplanationStatus.Failed,
+      isVisible: false,
       prompt: {
         id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
         title: "Test Prompt",
@@ -587,6 +592,7 @@ describe("DocumentDetail", () => {
       ...failedExplanation,
       content: createMockExplanationContent(),
       status: ExplanationStatus.Completed,
+      isVisible: true,
     } as const;
     let documentResult = createMockDocumentData("Line 1", [failedExplanation]);
 
@@ -647,6 +653,7 @@ describe("DocumentDetail", () => {
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Completed,
+          isVisible: false,
           prompt: {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Test Prompt",
@@ -689,6 +696,7 @@ describe("DocumentDetail", () => {
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Completed,
+          isVisible: false,
           prompt: {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Translate",
@@ -724,6 +732,7 @@ describe("DocumentDetail", () => {
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Completed,
+          isVisible: false,
           prompt: {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Add furigana",
@@ -756,6 +765,7 @@ describe("DocumentDetail", () => {
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Completed,
+          isVisible: false,
           prompt: {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Translate",
@@ -795,6 +805,7 @@ describe("DocumentDetail", () => {
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Completed,
+          isVisible: false,
           prompt: {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Translate",
@@ -842,6 +853,7 @@ describe("DocumentDetail", () => {
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Completed,
+          isVisible: false,
           prompt: {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Test Prompt",
@@ -886,14 +898,17 @@ describe("DocumentDetail", () => {
   });
 
   test("keeps expanded explanations visible when activating a different sentence", async () => {
-    setUseQueryMock({
-      document: createMockDocumentData("Line 1\nLine 2", [
+    const prompts = createMockPromptsData();
+    let isVisible = false;
+    const getDocumentResult = () =>
+      createMockDocumentData("Line 1\nLine 2", [
         {
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759af",
           content: createMockExplanationContent(),
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Completed,
+          isVisible,
           prompt: {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Explanation Prompt",
@@ -901,16 +916,36 @@ describe("DocumentDetail", () => {
             explanationType: ExplanationType.BreakdownExplanation,
           },
         },
-      ]),
-      prompts: createMockPromptsData(),
+      ]);
+
+    setUseQueryMock({
+      document: getDocumentResult(),
+      prompts,
+    });
+
+    vi.mocked(useMutation).mockImplementation((document: DocumentNode) => {
+      if (document === SetExplanationVisibilityDocument) {
+        return createUseMutationResult((options) => {
+          isVisible = Boolean(options?.variables?.isVisible);
+          setUseQueryMock({ document: getDocumentResult(), prompts });
+          return Promise.resolve({ data: undefined });
+        });
+      }
+      return createUseMutationResult();
     });
 
     const user = userEvent.setup();
 
-    renderDocumentDetail();
+    const view = renderDocumentDetail();
 
     await user.click(screen.getByText("Line 1"));
     await user.click(screen.getByRole("button", { name: "Show in document" }));
+
+    view.rerender(
+      <BrowserRouter>
+        <DocumentDetail />
+      </BrowserRouter>,
+    );
 
     expect(screen.queryByText("Answer:")).not.toBeInTheDocument();
     expect(
@@ -929,14 +964,17 @@ describe("DocumentDetail", () => {
   });
 
   test("shows and hides a completed explanation per card", async () => {
-    setUseQueryMock({
-      document: createMockDocumentData("Line 1", [
+    const prompts = createMockPromptsData();
+    let isVisible = false;
+    const getDocumentResult = () =>
+      createMockDocumentData("Line 1", [
         {
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759af",
           content: createMockExplanationContent(),
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Completed,
+          isVisible,
           prompt: {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Explanation Prompt",
@@ -944,13 +982,27 @@ describe("DocumentDetail", () => {
             explanationType: ExplanationType.BreakdownExplanation,
           },
         },
-      ]),
-      prompts: createMockPromptsData(),
+      ]);
+
+    setUseQueryMock({
+      document: getDocumentResult(),
+      prompts,
+    });
+
+    vi.mocked(useMutation).mockImplementation((document: DocumentNode) => {
+      if (document === SetExplanationVisibilityDocument) {
+        return createUseMutationResult((options) => {
+          isVisible = Boolean(options?.variables?.isVisible);
+          setUseQueryMock({ document: getDocumentResult(), prompts });
+          return Promise.resolve({ data: undefined });
+        });
+      }
+      return createUseMutationResult();
     });
 
     const user = userEvent.setup();
 
-    renderDocumentDetail();
+    const view = renderDocumentDetail();
 
     expect(
       screen.queryByText(/This is the completed explanation/),
@@ -969,12 +1021,24 @@ describe("DocumentDetail", () => {
 
     await user.click(screen.getByRole("button", { name: "Show in document" }));
 
+    view.rerender(
+      <BrowserRouter>
+        <DocumentDetail />
+      </BrowserRouter>,
+    );
+
     expect(
       screen.getByText(/This is the completed explanation/),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Hide" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Hide" }));
+
+    view.rerender(
+      <BrowserRouter>
+        <DocumentDetail />
+      </BrowserRouter>,
+    );
 
     expect(
       document.querySelector(
@@ -983,15 +1047,16 @@ describe("DocumentDetail", () => {
     ).not.toBeInTheDocument();
   });
 
-  test("renders the explanation wrapper with the explanation uuid", async () => {
+  test("keeps a persisted visible explanation shown after the page remounts", () => {
     setUseQueryMock({
       document: createMockDocumentData("Line 1", [
         {
-          id: "0b7ef975-9024-4fbd-8f08-074cdc8759b1",
+          id: "0b7ef975-9024-4fbd-8f08-074cdc8759ae",
           content: createMockExplanationContent(),
           startPosition: 1,
           endPosition: 6,
           status: ExplanationStatus.Completed,
+          isVisible: true,
           prompt: {
             id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
             title: "Explanation Prompt",
@@ -1003,12 +1068,120 @@ describe("DocumentDetail", () => {
       prompts: createMockPromptsData(),
     });
 
+    renderDocumentDetail();
+
+    expect(
+      screen.getByText(/This is the completed explanation/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hide" })).toBeInTheDocument();
+  });
+
+  test("persists the show and hide decisions", async () => {
+    const prompts = createMockPromptsData();
+    let isVisible = false;
+    const getDocumentResult = () =>
+      createMockDocumentData("Line 1", [
+        {
+          id: "0b7ef975-9024-4fbd-8f08-074cdc8759ad",
+          content: createMockExplanationContent(),
+          startPosition: 1,
+          endPosition: 6,
+          status: ExplanationStatus.Completed,
+          isVisible,
+          prompt: {
+            id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+            title: "Explanation Prompt",
+            text: "Explain this document",
+            explanationType: ExplanationType.BreakdownExplanation,
+          },
+        },
+      ]);
+    const mockedSetExplanationVisibility = vi.fn();
+    vi.mocked(useMutation).mockImplementation((document: DocumentNode) => {
+      if (document === SetExplanationVisibilityDocument) {
+        return createUseMutationResult((options) => {
+          isVisible = Boolean(options?.variables?.isVisible);
+          setUseQueryMock({ document: getDocumentResult(), prompts });
+          return mockedSetExplanationVisibility(options);
+        });
+      }
+      return createUseMutationResult();
+    });
+    setUseQueryMock({
+      document: getDocumentResult(),
+      prompts,
+    });
+
     const user = userEvent.setup();
 
-    renderDocumentDetail();
+    const view = renderDocumentDetail();
 
     await user.click(screen.getByText("Line 1"));
     await user.click(screen.getByRole("button", { name: "Show in document" }));
+
+    expect(mockedSetExplanationVisibility).toHaveBeenCalledWith(
+      expect.objectContaining({
+        optimisticResponse: {
+          setExplanationVisibility: {
+            __typename: "Explanation",
+            id: "0b7ef975-9024-4fbd-8f08-074cdc8759ad",
+            isVisible: true,
+          },
+        },
+        variables: {
+          id: "0b7ef975-9024-4fbd-8f08-074cdc8759ad",
+          isVisible: true,
+        },
+      }),
+    );
+
+    view.rerender(
+      <BrowserRouter>
+        <DocumentDetail />
+      </BrowserRouter>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Hide" }));
+
+    expect(mockedSetExplanationVisibility).toHaveBeenCalledWith(
+      expect.objectContaining({
+        optimisticResponse: {
+          setExplanationVisibility: {
+            __typename: "Explanation",
+            id: "0b7ef975-9024-4fbd-8f08-074cdc8759ad",
+            isVisible: false,
+          },
+        },
+        variables: {
+          id: "0b7ef975-9024-4fbd-8f08-074cdc8759ad",
+          isVisible: false,
+        },
+      }),
+    );
+  });
+
+  test("renders the explanation wrapper with the explanation uuid", async () => {
+    setUseQueryMock({
+      document: createMockDocumentData("Line 1", [
+        {
+          id: "0b7ef975-9024-4fbd-8f08-074cdc8759b1",
+          content: createMockExplanationContent(),
+          startPosition: 1,
+          endPosition: 6,
+          status: ExplanationStatus.Completed,
+          isVisible: true,
+          prompt: {
+            id: "c4cdf8e9-bead-4cbc-97c9-acef6e29c771",
+            title: "Explanation Prompt",
+            text: "Explain this document",
+            explanationType: ExplanationType.BreakdownExplanation,
+          },
+        },
+      ]),
+      prompts: createMockPromptsData(),
+    });
+
+    renderDocumentDetail();
 
     expect(
       document.querySelector(

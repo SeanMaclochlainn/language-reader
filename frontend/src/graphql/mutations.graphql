@@ -31,3 +31,11 @@ mutation DeleteExplanation($id: ID!) {
 mutation RetryExplanation($id: ID!) {
   retryExplanation(id: $id)
 }
+
+mutation SetExplanationVisibility($id: ID!, $isVisible: Boolean!) {
+  setExplanationVisibility(id: $id, isVisible: $isVisible) {
+    __typename
+    id
+    isVisible
+  }
+}

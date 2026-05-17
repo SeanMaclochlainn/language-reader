@@ -81,7 +81,7 @@ def eager_celery(settings: SettingsWrapper) -> None:
 
 
 def test_explain_selection(db: None, mock_explainer: None, user: User) -> None:
-    """When we explain a selection in a document then the breakdown explanation should be persisted as raw content."""
+    """When we explain a selection, an explanation should be created with generated content."""
     mutation = f"""
     mutation {{
       explainSelection(documentId: "{Document.objects.create(content='こんにちは、あめですね', created_by=user).uuid}",
@@ -92,15 +92,22 @@ def test_explain_selection(db: None, mock_explainer: None, user: User) -> None:
     """
     execute_graphql(mutation, user=user)
 
-    assert Explanation.objects.get().content == {
-        "entries": [
+    assert [
+        (explanation.content, explanation.is_visible) for explanation in Explanation.objects.all()
+    ] == [
+        (
             {
-                "source_text": "こんにちは",
-                "reading": "こんにちは",
-                "explanation": "A common greeting.",
-            }
-        ],
-    }
+                "entries": [
+                    {
+                        "source_text": "こんにちは",
+                        "reading": "こんにちは",
+                        "explanation": "A common greeting.",
+                    }
+                ],
+            },
+            False,
+        )
+    ]
 
 
 def test_explain_selection_failure_sets_status_to_failed(
@@ -151,6 +158,49 @@ def test_retry_explanation(db: None, mock_explainer: None, user: User) -> None:
             }
         ],
     }
+
+
+def test_set_explanation_visibility(db: None, user: User) -> None:
+    """When we set explanation visibility, the explanation should remember that display state."""
+    explanation = Explanation.objects.create(
+        document=Document.objects.create(content="こんにちは", created_by=user),
+        content={
+            "entries": [
+                {
+                    "source_text": "こんにちは",
+                    "reading": "こんにちは",
+                    "explanation": "A common greeting.",
+                }
+            ],
+        },
+        start_position=1,
+        end_position=5,
+        prompt=Prompt.objects.create(
+            title="Convert",
+            text="convert to english",
+            explanation_type=ExplanationType.BREAKDOWN_EXPLANATION,
+        ),
+        status="completed",
+        is_visible=False,
+    )
+    mutation = f"""
+    mutation {{
+      setExplanationVisibility(id: "{explanation.uuid}", isVisible: true) {{
+        id
+        isVisible
+      }}
+    }}
+    """
+
+    assert (res := execute_graphql(mutation, user=user)).errors is None
+    assert res.data == {
+        "setExplanationVisibility": {
+            "id": str(explanation.uuid),
+            "isVisible": True,
+        }
+    }
+    explanation.refresh_from_db()
+    assert explanation.is_visible is True
 
 
 def test_explain_selection_persists_inline_annotations(

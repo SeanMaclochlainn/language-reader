@@ -28,7 +28,7 @@ const DocumentUploader = (): JSX.Element => {
       awaitRefetchQueries: true,
     });
     if (result.data?.createDocument) {
-      navigate(`/document/${result.data.createDocument.id}`);
+      navigate(`/d/${result.data.createDocument.id}`);
     }
   };
 

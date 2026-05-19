@@ -41,7 +41,7 @@ const DocumentList = (): JSX.Element => {
     <div className="document-list">
       {data.documents.items.map((doc) => (
         <div key={doc.id} className="document-item">
-          <Link to={`/document/${doc.id}`} className="document-link">
+          <Link to={`/d/${doc.id}`} className="document-link">
             <h3>{doc.title}</h3>
             <p className="document-preview">
               {doc.content.substring(0, 100)}

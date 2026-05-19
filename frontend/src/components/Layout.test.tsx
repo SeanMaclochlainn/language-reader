@@ -17,7 +17,7 @@ describe("Layout", () => {
 
     render(
       <ApolloProvider client={apolloClient}>
-        <MemoryRouter initialEntries={["/document/123"]}>
+        <MemoryRouter initialEntries={["/d/123"]}>
           <Routes>
             <Route
               path="/documents"
@@ -28,7 +28,7 @@ describe("Layout", () => {
               }
             />
             <Route
-              path="/document/:id"
+              path="/d/:id"
               element={
                 <Layout>
                   <div>Document Detail Page</div>

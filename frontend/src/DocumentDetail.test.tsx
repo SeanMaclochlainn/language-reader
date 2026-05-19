@@ -134,9 +134,9 @@ const renderDocumentDetail = ({
         ...mocks,
       ]}
     >
-      <MemoryRouter initialEntries={[`/document/${documentId}`]}>
+      <MemoryRouter initialEntries={[`/d/${documentId}`]}>
         <Routes>
-          <Route path="/document/:id" element={<DocumentDetail />} />
+          <Route path="/d/:id" element={<DocumentDetail />} />
         </Routes>
       </MemoryRouter>
     </MockedProvider>,

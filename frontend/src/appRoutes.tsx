@@ -57,7 +57,7 @@ export const appRoutes = createRoutesFromElements(
           </Layout>
         }
       />
-      <Route path="/document/:id" element={<DocumentDetail />} />
+      <Route path="/d/:id" element={<DocumentDetail />} />
       <Route
         path="/upload"
         element={

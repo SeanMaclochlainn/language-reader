@@ -314,7 +314,6 @@ const DocumentDetail = (): JSX.Element => {
                       if (activeSentenceId !== sentenceId) {
                         setIsPromptMenuOpen(false);
                       }
-
                       setActiveSentenceId(sentenceId);
                     }}
                   >
@@ -474,7 +473,8 @@ const DocumentDetail = (): JSX.Element => {
                           <button
                             className="retry-button"
                             onClick={() => {
-                              retryExplanation({
+                              setActiveSentenceId(sentenceId);
+                              void retryExplanation({
                                 variables: { id: failedExplanation.id },
                               });
                             }}

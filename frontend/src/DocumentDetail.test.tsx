@@ -510,6 +510,41 @@ describe("DocumentDetail", () => {
     await waitFor(() => expect(retryRequested).toBe(true));
   });
 
+  test("activates the failed explanation sentence when retrying", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("Line 1", [
+        createExplanation({
+          id: "b3d8a7c1-5e2f-4d6a-9c0b-1f3e5d7a9b2c",
+          content: null,
+          status: ExplanationStatus.Failed,
+          isVisible: false,
+        }),
+      ]),
+      mocks: [
+        {
+          request: {
+            query: RetryExplanationDocument,
+            variables: { id: "b3d8a7c1-5e2f-4d6a-9c0b-1f3e5d7a9b2c" },
+          },
+          result: { data: { retryExplanation: true } },
+        },
+      ],
+    });
+    const user = userEvent.setup();
+
+    await screen.findByText("Failed to generate explanation.");
+
+    expect(
+      screen.queryByRole("button", { name: "Generate" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(
+      screen.getByRole("button", { name: "Generate" }),
+    ).toBeInTheDocument();
+  });
+
   test("hides completed explanations on initial load and shows cards in the floating preview for the active sentence", async () => {
     renderDocumentDetail({
       document: createGetDocumentData("Line 1", [

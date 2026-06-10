@@ -1,11 +1,10 @@
 from language_reader.core.explainer import Explainer
 from language_reader.core.explanation_schemas import (
-    AnnotatedSegment,
     BreakdownExplanation,
     ExplanationEntry,
     ExplanationResult,
-    InlineAnnotations,
     PlainExplanation,
+    RubyAnnotationExplanation,
 )
 from language_reader.core.models import ExplanationType
 
@@ -17,7 +16,7 @@ class MockExplainer(Explainer):
         if explanation_type == ExplanationType.PLAIN_EXPLANATION:
             return PlainExplanation(translation=text, note=f"Prompt used: {prompt}")
         if explanation_type == ExplanationType.INLINE_ANNOTATIONS:
-            return InlineAnnotations(segments=[AnnotatedSegment(text=text)])
+            return RubyAnnotationExplanation(annotations=[])
         return BreakdownExplanation(
             entries=[
                 ExplanationEntry(

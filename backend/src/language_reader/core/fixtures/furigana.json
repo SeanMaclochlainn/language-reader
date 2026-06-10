@@ -15,30 +15,18 @@
     "uuid": "9a03c88a-91d6-4209-a6f5-c1e723af0366",
     "document": ["511596c4-3805-44fe-8c38-9367fc6a94d7"],
     "content": {
-      "segments": [
+      "annotations": [
         {
           "text": "人",
           "reading": "ひと"
-        },
-        {
-          "text": "の",
-          "reading": null
         },
         {
           "text": "肉",
           "reading": "にく"
         },
         {
-          "text": "なんて ",
-          "reading": null
-        },
-        {
           "text": "食べられる",
           "reading": "たべられる"
-        },
-        {
-          "text": "わけないだろ",
-          "reading": null
         }
       ]
     },

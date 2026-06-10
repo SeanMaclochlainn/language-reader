@@ -4,12 +4,12 @@ from pytest_mock import MockerFixture
 
 from language_reader.core.explainer import Explainer
 from language_reader.core.explanation_schemas import (
-    AnnotatedSegment,
     BreakdownExplanation,
     ExplanationEntry,
     ExplanationResult,
-    InlineAnnotations,
     PlainExplanation,
+    RubyAnnotation,
+    RubyAnnotationExplanation,
 )
 from language_reader.core.models import Document, Explanation, ExplanationType
 from language_reader.core.models import LRUser as User
@@ -40,21 +40,15 @@ class MockExplainer(Explainer):
             and prompt == "add furigana"
             and explanation_type == ExplanationType.INLINE_ANNOTATIONS
         ):
-            return InlineAnnotations(
-                segments=[
-                    AnnotatedSegment(
+            return RubyAnnotationExplanation(
+                annotations=[
+                    RubyAnnotation(
                         text="昨日",
                         reading="きのう",
                     ),
-                    AnnotatedSegment(
-                        text="は",
-                    ),
-                    AnnotatedSegment(
+                    RubyAnnotation(
                         text="雨",
                         reading="あめ",
-                    ),
-                    AnnotatedSegment(
-                        text="でした。",
                     ),
                 ]
             )
@@ -206,7 +200,7 @@ def test_set_explanation_visibility(db: None, user: User) -> None:
 def test_explain_selection_persists_inline_annotations(
     db: None, mock_explainer: None, user: User
 ) -> None:
-    """When we explain a selection with an inline-annotations prompt then inline annotation content should be persisted."""
+    """When we explain a selection with an inline-annotations prompt, ruby annotations should be persisted."""
     mutation = f"""
     mutation {{
       explainSelection(documentId: "{Document.objects.create(content='昨日は雨でした。', created_by=user).uuid}",
@@ -218,17 +212,15 @@ def test_explain_selection_persists_inline_annotations(
     execute_graphql(mutation, user=user)
 
     assert Explanation.objects.get().content == {
-        "segments": [
+        "annotations": [
             {
                 "text": "昨日",
                 "reading": "きのう",
             },
-            {"text": "は", "reading": None},
             {
                 "text": "雨",
                 "reading": "あめ",
             },
-            {"text": "でした。", "reading": None},
         ],
     }
 

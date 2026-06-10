@@ -22,7 +22,7 @@
   "fields": {
     "uuid": "a72eb596-4e66-46f5-89fd-e61b543c3405",
     "title": "Add furigana",
-    "text": "Add the furigana for this text.",
+    "text": "Add furigana. Return only exact input substrings with their readings. Do not include neighboring particles, punctuation, or unrelated kana.",
     "explanation_type": "inline_annotations"
   }
 },

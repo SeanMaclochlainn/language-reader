@@ -37,6 +37,12 @@
   line-height: 1.1;
 }
 
+.document-detail-page rt {
+  font-size: 0.68em;
+  font-weight: 600;
+  line-height: 1;
+}
+
 .document-content {
   background-color: var(--color-surface-muted);
   padding: var(--space-5);
@@ -506,8 +512,6 @@ body:has(.explanation-drawer-overlay) {
 .breakdown-explanation-entry rt {
   color: var(--color-text-strong);
   font-synthesis: weight;
-  font-size: 0.68em;
-  font-weight: 600;
 }
 
 .breakdown-explanation-entry dd {

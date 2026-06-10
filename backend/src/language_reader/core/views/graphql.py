@@ -29,6 +29,7 @@ from language_reader.core.explanation_schemas import (
     SCHEMA_BY_EXPLANATION_TYPE,
     BreakdownExplanation,
     PlainExplanation,
+    RubyAnnotationExplanation,
 )
 from language_reader.core.models import (
     Document,
@@ -50,15 +51,40 @@ def serialize_prompt(prompt: Prompt) -> Dict[str, Any]:
 
 
 def serialize_explanation(explanation: Explanation) -> Dict[str, Any]:
+    content: Any = None
+    if explanation.content is not None:
+        parsed_content = SCHEMA_BY_EXPLANATION_TYPE[
+            ExplanationType(explanation.prompt.explanation_type)
+        ].model_validate(explanation.content)
+        if isinstance(parsed_content, RubyAnnotationExplanation):
+            source_text = explanation.document.content[
+                explanation.start_position - 1 : explanation.end_position
+            ]
+            segments: list[dict[str, str | None]] = []
+            cursor = 0
+
+            for annotation in parsed_content.annotations:
+                if (start := source_text.find(annotation.text, cursor)) == -1:
+                    raise ValueError(
+                        f"Ruby annotation text not found in source text: {annotation.text}"
+                    )
+
+                if cursor < start:
+                    segments.append({"text": source_text[cursor:start], "reading": None})
+
+                segments.append({"text": annotation.text, "reading": annotation.reading})
+                cursor = start + len(annotation.text)
+
+            if cursor < len(source_text):
+                segments.append({"text": source_text[cursor:], "reading": None})
+
+            content = {"segments": segments}
+        else:
+            content = parsed_content
+
     return {
         "id": str(explanation.uuid),
-        "content": (
-            None
-            if explanation.content is None
-            else SCHEMA_BY_EXPLANATION_TYPE[
-                ExplanationType(explanation.prompt.explanation_type)
-            ].model_validate(explanation.content)
-        ),
+        "content": content,
         "startPosition": explanation.start_position,
         "endPosition": explanation.end_position,
         "prompt": serialize_prompt(explanation.prompt),

@@ -107,23 +107,21 @@ def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: LR
 def test_documents_endpoint_returns_inline_annotations(db: None, user: LRUser) -> None:
     """When we call the documents endpoint then inline annotation explanations should be serialized via their own content type."""
     explanation = Explanation.objects.create(
-        document=Document.objects.create(title="Sample document", created_by=user),
+        document=Document.objects.create(
+            title="Sample document", content="犬は、町へ来ました。", created_by=user
+        ),
         content={
-            "segments": [
+            "annotations": [
                 {
-                    "text": "昨日",
-                    "reading": "きのう",
+                    "text": "犬",
+                    "reading": "いぬ",
                 },
-                {"text": "は", "reading": None},
-                {
-                    "text": "雨",
-                    "reading": "あめ",
-                },
-                {"text": "でした。", "reading": None},
+                {"text": "町", "reading": "まち"},
+                {"text": "来", "reading": "き"},
             ],
         },
-        start_position=0,
-        end_position=7,
+        start_position=1,
+        end_position=10,
         prompt=Prompt.objects.create(
             title="Add furigana",
             text="Add furigana",
@@ -165,19 +163,27 @@ def test_documents_endpoint_returns_inline_annotations(db: None, user: LRUser) -
                             "__typename": "InlineAnnotationsResult",
                             "segments": [
                                 {
-                                    "text": "昨日",
-                                    "reading": "きのう",
+                                    "text": "犬",
+                                    "reading": "いぬ",
                                 },
                                 {
-                                    "text": "は",
+                                    "text": "は、",
                                     "reading": None,
                                 },
                                 {
-                                    "text": "雨",
-                                    "reading": "あめ",
+                                    "text": "町",
+                                    "reading": "まち",
                                 },
                                 {
-                                    "text": "でした。",
+                                    "text": "へ",
+                                    "reading": None,
+                                },
+                                {
+                                    "text": "来",
+                                    "reading": "き",
+                                },
+                                {
+                                    "text": "ました。",
                                     "reading": None,
                                 },
                             ],

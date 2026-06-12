@@ -45,7 +45,7 @@ click-plugins==1.1.1.2
     # via celery
 click-repl==0.3.0
     # via celery
-cryptography==48.0.1
+cryptography==49.0.0
     # via pyjwt
 distro==1.9.0
     # via openai
@@ -55,7 +55,7 @@ django==6.0.6
     #   django-allauth
     #   djangorestframework
     #   drf-spectacular
-django-allauth[headless-spec,socialaccount]==65.18.0
+django-allauth[headless,headless-spec,socialaccount]==65.18.0
     # via -r requirements/main.in
 djangorestframework==3.17.1
     # via

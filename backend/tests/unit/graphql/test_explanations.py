@@ -7,9 +7,11 @@ from language_reader.core.explanation_schemas import (
     BreakdownExplanation,
     ExplanationEntry,
     ExplanationResult,
+    FuriganaAnnotation,
+    FuriganaAnnotationExplanation,
     PlainExplanation,
-    RubyAnnotation,
-    RubyAnnotationExplanation,
+    RomajiAnnotation,
+    RomajiAnnotationExplanation,
 )
 from language_reader.core.models import Document, Explanation, ExplanationType
 from language_reader.core.models import LRUser as User
@@ -38,17 +40,46 @@ class MockExplainer(Explainer):
         if (
             text == "昨日は雨でした。"
             and prompt == "add furigana"
-            and explanation_type == ExplanationType.INLINE_ANNOTATIONS
+            and explanation_type == ExplanationType.FURIGANA_ANNOTATIONS
         ):
-            return RubyAnnotationExplanation(
+            return FuriganaAnnotationExplanation(
                 annotations=[
-                    RubyAnnotation(
+                    FuriganaAnnotation(
                         text="昨日",
                         reading="きのう",
                     ),
-                    RubyAnnotation(
+                    FuriganaAnnotation(
                         text="雨",
                         reading="あめ",
+                    ),
+                ]
+            )
+        if (
+            text == "犬は町へ来ました。"
+            and prompt == "add romaji"
+            and explanation_type == ExplanationType.ROMAJI_ANNOTATIONS
+        ):
+            return RomajiAnnotationExplanation(
+                annotations=[
+                    RomajiAnnotation(
+                        text="犬",
+                        reading="inu",
+                    ),
+                    RomajiAnnotation(
+                        text="は",
+                        reading="wa",
+                    ),
+                    RomajiAnnotation(
+                        text="町",
+                        reading="machi",
+                    ),
+                    RomajiAnnotation(
+                        text="へ",
+                        reading="e",
+                    ),
+                    RomajiAnnotation(
+                        text="来ました",
+                        reading="kimashita",
                     ),
                 ]
             )
@@ -197,16 +228,16 @@ def test_set_explanation_visibility(db: None, user: User) -> None:
     assert explanation.is_visible is True
 
 
-def test_explain_selection_persists_inline_annotations(
+def test_explain_selection_persists_furigana_annotations(
     db: None, mock_explainer: None, user: User
 ) -> None:
-    """When we explain a selection with an inline-annotations prompt, ruby annotations should be persisted."""
+    """When we explain a selection with a furigana prompt, furigana annotations should be persisted."""
     mutation = f"""
     mutation {{
       explainSelection(documentId: "{Document.objects.create(content='昨日は雨でした。', created_by=user).uuid}",
       startPosition: 1,
       endPosition: 8,
-      promptId: "{Prompt.objects.create(title="Add furigana", text="add furigana", explanation_type=ExplanationType.INLINE_ANNOTATIONS).uuid}")
+      promptId: "{Prompt.objects.create(title="Add furigana", text="add furigana", explanation_type=ExplanationType.FURIGANA_ANNOTATIONS).uuid}")
     }}
     """
     execute_graphql(mutation, user=user)
@@ -220,6 +251,46 @@ def test_explain_selection_persists_inline_annotations(
             {
                 "text": "雨",
                 "reading": "あめ",
+            },
+        ],
+    }
+
+
+def test_explain_selection_persists_romaji_annotations(
+    db: None, mock_explainer: None, user: User
+) -> None:
+    """When we explain a selection with a romaji prompt, romaji annotations should be persisted."""
+    mutation = f"""
+    mutation {{
+      explainSelection(documentId: "{Document.objects.create(content='犬は町へ来ました。', created_by=user).uuid}",
+      startPosition: 1,
+      endPosition: 9,
+      promptId: "{Prompt.objects.create(title="Add romaji", text="add romaji", explanation_type=ExplanationType.ROMAJI_ANNOTATIONS).uuid}")
+    }}
+    """
+    execute_graphql(mutation, user=user)
+
+    assert Explanation.objects.get().content == {
+        "annotations": [
+            {
+                "text": "犬",
+                "reading": "inu",
+            },
+            {
+                "text": "は",
+                "reading": "wa",
+            },
+            {
+                "text": "町",
+                "reading": "machi",
+            },
+            {
+                "text": "へ",
+                "reading": "e",
+            },
+            {
+                "text": "来ました",
+                "reading": "kimashita",
             },
         ],
     }

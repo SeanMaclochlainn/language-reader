@@ -45,7 +45,8 @@ class PromptManager(models.Manager["Prompt"]):
 class ExplanationType(models.TextChoices):
     PLAIN_EXPLANATION = "plain_explanation"
     BREAKDOWN_EXPLANATION = "breakdown_explanation"
-    INLINE_ANNOTATIONS = "inline_annotations"
+    FURIGANA_ANNOTATIONS = "furigana_annotations"
+    ROMAJI_ANNOTATIONS = "romaji_annotations"
 
 
 class Prompt(models.Model):

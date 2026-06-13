@@ -23,18 +23,31 @@ class BreakdownExplanation(ResultModel):
     entries: list[ExplanationEntry]
 
 
-class RubyAnnotation(ResultModel):
+class FuriganaAnnotation(ResultModel):
     text: str = Field(
-        description="Exact input substring to annotate. Do not include surrounding text.",
+        description="Exact input substring to annotate.",
     )
     reading: str = Field(
         description="Kana reading for the text.",
     )
 
 
-class RubyAnnotationExplanation(ResultModel):
-    annotations: list[RubyAnnotation] = Field(
-        description="Ordered furigana annotations. Do not include unannotated text.",
+class FuriganaAnnotationExplanation(ResultModel):
+    annotations: list[FuriganaAnnotation] = Field(
+        description="Ordered furigana annotations.",
+    )
+
+
+class RomajiAnnotation(ResultModel):
+    text: str = Field(
+        description="Exact input substring to annotate.",
+    )
+    reading: str
+
+
+class RomajiAnnotationExplanation(ResultModel):
+    annotations: list[RomajiAnnotation] = Field(
+        description="Ordered romaji annotations.",
     )
 
 
@@ -43,14 +56,23 @@ class PlainExplanation(ResultModel):
     note: str | None = None
 
 
-type ExplanationResult = BreakdownExplanation | RubyAnnotationExplanation | PlainExplanation
+type ExplanationResult = (
+    BreakdownExplanation
+    | FuriganaAnnotationExplanation
+    | RomajiAnnotationExplanation
+    | PlainExplanation
+)
 
 
 SCHEMA_BY_EXPLANATION_TYPE: dict[
     ExplanationType,
-    type[BreakdownExplanation] | type[RubyAnnotationExplanation] | type[PlainExplanation],
+    type[BreakdownExplanation]
+    | type[FuriganaAnnotationExplanation]
+    | type[RomajiAnnotationExplanation]
+    | type[PlainExplanation],
 ] = {
     ExplanationType.PLAIN_EXPLANATION: PlainExplanation,
     ExplanationType.BREAKDOWN_EXPLANATION: BreakdownExplanation,
-    ExplanationType.INLINE_ANNOTATIONS: RubyAnnotationExplanation,
+    ExplanationType.FURIGANA_ANNOTATIONS: FuriganaAnnotationExplanation,
+    ExplanationType.ROMAJI_ANNOTATIONS: RomajiAnnotationExplanation,
 }

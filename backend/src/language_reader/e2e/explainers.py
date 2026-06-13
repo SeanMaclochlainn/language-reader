@@ -3,8 +3,9 @@ from language_reader.core.explanation_schemas import (
     BreakdownExplanation,
     ExplanationEntry,
     ExplanationResult,
+    FuriganaAnnotationExplanation,
     PlainExplanation,
-    RubyAnnotationExplanation,
+    RomajiAnnotationExplanation,
 )
 from language_reader.core.models import ExplanationType
 
@@ -15,8 +16,10 @@ class MockExplainer(Explainer):
     ) -> ExplanationResult:
         if explanation_type == ExplanationType.PLAIN_EXPLANATION:
             return PlainExplanation(translation=text, note=f"Prompt used: {prompt}")
-        if explanation_type == ExplanationType.INLINE_ANNOTATIONS:
-            return RubyAnnotationExplanation(annotations=[])
+        if explanation_type == ExplanationType.FURIGANA_ANNOTATIONS:
+            return FuriganaAnnotationExplanation(annotations=[])
+        if explanation_type == ExplanationType.ROMAJI_ANNOTATIONS:
+            return RomajiAnnotationExplanation(annotations=[])
         return BreakdownExplanation(
             entries=[
                 ExplanationEntry(

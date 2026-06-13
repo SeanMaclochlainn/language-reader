@@ -125,7 +125,7 @@ def test_documents_endpoint_returns_inline_annotations(db: None, user: LRUser) -
         prompt=Prompt.objects.create(
             title="Add furigana",
             text="Add furigana",
-            explanation_type=ExplanationType.INLINE_ANNOTATIONS,
+            explanation_type=ExplanationType.FURIGANA_ANNOTATIONS,
         ),
         status=ExplanationStatus.COMPLETED,
     )
@@ -184,6 +184,103 @@ def test_documents_endpoint_returns_inline_annotations(db: None, user: LRUser) -
                                 },
                                 {
                                     "text": "ました。",
+                                    "reading": None,
+                                },
+                            ],
+                        },
+                    }
+                ]
+            }
+        }
+    ]
+
+
+def test_documents_endpoint_returns_romaji_annotations(db: None, user: LRUser) -> None:
+    """When documents are queried, romaji annotations should serialize as inline segments."""
+    explanation = Explanation.objects.create(
+        document=Document.objects.create(
+            title="Sample document", content="犬は、町へ来ました。", created_by=user
+        ),
+        content={
+            "annotations": [
+                {
+                    "text": "犬",
+                    "reading": "inu",
+                },
+                {"text": "は", "reading": "wa"},
+                {"text": "町", "reading": "machi"},
+                {"text": "へ", "reading": "e"},
+                {"text": "来ました", "reading": "kimashita"},
+            ],
+        },
+        start_position=1,
+        end_position=10,
+        prompt=Prompt.objects.create(
+            title="Add romaji",
+            text="Add romaji",
+            explanation_type=ExplanationType.ROMAJI_ANNOTATIONS,
+        ),
+        status=ExplanationStatus.COMPLETED,
+    )
+
+    query = """
+    {
+      documents{
+        items{
+          explanations{
+            items{
+              id
+              content{
+                __typename
+                ... on InlineAnnotationsResult{
+                  segments{
+                    text
+                    reading
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    """
+    assert (res := execute_graphql(query, user=user)).data
+    assert res.data["documents"]["items"] == [
+        {
+            "explanations": {
+                "items": [
+                    {
+                        "id": str(explanation.uuid),
+                        "content": {
+                            "__typename": "InlineAnnotationsResult",
+                            "segments": [
+                                {
+                                    "text": "犬",
+                                    "reading": "inu",
+                                },
+                                {
+                                    "text": "は",
+                                    "reading": "wa",
+                                },
+                                {
+                                    "text": "、",
+                                    "reading": None,
+                                },
+                                {
+                                    "text": "町",
+                                    "reading": "machi",
+                                },
+                                {
+                                    "text": "へ",
+                                    "reading": "e",
+                                },
+                                {
+                                    "text": "来ました",
+                                    "reading": "kimashita",
+                                },
+                                {
+                                    "text": "。",
                                     "reading": None,
                                 },
                             ],

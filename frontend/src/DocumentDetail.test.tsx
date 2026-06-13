@@ -617,7 +617,7 @@ describe("DocumentDetail", () => {
           },
           prompt: createPrompt({
             title: "Add furigana",
-            explanationType: ExplanationType.InlineAnnotations,
+            explanationType: ExplanationType.FuriganaAnnotations,
           }),
         }),
       ]),

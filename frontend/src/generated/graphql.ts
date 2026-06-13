@@ -88,8 +88,9 @@ export enum ExplanationStatus {
 
 export enum ExplanationType {
   BreakdownExplanation = "BREAKDOWN_EXPLANATION",
-  InlineAnnotations = "INLINE_ANNOTATIONS",
+  FuriganaAnnotations = "FURIGANA_ANNOTATIONS",
   PlainExplanation = "PLAIN_EXPLANATION",
+  RomajiAnnotations = "ROMAJI_ANNOTATIONS",
 }
 
 export type InlineAnnotationsResult = {

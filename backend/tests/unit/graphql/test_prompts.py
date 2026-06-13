@@ -10,10 +10,15 @@ def test_prompts_endpoint(db: None, user: User) -> None:
         text="Sample prompt",
         explanation_type="breakdown_explanation",
     )
-    another_prompt = Prompt.objects.create(
-        title="Another",
-        text="Another prompt",
-        explanation_type="inline_annotations",
+    furigana_prompt = Prompt.objects.create(
+        title="Furigana",
+        text="Furigana prompt",
+        explanation_type="furigana_annotations",
+    )
+    romaji_prompt = Prompt.objects.create(
+        title="Romaji",
+        text="Romaji prompt",
+        explanation_type="romaji_annotations",
     )
 
     query = """
@@ -39,9 +44,14 @@ def test_prompts_endpoint(db: None, user: User) -> None:
                     "explanationType": "BREAKDOWN_EXPLANATION",
                 },
                 {
-                    "id": f"{another_prompt.uuid}",
-                    "text": "Another prompt",
-                    "explanationType": "INLINE_ANNOTATIONS",
+                    "id": f"{furigana_prompt.uuid}",
+                    "text": "Furigana prompt",
+                    "explanationType": "FURIGANA_ANNOTATIONS",
+                },
+                {
+                    "id": f"{romaji_prompt.uuid}",
+                    "text": "Romaji prompt",
+                    "explanationType": "ROMAJI_ANNOTATIONS",
                 },
             ]
         ]

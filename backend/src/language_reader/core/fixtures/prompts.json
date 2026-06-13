@@ -22,8 +22,8 @@
   "fields": {
     "uuid": "a72eb596-4e66-46f5-89fd-e61b543c3405",
     "title": "Add furigana",
-    "text": "Add furigana. Return only exact input substrings with their readings. Do not include neighboring particles, punctuation, or unrelated kana.",
-    "explanation_type": "inline_annotations"
+    "text": "Add furigana. Return only exact input substrings with kana readings. Do not include neighboring particles, punctuation, or unrelated kana.",
+    "explanation_type": "furigana_annotations"
   }
 },
 {
@@ -31,8 +31,8 @@
   "fields": {
     "uuid": "5f8bc1d0-985d-4563-9714-64759f06778d",
     "title": "Add romaji",
-    "text": "Add word-by-word romaji for this text",
-    "explanation_type": "inline_annotations"
+    "text": "Add romaji. Return only exact input substrings with romaji readings. Do not include punctuation.",
+    "explanation_type": "romaji_annotations"
   }
 }
 ]

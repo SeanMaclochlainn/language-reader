@@ -28,8 +28,9 @@ from rest_framework.views import APIView
 from language_reader.core.explanation_schemas import (
     SCHEMA_BY_EXPLANATION_TYPE,
     BreakdownExplanation,
+    FuriganaAnnotationExplanation,
     PlainExplanation,
-    RubyAnnotationExplanation,
+    RomajiAnnotationExplanation,
 )
 from language_reader.core.models import (
     Document,
@@ -56,7 +57,7 @@ def serialize_explanation(explanation: Explanation) -> Dict[str, Any]:
         parsed_content = SCHEMA_BY_EXPLANATION_TYPE[
             ExplanationType(explanation.prompt.explanation_type)
         ].model_validate(explanation.content)
-        if isinstance(parsed_content, RubyAnnotationExplanation):
+        if isinstance(parsed_content, FuriganaAnnotationExplanation | RomajiAnnotationExplanation):
             source_text = explanation.document.content[
                 explanation.start_position - 1 : explanation.end_position
             ]

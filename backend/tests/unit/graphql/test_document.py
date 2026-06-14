@@ -104,8 +104,10 @@ def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: LR
     ]
 
 
-def test_documents_endpoint_returns_inline_annotations(db: None, user: LRUser) -> None:
-    """When we call the documents endpoint then inline annotation explanations should be serialized via their own content type."""
+def test_documents_endpoint_returns_furigana_annotations_as_inline_segments(
+    db: None, user: LRUser
+) -> None:
+    """When documents are queried, furigana annotations should serialize as inline segments."""
     explanation = Explanation.objects.create(
         document=Document.objects.create(
             title="Sample document", content="犬は、町へ来ました。", created_by=user

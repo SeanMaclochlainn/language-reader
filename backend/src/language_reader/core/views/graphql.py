@@ -66,9 +66,7 @@ def serialize_explanation(explanation: Explanation) -> Dict[str, Any]:
 
             for annotation in parsed_content.annotations:
                 if (start := source_text.find(annotation.text, cursor)) == -1:
-                    raise ValueError(
-                        f"{explanation.prompt.explanation_type} annotation text not found in source text: {annotation.text}"
-                    )
+                    raise ValueError(f"Annotation text not found in source text: {annotation.text}")
 
                 if cursor < start:
                     segments.append({"text": source_text[cursor:start], "reading": None})

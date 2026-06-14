@@ -185,7 +185,9 @@ const DocumentDetail = (): JSX.Element => {
   const [selectedPromptId, setSelectedPromptId] = useState<string>("");
   const [activeSentenceId, setActiveSentenceId] = useState<string | null>(null);
   const [isPromptMenuOpen, setIsPromptMenuOpen] = useState(false);
-  const [isStartingExplanation, setIsStartingExplanation] = useState(false);
+  const [pendingGenerationKeys, setPendingGenerationKeys] = useState<
+    Set<string>
+  >(() => new Set());
   const [drawerExplanationId, setDrawerExplanationId] = useState<string | null>(
     null,
   );
@@ -201,11 +203,6 @@ const DocumentDetail = (): JSX.Element => {
   const drawerExplanation = document.explanations.items.find(
     (explanation) => explanation.id === drawerExplanationId,
   );
-  const isGenerationPending =
-    isStartingExplanation ||
-    document.explanations.items.some(
-      (e) => e.status === ExplanationStatus.Generating,
-    );
   const updateExplanationVisibility = (
     explanationId: string,
     isVisible: boolean,
@@ -290,6 +287,14 @@ const DocumentDetail = (): JSX.Element => {
                 (e) => e.status === ExplanationStatus.Failed,
               );
               const sentenceId = `${textSpan.start}-${textSpan.end}`;
+              const generationKey = `${sentenceId}-${promptId}`;
+              const isGenerationPending =
+                pendingGenerationKeys.has(generationKey) ||
+                explanations.some(
+                  (e) =>
+                    e.status === ExplanationStatus.Generating &&
+                    e.prompt.id === promptId,
+                );
               const isActiveSentence = activeSentenceId === sentenceId;
               const visibleCompletedExplanations = completedExplanations.filter(
                 (e) => e.isVisible,
@@ -325,7 +330,9 @@ const DocumentDetail = (): JSX.Element => {
                           className="explain-button sentence-generate-button-primary"
                           onClick={() => {
                             setIsPromptMenuOpen(false);
-                            setIsStartingExplanation(true);
+                            setPendingGenerationKeys((current) =>
+                              new Set(current).add(generationKey),
+                            );
                             void explainDocument({
                               variables: {
                                 documentId: document.id,
@@ -340,7 +347,13 @@ const DocumentDetail = (): JSX.Element => {
                                 },
                               ],
                               awaitRefetchQueries: true,
-                            }).finally(() => setIsStartingExplanation(false));
+                            }).finally(() =>
+                              setPendingGenerationKeys((current) => {
+                                const next = new Set(current);
+                                next.delete(generationKey);
+                                return next;
+                              }),
+                            );
                           }}
                           disabled={isGenerationPending}
                           title={

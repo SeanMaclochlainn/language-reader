@@ -31,7 +31,7 @@
   "fields": {
     "uuid": "5f8bc1d0-985d-4563-9714-64759f06778d",
     "title": "Add romaji",
-    "text": "Add romaji. Return only exact input substrings with romaji readings. Do not include punctuation.",
+    "text": "Add romaji for all text. Return exact input substrings in order; omit punctuation.",
     "explanation_type": "romaji_annotations"
   }
 }

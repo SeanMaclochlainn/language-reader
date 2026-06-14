@@ -359,26 +359,6 @@ describe("DocumentDetail", () => {
     ).toBeDisabled();
   });
 
-  test("disables Generate for other sentences while an explanation is generating", async () => {
-    renderDocumentDetail({
-      document: createGetDocumentData("Line 1\nLine 2", [
-        createExplanation({
-          content: null,
-          status: ExplanationStatus.Generating,
-          isVisible: false,
-        }),
-      ]),
-    });
-    const user = userEvent.setup();
-
-    await screen.findByText("Line 2");
-    await user.click(screen.getByText("Line 2"));
-
-    expect(
-      screen.getByRole("button", { name: "Generating..." }),
-    ).toBeDisabled();
-  });
-
   test("shows a spinner on the clicked Generate button before the mutation returns", async () => {
     let explainSelectionRequested = false;
 
@@ -418,8 +398,9 @@ describe("DocumentDetail", () => {
     ).toBeInTheDocument();
   });
 
-  test("disables Generate for other sentences while the explanation start request is in flight", async () => {
-    let explainSelectionRequested = false;
+  test("allows Generate for other sentences while an explanation start request is in flight", async () => {
+    let firstExplanationRequested = false;
+    let secondExplanationRequested = false;
 
     renderDocumentDetail({
       document: createGetDocumentData("Line 1\nLine 2"),
@@ -434,7 +415,23 @@ describe("DocumentDetail", () => {
                 endPosition: 6,
                 promptId,
               });
-              explainSelectionRequested = true;
+              firstExplanationRequested = true;
+              return true;
+            },
+          },
+          delay: Infinity,
+        },
+        {
+          request: {
+            query: ExplainSelectionDocument,
+            variables: (variables) => {
+              expect(variables).toEqual({
+                documentId,
+                startPosition: 8,
+                endPosition: 13,
+                promptId,
+              });
+              secondExplanationRequested = true;
               return true;
             },
           },
@@ -447,12 +444,11 @@ describe("DocumentDetail", () => {
     await screen.findByText("Line 1");
     await user.click(screen.getByText("Line 1"));
     await user.click(screen.getByRole("button", { name: "Generate" }));
-    await waitFor(() => expect(explainSelectionRequested).toBe(true));
+    await waitFor(() => expect(firstExplanationRequested).toBe(true));
     await user.click(screen.getByText("Line 2"));
+    await user.click(screen.getByRole("button", { name: "Generate" }));
 
-    expect(
-      screen.getByRole("button", { name: "Generating..." }),
-    ).toBeDisabled();
+    await waitFor(() => expect(secondExplanationRequested).toBe(true));
   });
 
   test("displays error message and retry button for failed explanation", async () => {

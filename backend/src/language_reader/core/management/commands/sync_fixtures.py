@@ -16,6 +16,7 @@ class Command(BaseCommand):
         parser.add_argument("--owner-email")
 
     def handle(self, *args: Any, **options: Any) -> None:
+        call_command("sync_prompts")
         fixtures = list((Path(__file__).resolve().parent.parent.parent / "fixtures").iterdir())
         document_uuids: list[str] = []
         for file_path in fixtures:
@@ -28,12 +29,10 @@ class Command(BaseCommand):
                         model.objects.filter(uuid=obj["fields"]["uuid"]).delete()
                     elif "username" in obj["fields"]:
                         model.objects.filter(username=obj["fields"]["username"]).delete()
-        prompts_fixture = next(f for f in fixtures if f.name == "prompts.json")
         testuser_fixture = next(f for f in fixtures if f.name == "testuser.json")
-        call_command("loaddata", prompts_fixture.stem)
         call_command("loaddata", testuser_fixture.stem)
         for file_path in fixtures:
-            if file_path.name in ("prompts.json", "testuser.json"):
+            if file_path.name == "testuser.json":
                 continue
             call_command("loaddata", file_path.stem)
         if owner_email := options["owner_email"]:

@@ -5,6 +5,7 @@ import {
   Route,
 } from "react-router-dom";
 import { hasAuthenticatedSession } from "./auth/session";
+import { AppRouteError } from "./AppRouteError";
 import DocumentList from "./DocumentList";
 import DocumentDetail from "./DocumentDetail";
 import DocumentUploader from "./DocumentUploader";
@@ -31,17 +32,14 @@ export const appRoutes = createRoutesFromElements(
         <Outlet />
       </div>
     }
+    errorElement={<AppRouteError />}
   >
     <Route
       path="/"
       loader={redirectIfAuthenticated}
       element={<LandingPage />}
     />
-    <Route
-      path="/login"
-      loader={redirectIfAuthenticated}
-      element={<LoginPage />}
-    />
+    <Route path="/login" element={<LoginPage />} />
     <Route
       path="/auth/provider/callback"
       loader={providerCallbackLoader}

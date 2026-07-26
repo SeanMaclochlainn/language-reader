@@ -1,6 +1,6 @@
-import { waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createMemoryRouter } from "react-router-dom";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
 
 vi.mock("./generated/allauth", () => ({
   getAllauthBrowserV1AuthSession: vi.fn(),
@@ -52,18 +52,17 @@ describe("App auth routing", () => {
     });
   });
 
-  it("keeps unauthenticated visitors on the login page", async () => {
-    mockGetSession.mockResolvedValue(makeUnauthenticatedSessionResult());
-
+  it("renders the login page at /login", async () => {
     const router = createMemoryRouter(appRoutes, {
       initialEntries: ["/login"],
     });
 
-    await waitFor(() => {
-      expect(router.state.initialized).toBe(true);
-    });
+    render(<RouterProvider router={router} />);
 
-    expect(router.state.location.pathname).toBe("/login");
+    expect(
+      await screen.findByRole("button", { name: "Continue with Google" }),
+    ).toBeInTheDocument();
+    expect(mockGetSession).not.toHaveBeenCalled();
   });
 
   it("redirects unauthenticated visitors away from protected routes", async () => {
@@ -90,5 +89,25 @@ describe("App auth routing", () => {
     });
 
     expect(router.state.location.pathname).toBe("/documents");
+  });
+
+  it("shows the error page when a route fails to load", async () => {
+    // Suppress the expected route error in test output.
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    mockGetSession.mockRejectedValue(new Error("CSRF token not found"));
+
+    const router = createMemoryRouter(appRoutes, {
+      initialEntries: ["/"],
+    });
+
+    render(<RouterProvider router={router} />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Something went wrong")).toBeInTheDocument();
+    });
+
+    consoleError.mockRestore();
   });
 });

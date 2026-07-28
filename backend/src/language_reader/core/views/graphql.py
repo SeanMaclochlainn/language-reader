@@ -391,10 +391,16 @@ class GraphQLView(APIView):
         return render(request, self.template_name)
 
     def post(self, request: Request, *args: Any, **kwargs: Any) -> HttpResponse:
+        if not isinstance(data := request.data, dict):
+            return JsonResponse(
+                {"errors": [{"message": "GraphQL request body must be an object"}]},
+                status=400,
+            )
+
         query, variables, operation_name = (
-            request.data["query"],
-            request.data.get("variables"),
-            request.data.get("operationName"),
+            data["query"],
+            data.get("variables"),
+            data.get("operationName"),
         )
         assert not isinstance(request.user, AnonymousUser)
         result = graphql_sync(

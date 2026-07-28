@@ -94,6 +94,9 @@
 }
 
 .document-sentence.has-expanded-explanations {
+  display: block;
+  width: fit-content;
+  margin-top: var(--space-3);
   background-color: color-mix(
     in srgb,
     var(--color-surface) 88%,
@@ -109,6 +112,17 @@
   );
   box-shadow: inset 0 0 0 1px
     color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+
+.document-sentence.has-expanded-explanations + .sentence-followup {
+  margin: var(--space-1) 0 24px;
+}
+
+.document-sentence.has-expanded-explanations
+  + .sentence-followup
+  .explanations-container {
+  margin-top: 0;
+  gap: var(--space-2);
 }
 
 .sentence-generate-actions {

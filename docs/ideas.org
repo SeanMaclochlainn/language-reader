@@ -6,36 +6,6 @@ Add "Export to Anki (CSV)" for:
 
 May help with retention
 
-* Idea: Structured JSON output from the LLM
-
-Revisit if we find a need for it
-
-Example JSON response (v1)
-#+begin_src json
-{
-  "schema_version": 1,
-  "sentence": "明日は雨が降りそうだ。",
-  "translation": "It looks like it will rain tomorrow.",
-  "explanation": "「〜そうだ」 expresses appearance/likelihood based on what you observe.",
-  "vocab": [
-    {"term": "明日", "reading": "あした", "meaning": "tomorrow"},
-    {"term": "雨", "reading": "あめ", "meaning": "rain"},
-    {"term": "降る", "reading": "ふる", "meaning": "to fall (rain/snow)"}
-  ],
-  "grammar": [
-    {"pattern": "〜そうだ", "meaning": "looks like; seems", "note": "used for observable signs"}
-  ]
-}
-#+end_src
-
-* Idea: Context knob (disambiguation only)
-
-Consider implementing if users report wrong interpretations caused by missing context (implied subject/object, pronoun/reference, omitted topic).
-
-What we'd do:
-- Include prev/next sentence strictly for disambiguation ("use context only to resolve references; do not translate extra sentences").
-- UI: perhaps a simple toggle ("Use nearby context")
-
 * Idea: Highlight snippet -> explain snippet (with sentence context)
 
 Consider implementing if:

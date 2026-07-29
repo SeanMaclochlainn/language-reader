@@ -1,41 +1,46 @@
-* 1. Minimal analytics
+* 1. Include surrounding context in sentence explanations
+
+1. Send the previous and following sentences as context when requesting an explanation for a sentence.
+2. Instruct the model to use the surrounding sentences only to resolve references and ambiguities, and to explain only the requested sentence.
+
+* 2. Minimal analytics
 
 1. Emit structured /product event/ logs (JSON) using structlog for ~signup_completed~, ~document_created~, ~document_opened~, ~sentence_explain_requested~ with ~request_id~, ~sentence_explain_completed~ with ~request_id~ and ~duration_ms~, and ~sentence_explain_failed~ with ~request_id~ and ~duration_ms~.
 2. Include ~user_id~, ~document_id~, ~sentence_id~ when applicable, and ~model~, ~input_tokens~, and ~output_tokens~ for explanation generation.
 3. Export logs on a daily cadence and run a small script to generate a basic report that can answer activation, retention, explain success rate, and latency.
 
-* 2. Expand or operationalize e2e happy-path coverage
+* 3. Expand or operationalize e2e happy-path coverage
 
 1. Ensure the existing e2e suite covers the full ~login -> upload -> explain~ happy path if that scenario is still missing.
 2. Decide later whether that flow should stay as normal test coverage only, run after deploys, or run on a regular cadence.
 
-* 3. Validate whether explanations ever get stuck in ~GENERATING~
+* 4. Validate whether explanations ever get stuck in ~GENERATING~
 
 1. Add enough logging or visibility to tell whether explanations remain in ~GENERATING~ past a reasonable threshold.
 2. If this occurs in real usage, decide whether to alert, auto-fail, or make them retryable.
 
-* 4. Enforce one explanation per sentence and prompt
+* 5. Enforce one explanation per sentence and prompt
 
 1. Treat ~(document, start_position, end_position, prompt)~ as a unique explanation target.
 2. Add a backend uniqueness constraint so duplicate explanation rows cannot accumulate for the same sentence/prompt pair.
 3. Change explanation creation/retry flows to reuse or update the existing row instead of always inserting a new one.
 4. Once that invariant is enforced, simplify the frontend to assume at most one failed/completed explanation per sentence and prompt.
 
-* 5. Decide what prompt content should be user-facing
+* 6. Decide what prompt content should be user-facing
 
 1. Decide whether the product should expose raw ~prompt.text~, only prompt titles, a derived preview, or a separate user-facing ~description~ field.
 2. If parts of ~prompt.text~ are internal-only, decide how to separate product-facing prompt copy from implementation-facing prompt instructions.
 
-* 6. Revisit prompt picker rendering after the prompt exposure decision
+* 7. Revisit prompt picker rendering after the prompt exposure decision
 
 1. Once the user-facing prompt model is decided, revisit the document prompt picker so users can understand how prompt choices differ before generation.
 2. Choose the UI shape only after that decision, for example a select with preview text, a show-details affordance, richer prompt cards, or an advanced-only control.
 
-* 7. Handle consecutive delimiters more gracefully
+* 8. Handle consecutive delimiters more gracefully
 
 1. Revisit the default text-span splitting for consecutive delimiters like ~Hello!!~ and ~Really?!~. Start from ~frontend/src/DocumentDetail.test.tsx~, ~renders generate buttons for text containing consecutive delimiters~, which uses the ~Hello!!\n\nWhat?~ fixture.
 
-* 8. Enable HSTS after HTTPS has been stable for a while
+* 9. Enable HSTS after HTTPS has been stable for a while
 
 1. Start with a short HSTS ~max-age~.
 2. Verify both ~www.languagebreakdown.com~ and ~languagebreakdown.com~ return the header over HTTPS.

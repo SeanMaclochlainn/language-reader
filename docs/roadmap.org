@@ -57,7 +57,3 @@ persisted Q&A per sentence
 ** Structured explanation schema (JSON)
 
 do this when it unlocks features (better export, vocab extraction, consistent UI)
-
-** Context knob
-
-optional prev/next sentence for disambiguation

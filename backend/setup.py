@@ -7,4 +7,12 @@ setup(
     packages=find_packages(where="src"),
     package_dir={"": "src"},
     include_package_data=True,
+    package_data={
+        "language_reader.core": ["fixtures/*.json", "prompts.json"],
+        "language_reader.site": [
+            "static/site/css/*.css",
+            "static/site/js/*.js",
+            "templates/*.html",
+        ],
+    },
 )

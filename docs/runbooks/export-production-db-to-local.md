@@ -14,8 +14,11 @@ Elastic Beanstalk instance and restore it into local Docker Postgres.
 
 ## 1. Connect
 
+Resolve one instance, print its ID for the later copy step, and connect to that
+same instance.
+
 ```bash
-export AWS_PROFILE=AdministratorAccess-475822812687 && eb ssh language-reader-backend-prod --region eu-west-1
+export AWS_PROFILE=AdministratorAccess-475822812687 && INSTANCE_ID=$(aws elasticbeanstalk describe-environment-resources --region eu-west-1 --environment-name language-reader-backend-prod | jq -r '.EnvironmentResources.Instances[0].Id') && printf 'INSTANCE_ID=%s\n' "$INSTANCE_ID" && eb ssh language-reader-backend-prod --region eu-west-1 --instance "$INSTANCE_ID"
 ```
 
 ## 2. Load The Running Django DB Environment
@@ -56,24 +59,30 @@ ls -lh /tmp/language-reader-prod.dump
 
 ## 5. Copy The Dump Locally
 
-Exit the EB shell, then copy the dump to the local machine outside the
-repository.
+Keep the EB shell open so that the EB CLI keeps its temporary port 22 ingress
+rule in place. Open a second local terminal and set `INSTANCE_ID` to the value
+printed in step 1.
 
 ```bash
-exit
+export AWS_PROFILE=AdministratorAccess-475822812687 && INSTANCE_ID="i-REPLACE-WITH-PRINTED-ID" && PUBLIC_DNS=$(aws ec2 describe-instances --region eu-west-1 --instance-ids "$INSTANCE_ID" | jq -r '.Reservations[0].Instances[0].PublicDnsName') && scp -i ~/.ssh/aws-eb "ec2-user@$PUBLIC_DNS:/tmp/language-reader-prod.dump" "$HOME/language-reader-prod.dump"
 ```
 
-```bash
-INSTANCE_ID=$(aws elasticbeanstalk describe-environment-resources --region eu-west-1 --environment-name language-reader-backend-prod | jq -r '.EnvironmentResources.Instances[0].Id') && PUBLIC_DNS=$(aws ec2 describe-instances --region eu-west-1 --instance-ids "$INSTANCE_ID" | jq -r '.Reservations[0].Instances[0].PublicDnsName') && scp -i ~/.ssh/aws-eb "ec2-user@$PUBLIC_DNS:/tmp/language-reader-prod.dump" "$HOME/language-reader-prod.dump"
-```
-
-Verify the local file.
+Verify the local file in the second terminal.
 
 ```bash
 ls -lh "$HOME/language-reader-prod.dump"
 ```
 
-## 6. Restore Into Local Docker Postgres
+## 6. Close The SSH Session
+
+Return to the original terminal and exit the EB shell. The EB CLI then removes
+the temporary port 22 ingress rule.
+
+```bash
+exit
+```
+
+## 7. Restore Into Local Docker Postgres
 
 Run this from the repository root with Docker Postgres already running. This
 overwrites the current local `language_reader` database contents.

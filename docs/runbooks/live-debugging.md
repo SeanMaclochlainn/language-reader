@@ -10,7 +10,7 @@ Use this runbook for read-only inspection of the live application.
 - Elastic Beanstalk environment: `language-reader-backend-prod`
 - Django settings module: `language_reader.site.settings`
 
-## Rules
+## Rules for LLM Agents
 
 - Treat the session as read-only unless live data changes are explicitly
   requested. Do not run migrations, fixture sync, deploys, data edits, or
@@ -22,10 +22,15 @@ Use this runbook for read-only inspection of the live application.
 
 ## Connect
 
-Verify the AWS account before opening the EB shell.
+Enable the `aws-eb` key and restrict SSH to the current public IP address. Run
+this from the repository root.
 
 ```bash
-export AWS_PROFILE=AdministratorAccess-475822812687 && aws sts get-caller-identity && eb ssh language-reader-backend-prod --region eu-west-1
+ops/update-eb-ssh-cidr.sh
+```
+
+```bash
+AWS_PROFILE=AdministratorAccess-475822812687 eb ssh language-reader-backend-prod --region eu-west-1
 ```
 
 ## Load The Running App Environment

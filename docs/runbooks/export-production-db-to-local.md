@@ -14,6 +14,13 @@ Elastic Beanstalk instance and restore it into local Docker Postgres.
 
 ## 1. Connect
 
+Enable the `aws-eb` key and restrict SSH to the current public IP address. Run
+this from the repository root.
+
+```bash
+ops/update-eb-ssh-cidr.sh
+```
+
 Resolve one instance, print its ID for the later copy step, and connect to that
 same instance.
 
@@ -59,30 +66,26 @@ ls -lh /tmp/language-reader-prod.dump
 
 ## 5. Copy The Dump Locally
 
-Keep the EB shell open so that the EB CLI keeps its temporary port 22 ingress
-rule in place. Open a second local terminal and set `INSTANCE_ID` to the value
-printed in step 1.
-
-```bash
-export AWS_PROFILE=AdministratorAccess-475822812687 && INSTANCE_ID="i-REPLACE-WITH-PRINTED-ID" && PUBLIC_DNS=$(aws ec2 describe-instances --region eu-west-1 --instance-ids "$INSTANCE_ID" | jq -r '.Reservations[0].Instances[0].PublicDnsName') && scp -i ~/.ssh/aws-eb "ec2-user@$PUBLIC_DNS:/tmp/language-reader-prod.dump" "$HOME/language-reader-prod.dump"
-```
-
-Verify the local file in the second terminal.
-
-```bash
-ls -lh "$HOME/language-reader-prod.dump"
-```
-
-## 6. Close The SSH Session
-
-Return to the original terminal and exit the EB shell. The EB CLI then removes
-the temporary port 22 ingress rule.
+Exit the EB shell. The environment keeps port 22 available only to the public
+`/32` address configured in step 1.
 
 ```bash
 exit
 ```
 
-## 7. Restore Into Local Docker Postgres
+Copy the dump from the same instance to the local machine outside the repository.
+
+```bash
+PUBLIC_DNS=$(aws ec2 describe-instances --region eu-west-1 --instance-ids "$INSTANCE_ID" | jq -r '.Reservations[0].Instances[0].PublicDnsName') && scp -i ~/.ssh/aws-eb "ec2-user@$PUBLIC_DNS:/tmp/language-reader-prod.dump" "$HOME/language-reader-prod.dump"
+```
+
+Verify the local file.
+
+```bash
+ls -lh "$HOME/language-reader-prod.dump"
+```
+
+## 6. Restore Into Local Docker Postgres
 
 Run this from the repository root with Docker Postgres already running. This
 overwrites the current local `language_reader` database contents.

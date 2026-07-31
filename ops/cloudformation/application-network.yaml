@@ -1,0 +1,35 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Language Reader application network stack.
+
+Parameters:
+  EnvironmentName:
+    Type: String
+
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+
+Resources:
+  ApplicationSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: !Sub "language-reader-${EnvironmentName}-application"
+      GroupDescription: !Sub "Private service access for ${EnvironmentName} application instances"
+      VpcId: !Ref VpcId
+      Tags:
+        - Key: Name
+          Value: !Sub "${EnvironmentName}-application"
+        - Key: App
+          Value: language-reader
+        - Key: Component
+          Value: application
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: ManagedBy
+          Value: cloudformation
+
+Outputs:
+  ApplicationSecurityGroupId:
+    Value: !Ref ApplicationSecurityGroup
+
+  ApplicationSecurityGroupName:
+    Value: !GetAtt ApplicationSecurityGroup.GroupName

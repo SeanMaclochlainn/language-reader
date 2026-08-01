@@ -3,11 +3,11 @@ line-length = 100
 
 [tool.isort]
 profile = "black"
-skip = ["venv"]
+skip = [".venv-3.14"]
 
 [tool.mypy]
 plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
-exclude = "venv"
+exclude = "(^|/)\\.venv-3\\.14(/|$)"
 disallow_untyped_defs = true
 warn_unused_configs = true
 warn_redundant_casts = true
@@ -22,4 +22,4 @@ ignore_missing_imports = true
 django_settings_module = "language_reader.site.settings"
 
 [tool.autoflake]
-exclude = "venv"
+exclude = ".venv-3.14"

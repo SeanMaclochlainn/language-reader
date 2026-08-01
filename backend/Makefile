@@ -2,13 +2,14 @@
 
 PYTHON := python3.14
 PIP := $(PYTHON) -m pip
-VENV_PYTHON := venv/bin/python
-VENV_PIP := venv/bin/python -m pip
+VENV_DIR := .venv-3.14
+VENV_PYTHON := $(VENV_DIR)/bin/python
+VENV_PIP := $(VENV_PYTHON) -m pip
 
 export DJANGO_SETTINGS_MODULE=language_reader.site.settings
 
 env:
-	@if [ ! -d venv ]; then $(PYTHON) -m venv venv; fi
+	@if [ ! -d $(VENV_DIR) ]; then $(PYTHON) -m venv $(VENV_DIR); fi
 
 install-runtime:
 	$(PIP) install -r requirements.txt -e .
@@ -18,7 +19,7 @@ install-dev: env
 	$(VENV_PIP) install -e .
 
 compile-requirements:
-	venv/bin/pip-compile -U requirements/main.in
+	$(VENV_DIR)/bin/pip-compile -U requirements/main.in
 
 collectstatic:
 	DJANGO_SETTINGS_MODULE=language_reader.site.settings $(PYTHON) -m django collectstatic --noinput --clear

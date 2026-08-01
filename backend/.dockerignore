@@ -1,4 +1,4 @@
-venv
+.venv-3.14
 .mypy_cache
 .pytest_cache
 __pycache__

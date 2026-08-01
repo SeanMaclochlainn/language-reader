@@ -1,4 +1,4 @@
 [flake8]
-exclude = venv
+exclude = .venv-3.14
 max-line-length = 100
 ignore: E203, E501, W503

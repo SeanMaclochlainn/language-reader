@@ -217,7 +217,7 @@ USE_TZ = True
 STATIC_URL = "assets/"
 STATIC_ROOT = os.environ.get("STATIC_ROOT", PROJECT_ROOT / "backend" / "staticfiles")
 
-FRONTEND_DIR = PROJECT_ROOT / "frontend"
+FRONTEND_DIR = Path(os.environ.get("FRONTEND_DIR", PROJECT_ROOT / "frontend"))
 STATICFILES_DIRS = [FRONTEND_DIR / "dist" / "assets"] if not DEBUG else []
 
 # Default primary key field type

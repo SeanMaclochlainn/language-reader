@@ -1,13 +1,13 @@
 import json
 
 from django.test import Client
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django.fixtures import Settings
 
 from language_reader.core.models import LRUser
 
 
 def test_graphql_view_masks_errors_in_production(
-    db: None, user: LRUser, settings: SettingsWrapper
+    db: None, user: LRUser, settings: Settings
 ) -> None:
     """When a GraphQL query fails in production then the HTTP response should mask the error details."""
     settings.DEBUG = False

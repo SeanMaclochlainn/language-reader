@@ -1,5 +1,5 @@
 import pytest
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django.fixtures import Settings
 from pytest_mock import MockerFixture
 
 from language_reader.core.explainer import Explainer
@@ -101,7 +101,7 @@ def mock_explainer(mocker: MockerFixture) -> None:
 
 
 @pytest.fixture(autouse=True)
-def eager_celery(settings: SettingsWrapper) -> None:
+def eager_celery(settings: Settings) -> None:
     settings.CELERY_TASK_ALWAYS_EAGER = True
 
 

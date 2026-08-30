@@ -13,9 +13,16 @@ from language_reader.core.explanation_schemas import (
     RomajiAnnotation,
     RomajiAnnotationExplanation,
 )
-from language_reader.core.models import Document, Explanation, ExplanationType
+from language_reader.core.models import (
+    Document,
+    Explanation,
+    ExplanationStatus,
+    ExplanationType,
+)
 from language_reader.core.models import LRUser as User
-from language_reader.core.models import Prompt
+from language_reader.core.models import (
+    Prompt,
+)
 from tests.graphql_helpers import execute_graphql
 
 
@@ -52,6 +59,17 @@ class MockExplainer(Explainer):
                         text="雨",
                         reading="あめ",
                     ),
+                ]
+            )
+        if (
+            text == "犬と猫。"
+            and prompt == "add invalid furigana"
+            and explanation_type == ExplanationType.FURIGANA_ANNOTATIONS
+        ):
+            return FuriganaAnnotationExplanation(
+                annotations=[
+                    FuriganaAnnotation(text="犬", reading="い"),
+                    FuriganaAnnotation(text="犬", reading="ぬ"),
                 ]
             )
         if (
@@ -150,6 +168,25 @@ def test_explain_selection_failure_sets_status_to_failed(
     execute_graphql(mutation, user=user)
 
     assert Explanation.objects.get().status == "failed"
+
+
+def test_explain_selection_fails_when_furigana_reuses_a_source_occurrence(
+    db: None, mock_explainer: None, user: User
+) -> None:
+    """When furigana reuses one source occurrence, the explanation should be marked failed."""
+    mutation = f"""
+    mutation {{
+      explainSelection(documentId: "{Document.objects.create(content="犬と猫。", created_by=user).uuid}",
+      startPosition: 1,
+      endPosition: 4,
+      promptId: "{Prompt.objects.create(title="Add furigana", text="add invalid furigana", explanation_type=ExplanationType.FURIGANA_ANNOTATIONS).uuid}")
+    }}
+    """
+    execute_graphql(mutation, user=user)
+
+    explanation = Explanation.objects.get()
+    assert explanation.status == ExplanationStatus.FAILED
+    assert explanation.content is None
 
 
 def test_retry_explanation(db: None, mock_explainer: None, user: User) -> None:

@@ -26,7 +26,8 @@ class OpenAIExplainer(Explainer):
         self, text: str, prompt: str, explanation_type: ExplanationType
     ) -> ExplanationResult:
         response = OpenAI().responses.parse(
-            model="gpt-5.2",
+            model="gpt-5.6-sol",
+            reasoning={"effort": "low"},
             instructions=prompt,
             input=text,
             text_format=SCHEMA_BY_EXPLANATION_TYPE[explanation_type],

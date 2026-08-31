@@ -1,3 +1,4 @@
+import logging
 from typing import Any, Dict
 
 from django.conf import settings
@@ -40,6 +41,8 @@ from language_reader.core.models import (
     Prompt,
 )
 from language_reader.core.tasks import populate_explanation
+
+logger = logging.getLogger(__name__)
 
 
 def serialize_prompt(prompt: Prompt) -> Dict[str, Any]:
@@ -412,6 +415,11 @@ class GraphQLView(APIView):
         )
         payload: Dict[str, Any] = {"data": result.data}
         if result.errors:
+            for error in result.errors:
+                logger.error(
+                    f"GraphQL error for operation {operation_name or '<unnamed>'} at path {error.path}",
+                    exc_info=error.original_error or error,
+                )
             if settings.DEBUG:
                 payload["errors"] = [error.formatted for error in result.errors]
             else:

@@ -53,4 +53,4 @@ run-e2e:
 	cd frontend && npm run test:e2e
 
 stop-e2e:
-	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose --env-file .env.e2e down -v
+	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose --env-file .env.e2e down

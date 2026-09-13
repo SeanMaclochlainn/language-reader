@@ -47,7 +47,7 @@ commit:
 
 run-e2e:
 	cd frontend && npm run build
-	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose --env-file .env.e2e run --rm app make collectstatic
+	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose --env-file .env.e2e run --rm --no-deps app make collectstatic
 	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose --env-file .env.e2e run --rm app ./etc/run_preflight.sh
 	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose --env-file .env.e2e up -d --wait
 	cd frontend && npm run test:e2e

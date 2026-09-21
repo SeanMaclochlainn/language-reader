@@ -10,12 +10,11 @@ import {
   type DeleteDocumentMutation,
   type DeleteDocumentMutationVariables,
 } from "./generated/graphql";
-import { assert } from "./utils";
 import "./styles/delete-icon-button.css";
 import "./DocumentList.css";
 
 const DocumentList = (): JSX.Element => {
-  const { loading, error, data } = useQuery<
+  const { error, data } = useQuery<
     GetDocumentsQuery,
     GetDocumentsQueryVariables
   >(GetDocumentsDocument);
@@ -24,11 +23,10 @@ const DocumentList = (): JSX.Element => {
     DeleteDocumentMutationVariables
   >(DeleteDocumentDocument);
 
-  if (loading) return <p>Loading documents…</p>;
   if (error) {
     return <p>Error loading documents. Please try again</p>;
   }
-  assert(data);
+  if (!data) return <p>Loading documents…</p>;
 
   const handleDelete = (docId: string) => {
     deleteDocument({

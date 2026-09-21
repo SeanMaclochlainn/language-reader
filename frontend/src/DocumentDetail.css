@@ -1,7 +1,12 @@
 .document-detail-shell {
   min-height: 100vh;
   padding: var(--space-5);
+  padding-right: calc(440px + var(--space-5) + var(--space-5));
   box-sizing: border-box;
+}
+
+.layout-main:has(.document-detail-shell) {
+  max-width: none;
 }
 
 .document-detail-page {
@@ -11,11 +16,8 @@
 }
 
 .document-toolbar {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: var(--space-4);
-  flex-wrap: wrap;
+  display: grid;
+  gap: var(--space-2);
   margin-bottom: var(--space-4);
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-border);
@@ -23,12 +25,6 @@
   background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--color-text) 8%, transparent);
   backdrop-filter: blur(8px);
-}
-
-.document-toolbar-main {
-  display: grid;
-  gap: var(--space-2);
-  min-width: 0;
 }
 
 .document-toolbar h1 {
@@ -55,6 +51,43 @@
   font-size: 1rem;
   line-height: 1.8;
   color: var(--color-text);
+  user-select: text;
+  white-space: pre-wrap;
+}
+
+.document-source-gap {
+  white-space: pre-wrap;
+}
+
+.document-source-text {
+  padding: 2px 3px;
+  margin: 0 -3px;
+  border-radius: var(--radius-sm);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 80ms linear;
+}
+
+.document-source-text.is-previewed {
+  background-color: color-mix(
+    in srgb,
+    var(--color-surface) 90%,
+    var(--color-primary) 10%
+  );
+}
+
+.document-source-text.is-selected {
+  background-color: color-mix(
+    in srgb,
+    var(--color-surface) 78%,
+    var(--color-primary) 22%
+  );
+}
+
+.document-source-text.is-line-break {
+  padding: 0;
+  margin: 0;
+  background-color: transparent;
 }
 
 .document-sentence {
@@ -67,7 +100,7 @@
   vertical-align: baseline;
 }
 
-.document-sentence.has-explanations::after {
+.document-sentence.has-explanations:not(.has-expanded-explanations)::after {
   content: "";
   position: absolute;
   left: 3px;
@@ -77,8 +110,8 @@
   border-radius: var(--radius-pill);
   background-color: color-mix(
     in srgb,
-    var(--color-primary) 40%,
-    var(--color-surface) 60%
+    var(--color-primary) 65%,
+    var(--color-surface) 35%
   );
   pointer-events: none;
 }
@@ -93,46 +126,50 @@
     color-mix(in srgb, var(--color-primary) 28%, transparent);
 }
 
+.document-sentence.has-selected-text:not(.is-selected):not(
+    .is-previewed
+  ):hover {
+  background-color: transparent;
+  box-shadow: none;
+}
+
 .document-sentence.has-expanded-explanations {
   display: block;
   width: fit-content;
   margin-top: var(--space-3);
+}
+
+.document-sentence.is-previewed {
   background-color: color-mix(
     in srgb,
-    var(--color-surface) 88%,
-    var(--color-primary) 12%
+    var(--color-surface) 90%,
+    var(--color-primary) 10%
   );
 }
 
-.document-sentence.is-active {
+.document-sentence.is-selected {
   background-color: color-mix(
     in srgb,
-    var(--color-surface) 68%,
-    var(--color-primary) 32%
+    var(--color-surface) 78%,
+    var(--color-primary) 22%
   );
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--color-primary) 55%, transparent);
+  box-shadow: none;
 }
 
-.document-sentence.has-expanded-explanations + .sentence-followup {
+.document-sentence.is-selected .document-source-text.is-selected,
+.document-sentence.is-previewed .document-source-text {
+  padding: 0;
+  margin: 0;
+}
+
+.document-sentence.is-selected .document-source-text.is-selected,
+.document-sentence.is-previewed .document-source-text:not(.is-selected) {
+  background-color: transparent;
+}
+
+.document-sentence.has-expanded-explanations + .inline-explanations {
   margin: var(--space-1) 0 24px;
-}
-
-.document-sentence.has-expanded-explanations
-  + .sentence-followup
-  .explanations-container {
-  margin-top: 0;
   gap: var(--space-2);
-}
-
-.sentence-generate-actions {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + var(--space-2));
-  z-index: 3;
-  display: inline-flex;
-  align-items: stretch;
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-text) 16%, transparent);
 }
 
 .explain-button.sentence-generate-button-primary {
@@ -194,6 +231,7 @@
   position: absolute;
   top: calc(100% + var(--space-2));
   left: 0;
+  z-index: 1;
   display: grid;
   gap: var(--space-1);
   min-width: max(100%, 180px);
@@ -204,6 +242,7 @@
   border-radius: var(--radius-sm);
   background-color: var(--color-surface);
   box-shadow: 0 12px 24px color-mix(in srgb, var(--color-text) 12%, transparent);
+  box-sizing: border-box;
 }
 
 .sentence-prompt-menu-item {
@@ -233,25 +272,47 @@
   color: var(--color-text);
 }
 
-.sentence-explanation-popover {
-  position: absolute;
-  top: calc(100% + var(--space-2));
-  left: 0;
-  z-index: 2;
+.sentence-explanation-panel {
+  position: fixed;
+  top: calc(64px + var(--space-5));
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 20;
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   width: min(440px, calc(100vw - 24px));
   gap: var(--space-3);
+  overflow: hidden;
   padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background-color: var(--color-surface);
   box-shadow: 0 16px 36px color-mix(in srgb, var(--color-text) 18%, transparent);
   cursor: default;
+  user-select: none;
+  box-sizing: border-box;
 }
 
-.sentence-explanation-popover-content {
+.active-selection-generation {
+  position: relative;
+  width: fit-content;
+}
+
+.active-selection-actions {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.sentence-explanation-panel-content {
   display: grid;
+  min-height: 0;
+  align-content: start;
   gap: var(--space-3);
+  overflow-y: auto;
 }
 
 .sentence-explanation-card {
@@ -259,6 +320,11 @@
   gap: var(--space-2);
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+.sentence-explanation-card:hover {
+  background-color: var(--color-surface-muted);
 }
 
 .sentence-explanation-card:last-child {
@@ -332,9 +398,8 @@
   font-weight: 700;
 }
 
-.sentence-explanation-popover-actions {
-  display: flex;
-  justify-content: flex-end;
+.sentence-explanation-panel-close {
+  justify-self: end;
 }
 
 body:has(.explanation-drawer-overlay) {
@@ -396,7 +461,9 @@ body:has(.explanation-drawer-overlay) {
   margin-bottom: 0;
 }
 
-.sentence-followup {
+.inline-explanations {
+  display: grid;
+  gap: var(--space-3);
   margin: var(--space-3) 0 var(--space-5) var(--space-5);
 }
 
@@ -424,12 +491,6 @@ body:has(.explanation-drawer-overlay) {
   cursor: default;
 }
 
-.explanations-container {
-  display: grid;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
-}
-
 .explanation-box {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -437,9 +498,10 @@ body:has(.explanation-drawer-overlay) {
   padding: var(--space-2) var(--space-3);
   padding-right: 48px;
   position: relative;
+  cursor: pointer;
 }
 
-.explanation-prompt {
+.explanation-box-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -455,12 +517,6 @@ body:has(.explanation-drawer-overlay) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.explanation-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }
 
 .explanation-toggle-button {

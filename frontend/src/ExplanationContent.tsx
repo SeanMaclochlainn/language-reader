@@ -10,7 +10,7 @@ type ExplanationContentProps = {
   content: ExplanationContentData;
 };
 
-const AnnotatedText = ({
+export const AnnotatedText = ({
   text,
   reading,
 }: {

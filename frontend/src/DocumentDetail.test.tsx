@@ -1,7 +1,6 @@
-import { InMemoryCache } from "@apollo/client";
 import { MockedProvider } from "@apollo/client/testing/react";
 import type { MockLink } from "@apollo/client/testing";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import DocumentDetail from "./DocumentDetail";
@@ -16,6 +15,7 @@ import {
   type GetDocumentQuery,
   type GetPromptsQuery,
 } from "./generated/graphql";
+import { formatHtmlForAssertion } from "./testUtils";
 
 type Explanation =
   GetDocumentQuery["document"]["explanations"]["items"][number];
@@ -23,11 +23,11 @@ type ExplanationContent = NonNullable<Explanation["content"]>;
 type Prompt = GetPromptsQuery["prompts"]["items"][number];
 
 const documentId = "c2a14641-b5f8-4f74-ab30-278b3a206178";
-const promptId = "c4cdf8e9-bead-4cbc-97c9-acef6e29c771";
+const defaultPromptId = "c4cdf8e9-bead-4cbc-97c9-acef6e29c771";
 
 const createPrompt = (overrides: Partial<Prompt> = {}): Prompt => ({
   __typename: "Prompt",
-  id: promptId,
+  id: defaultPromptId,
   title: "Test Prompt",
   explanationType: ExplanationType.BreakdownExplanation,
   ...overrides,
@@ -119,7 +119,6 @@ const renderDocumentDetail = ({
 } = {}) =>
   render(
     <MockedProvider
-      cache={new InMemoryCache()}
       mockLinkDefaultOptions={{ delay: 0 }}
       mocks={[
         createGetDocumentMock(document, documentDelay),
@@ -149,6 +148,14 @@ const getPromptToggle = (title: string): HTMLButtonElement => {
   }
   return button;
 };
+
+const getSelectedTargetText = (): string =>
+  Array.from(
+    document.querySelectorAll(".document-source-text.is-selected"),
+    (part) => part.textContent,
+  ).join("");
+
+afterEach(() => window.getSelection()!.removeAllRanges());
 
 describe("DocumentDetail", () => {
   test('shows "Loading…" when prompts are being loaded', () => {
@@ -182,6 +189,29 @@ describe("DocumentDetail", () => {
     await user.click(screen.getByText("Line 2"));
 
     expect(screen.getAllByRole("button", { name: "Generate" })).toHaveLength(1);
+  });
+
+  test("moves the active selection when another sentence is clicked", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("Line 1\nLine 2"),
+    });
+    const user = userEvent.setup();
+    const firstSentence = await screen.findByText("Line 1");
+    const secondSentence = screen.getByText("Line 2");
+
+    await user.click(firstSentence);
+
+    expect(firstSentence).toHaveClass("has-selected-text");
+    expect(firstSentence).toHaveClass("is-selected");
+    expect(secondSentence).not.toHaveClass("has-selected-text");
+    expect(secondSentence).not.toHaveClass("is-selected");
+
+    await user.click(secondSentence);
+
+    expect(firstSentence).not.toHaveClass("has-selected-text");
+    expect(firstSentence).not.toHaveClass("is-selected");
+    expect(secondSentence).toHaveClass("has-selected-text");
+    expect(secondSentence).toHaveClass("is-selected");
   });
 
   test("shows the explanation generated with the selected prompt", async () => {
@@ -237,12 +267,9 @@ describe("DocumentDetail", () => {
 
     await waitFor(() =>
       expect(
-        document.querySelector(".sentence-explanation-popover")?.textContent,
+        document.querySelector(".sentence-explanation-panel")?.textContent,
       ).toContain("Prompt Two generated this explanation."),
     );
-    expect(
-      document.querySelector(".sentence-explanation-popover")?.textContent,
-    ).toContain("Prompt Two");
   });
 
   test("closes the prompt menu when clicking away", async () => {
@@ -268,21 +295,21 @@ describe("DocumentDetail", () => {
     ).not.toBeInTheDocument();
   });
 
-  test("generates an explanation for the selected sentence range", async () => {
-    const document = createGetDocumentData("Line 1\nLine 2\nLine 3");
+  test("generates an explanation for selected text", async () => {
+    const documentData = createGetDocumentData("I like cats.");
     let explainSelectionWasRequested = false;
 
     renderDocumentDetail({
-      document,
+      document: documentData,
       mocks: [
         {
           request: {
             query: ExplainSelectionDocument,
             variables: {
               documentId,
-              startPosition: 8,
-              endPosition: 13,
-              promptId,
+              startPosition: 3,
+              endPosition: 6,
+              promptId: defaultPromptId,
             },
           },
           result: () => {
@@ -290,16 +317,302 @@ describe("DocumentDetail", () => {
             return { data: { explainSelection: true } };
           },
         },
-        createGetDocumentMock(document),
+        createGetDocumentMock(documentData),
       ],
     });
     const user = userEvent.setup();
 
-    await screen.findByText("Line 2");
-    await user.click(screen.getByText("Line 2"));
+    const sentence = await screen.findByText("I like cats.");
+    const range = window.document.createRange();
+    range.setStart(sentence.firstChild!, 2);
+    range.setEnd(sentence.firstChild!, 6);
+    window.getSelection()!.addRange(range);
+    fireEvent.click(sentence);
     await user.click(screen.getByRole("button", { name: "Generate" }));
 
     await waitFor(() => expect(explainSelectionWasRequested).toBe(true));
+  });
+
+  test("ignores a selection extending outside the reading area", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("I like cats."),
+    });
+
+    const sentence = await screen.findByText("I like cats.");
+    const range = document.createRange();
+    range.setStart(screen.getByRole("heading").firstChild!, 0);
+    range.setEnd(sentence.firstChild!, 6);
+    window.getSelection()!.addRange(range);
+
+    fireEvent.click(document.querySelector(".document-detail-shell")!);
+
+    expect(getSelectedTargetText()).toBe("");
+    expect(window.getSelection()!.isCollapsed).toBe(false);
+  });
+
+  test("selects Unicode text dragged from right to left", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("A😀B。"),
+    });
+
+    const sentence = await screen.findByText("A😀B。");
+    const text = sentence.firstChild!;
+    const selection = window.getSelection()!;
+    selection.collapse(text, 4);
+    selection.extend(text, 1);
+
+    fireEvent.click(sentence);
+
+    expect(getSelectedTargetText()).toBe("😀B");
+    expect(selection.isCollapsed).toBe(true);
+  });
+
+  test("shows exact explanations before overlapping explanations for a clicked sentence", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("First. Second.", [
+        createExplanation({
+          id: "overlapping",
+          startPosition: 1,
+          endPosition: 14,
+        }),
+        createExplanation({
+          id: "exact",
+          startPosition: 1,
+          endPosition: 6,
+        }),
+      ]),
+    });
+    await userEvent.setup().click(
+      await screen.findByText("First.", {
+        selector: ".document-sentence",
+      }),
+    );
+
+    expect(
+      Array.from(
+        document.querySelectorAll("[data-panel-explanation-id]"),
+        (card) => card.getAttribute("data-panel-explanation-id"),
+      ),
+    ).toEqual(["exact", "overlapping"]);
+  });
+
+  test("selects text across a line break without highlighting the empty line", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("One.\nTwo."),
+    });
+
+    const sentences = await screen.findAllByText(/One\.|Two\./, {
+      selector: ".document-sentence",
+    });
+    const range = window.document.createRange();
+    range.setStart(sentences[0].firstChild!, 2);
+    range.setEnd(sentences[1].firstChild!, 3);
+    window.getSelection()!.addRange(range);
+
+    fireEvent.click(document.querySelector(".document-reading-surface")!);
+
+    expect(getSelectedTargetText()).toBe("e.\nTwo");
+    expect(
+      Array.from(
+        document.querySelectorAll(".document-source-text.is-line-break"),
+        (highlight) => highlight.textContent,
+      ).join(""),
+    ).toBe("\n");
+  });
+
+  test("underlines only sentences intersected by a hidden explanation", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("One. Two. Three.", [
+        createExplanation({
+          startPosition: 3,
+          endPosition: 9,
+          isVisible: false,
+        }),
+      ]),
+    });
+
+    await screen.findByText("One.");
+
+    expect(
+      Array.from(document.querySelectorAll(".document-sentence"), (sentence) =>
+        sentence.classList.contains("has-explanations"),
+      ),
+    ).toEqual([true, true, false]);
+  });
+
+  test("renders a visible sentence explanation inline", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("One. Two.", [
+        createExplanation({
+          id: "explanation",
+          content: createPlainExplanationContent(),
+          startPosition: 5,
+          endPosition: 9,
+          isVisible: true,
+          prompt: createPrompt({
+            explanationType: ExplanationType.PlainExplanation,
+          }),
+        }),
+      ]),
+    });
+
+    const sentence = await screen.findByText("Two.", {
+      selector: ".document-sentence",
+    });
+
+    expect(formatHtmlForAssertion(sentence.nextElementSibling!)).toBe(
+      `
+<div class="inline-explanations">
+  <article class="explanation-box" data-inline-explanation-id="explanation">
+    <div class="explanation-box-header">
+      <p class="explanation-prompt-title">Test Prompt</p>
+      <button type="button" class="explanation-toggle-button">Hide</button>
+    </div>
+    <div class="explanation-content" data-explanation-uuid="explanation">
+      <p class="plain-explanation-translation">This is a short translation.</p>
+      <p class="plain-explanation-note">Short note.</p>
+    </div>
+    <button type="button" class="delete-icon-button delete-explanation-button" title="Delete explanation">
+      <svg></svg>
+    </button>
+  </article>
+</div>
+`.trim(),
+    );
+  });
+
+  test("does not offer inline display for a multi-sentence explanation", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("One.\nTwo.", [
+        createExplanation({
+          id: "multi-sentence-explanation",
+          startPosition: 1,
+          endPosition: 9,
+        }),
+      ]),
+    });
+
+    const firstSentence = await screen.findByText("One.", {
+      selector: ".document-sentence",
+    });
+
+    await userEvent.setup().click(firstSentence);
+    expect(
+      document.querySelector(
+        '[data-panel-explanation-id="multi-sentence-explanation"]',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Show in document" }),
+    ).not.toBeInTheDocument();
+  });
+
+  test("previews the complete range of a multi-sentence explanation", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("One.\nTwo.", [
+        createExplanation({
+          id: "multi-sentence-explanation",
+          startPosition: 1,
+          endPosition: 9,
+        }),
+      ]),
+    });
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByText("One.", { selector: ".document-sentence" }),
+    );
+    await user.hover(
+      document.querySelector<HTMLElement>(
+        '[data-panel-explanation-id="multi-sentence-explanation"]',
+      )!,
+    );
+
+    expect(
+      Array.from(
+        document.querySelectorAll(".document-source-text.is-previewed"),
+        (highlight) => highlight.textContent,
+      ).join(""),
+    ).toBe("One.\nTwo.");
+  });
+
+  test("previews the sentence for an exact shown explanation", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("One. Two.", [
+        createExplanation({
+          id: "exact",
+          startPosition: 1,
+          endPosition: 4,
+          isVisible: true,
+        }),
+      ]),
+    });
+    const user = userEvent.setup();
+    const sentence = await screen.findByText("One.", {
+      selector: ".document-sentence",
+    });
+    await user.hover(
+      document.querySelector<HTMLElement>(
+        '[data-inline-explanation-id="exact"]',
+      )!,
+    );
+
+    expect(sentence).toHaveClass("is-previewed");
+  });
+
+  test("shows only exact explanations for selected text", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("One. Two.", [
+        createExplanation({
+          id: "overlapping",
+          startPosition: 1,
+          endPosition: 4,
+        }),
+        createExplanation({
+          id: "exact-selection",
+          startPosition: 3,
+          endPosition: 9,
+        }),
+      ]),
+    });
+    await screen.findByText("One.", { selector: ".document-sentence" });
+    const sentences =
+      document.querySelectorAll<HTMLElement>(".document-sentence");
+    const range = window.document.createRange();
+    range.setStart(sentences[0].firstChild!, 2);
+    range.setEnd(sentences[1].firstChild!, 5);
+    window.getSelection()!.addRange(range);
+
+    fireEvent.click(document.querySelector(".document-reading-surface")!);
+
+    expect(
+      Array.from(
+        document.querySelectorAll("[data-panel-explanation-id]"),
+        (card) => card.getAttribute("data-panel-explanation-id"),
+      ),
+    ).toEqual(["exact-selection"]);
+  });
+
+  test("does not preview an explanation that matches the active selection", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("One.", [
+        createExplanation({ id: "exact", startPosition: 1, endPosition: 4 }),
+      ]),
+    });
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByText("One.", { selector: ".document-sentence" }),
+    );
+    await user.hover(
+      document.querySelector<HTMLElement>(
+        '[data-panel-explanation-id="exact"]',
+      )!,
+    );
+
+    expect(
+      document.querySelector(".document-source-text.is-previewed"),
+    ).not.toBeInTheDocument();
   });
 
   test("renders sentence-like spans bounded by punctuation and line breaks", async () => {
@@ -372,7 +685,7 @@ describe("DocumentDetail", () => {
                 documentId,
                 startPosition: 1,
                 endPosition: 6,
-                promptId,
+                promptId: defaultPromptId,
               });
               explainSelectionRequested = true;
               return true;
@@ -413,7 +726,7 @@ describe("DocumentDetail", () => {
                 documentId,
                 startPosition: 1,
                 endPosition: 6,
-                promptId,
+                promptId: defaultPromptId,
               });
               firstExplanationRequested = true;
               return true;
@@ -429,7 +742,7 @@ describe("DocumentDetail", () => {
                 documentId,
                 startPosition: 8,
                 endPosition: 13,
-                promptId,
+                promptId: defaultPromptId,
               });
               secondExplanationRequested = true;
               return true;
@@ -451,25 +764,7 @@ describe("DocumentDetail", () => {
     await waitFor(() => expect(secondExplanationRequested).toBe(true));
   });
 
-  test("displays error message and retry button for failed explanation", async () => {
-    renderDocumentDetail({
-      document: createGetDocumentData("Line 1", [
-        createExplanation({
-          id: "b3d8a7c1-5e2f-4d6a-9c0b-1f3e5d7a9b2c",
-          content: null,
-          status: ExplanationStatus.Failed,
-          isVisible: false,
-        }),
-      ]),
-    });
-
-    expect(
-      await screen.findByText("Failed to generate explanation."),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
-  });
-
-  test("sends the retry mutation for a failed explanation", async () => {
+  test("shows the failed explanation error and retries without clearing its selection", async () => {
     const failedExplanationId = "b3d8a7c1-5e2f-4d6a-9c0b-1f3e5d7a9b2c";
     let retryRequested = false;
 
@@ -500,84 +795,43 @@ describe("DocumentDetail", () => {
     });
     const user = userEvent.setup();
 
-    await screen.findByText("Failed to generate explanation.");
+    await user.click(await screen.findByText("Line 1"));
+
+    expect(
+      screen.getByText("Failed to generate explanation."),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Retry" }));
 
     await waitFor(() => expect(retryRequested).toBe(true));
+    expect(getSelectedTargetText()).toBe("Line 1");
   });
 
-  test("activates the failed explanation sentence when retrying", async () => {
+  test("disables generation until an unused prompt is selected", async () => {
     renderDocumentDetail({
-      document: createGetDocumentData("Line 1", [
-        createExplanation({
-          id: "b3d8a7c1-5e2f-4d6a-9c0b-1f3e5d7a9b2c",
-          content: null,
-          status: ExplanationStatus.Failed,
-          isVisible: false,
-        }),
-      ]),
-      mocks: [
-        {
-          request: {
-            query: RetryExplanationDocument,
-            variables: { id: "b3d8a7c1-5e2f-4d6a-9c0b-1f3e5d7a9b2c" },
-          },
-          result: { data: { retryExplanation: true } },
-        },
-      ],
-    });
-    const user = userEvent.setup();
-
-    await screen.findByText("Failed to generate explanation.");
-
-    expect(
-      screen.queryByRole("button", { name: "Generate" }),
-    ).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Retry" }));
-
-    expect(
-      screen.getByRole("button", { name: "Generate" }),
-    ).toBeInTheDocument();
-  });
-
-  test("hides completed explanations on initial load and shows cards in the floating preview for the active sentence", async () => {
-    renderDocumentDetail({
-      document: createGetDocumentData("Line 1", [
-        createExplanation({
-          prompt: createPrompt({ title: "Test Prompt" }),
-        }),
+      document: createGetDocumentData("Line 1", [createExplanation()]),
+      prompts: createGetPromptsData([
+        createPrompt(),
+        createPrompt({ id: "prompt-2", title: "Prompt Two" }),
       ]),
     });
     const user = userEvent.setup();
 
-    await screen.findByText("Line 1");
+    await user.click(await screen.findByText("Line 1"));
 
-    expect(
-      screen.queryByText(/This is the completed explanation/),
-    ).not.toBeInTheDocument();
-
-    await user.click(screen.getByText("Line 1"));
-
-    expect(screen.getAllByText("Test Prompt")).toHaveLength(2);
-    expect(
-      document
-        .querySelector(".sentence-explanation-popover")
-        ?.textContent.includes("This is the completed explanation"),
-    ).toBe(true);
-    expect(
-      screen.getByRole("button", { name: "Show in document" }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Generate" })).not.toBeDisabled();
+    expect(screen.getByRole("button", { name: "Generate" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Test Prompt ▾" }));
+    await user.click(screen.getByRole("button", { name: "Prompt Two" }));
+    expect(screen.getByRole("button", { name: "Generate" })).toBeEnabled();
   });
 
-  test("shows short explanations fully in the floating preview without a drawer action", async () => {
+  test("renders a short explanation in the contextual panel", async () => {
     renderDocumentDetail({
       document: createGetDocumentData("Line 1", [
         createExplanation({
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759b2",
           content: createPlainExplanationContent(),
           prompt: createPrompt({
+            id: "translate-prompt",
             title: "Translate",
             explanationType: ExplanationType.PlainExplanation,
           }),
@@ -586,16 +840,31 @@ describe("DocumentDetail", () => {
     });
     const user = userEvent.setup();
 
-    await screen.findByText("Line 1");
+    await screen.findByText("Line 1", { selector: ".document-sentence" });
     await user.click(screen.getByText("Line 1"));
 
     expect(
-      screen.getByText("This is a short translation."),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Short note.")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Read more" }),
-    ).not.toBeInTheDocument();
+      formatHtmlForAssertion(
+        document.querySelector(
+          '[data-panel-explanation-id="0b7ef975-9024-4fbd-8f08-074cdc8759b2"]',
+        )!,
+      ),
+    ).toBe(
+      `
+<article class="sentence-explanation-card" data-panel-explanation-id="0b7ef975-9024-4fbd-8f08-074cdc8759b2">
+  <span class="sentence-explanation-card-header">
+    <span class="explanation-prompt-chip">Translate</span>
+    <span class="sentence-explanation-card-actions">
+      <button type="button" class="explain-button">Show in document</button>
+    </span>
+  </span>
+  <span class="sentence-explanation-card-content">
+    <span class="sentence-explanation-preview-line">This is a short translation.</span>
+    <span class="sentence-explanation-preview-note">Short note.</span>
+  </span>
+</article>
+`.trim(),
+    );
   });
 
   test("does not open inline annotations in the drawer", async () => {
@@ -629,7 +898,7 @@ describe("DocumentDetail", () => {
     ).not.toBeInTheDocument();
   });
 
-  test("closes the floating preview when clicking the document shell outside the centered page", async () => {
+  test("closes the contextual panel when clicking the document shell outside the centered page", async () => {
     renderDocumentDetail({
       document: createGetDocumentData("Line 1", [
         createExplanation({
@@ -648,23 +917,41 @@ describe("DocumentDetail", () => {
     await user.click(screen.getByText("Line 1"));
 
     expect(
-      document.querySelector(".sentence-explanation-popover"),
+      document.querySelector(".sentence-explanation-panel"),
     ).toBeInTheDocument();
 
     await user.click(document.querySelector(".document-detail-shell")!);
 
     expect(
-      document.querySelector(".sentence-explanation-popover"),
+      document.querySelector(".sentence-explanation-panel"),
     ).not.toBeInTheDocument();
   });
 
-  test("opens long explanations in the drawer from the floating preview", async () => {
+  test("closes the contextual panel when clicking unused follow-up space", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("Line 1", [
+        createExplanation({ isVisible: true }),
+      ]),
+    });
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByText("Line 1", { selector: ".document-sentence" }),
+    );
+    fireEvent.click(document.querySelector(".inline-explanations")!);
+
+    expect(
+      document.querySelector(".sentence-explanation-panel"),
+    ).not.toBeInTheDocument();
+  });
+
+  test("opens long explanations in the drawer from the contextual panel", async () => {
     renderDocumentDetail({
       document: createGetDocumentData("Line 1", [
         createExplanation({
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759b3",
           content: createPlainExplanationContent(
-            "This is a deliberately long explanation note with enough detail to require the drawer. It explains nuance, context, grammar, and alternative translations so the popover should stay compact.",
+            "This is a deliberately long explanation note with enough detail to require the drawer. It explains nuance, context, grammar, and alternative translations so the panel should stay compact.",
           ),
           prompt: createPrompt({
             id: "translate-prompt",
@@ -700,42 +987,6 @@ describe("DocumentDetail", () => {
     ).toBe(true);
   });
 
-  test("marks sentences with completed explanations even when they are hidden", async () => {
-    renderDocumentDetail({
-      document: createGetDocumentData("Line 1\nLine 2", [
-        createExplanation({
-          id: "0b7ef975-9024-4fbd-8f08-074cdc8759b0",
-        }),
-      ]),
-    });
-
-    expect(await screen.findByText("Line 1")).toHaveClass(
-      "document-sentence",
-      "has-explanations",
-    );
-    expect(screen.getByText("Line 2")).not.toHaveClass("has-explanations");
-  });
-
-  test("clears the active sentence when clicking outside the reading surface", async () => {
-    renderDocumentDetail({
-      document: createGetDocumentData("Line 1\nLine 2"),
-    });
-    const user = userEvent.setup();
-
-    await screen.findByText("Line 1");
-    await user.click(screen.getByText("Line 1"));
-
-    expect(
-      screen.getByRole("button", { name: "Generate" }),
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole("heading", { name: "Test Document" }));
-
-    expect(
-      screen.queryByRole("button", { name: "Generate" }),
-    ).not.toBeInTheDocument();
-  });
-
   test("keeps visible explanations shown when activating a different sentence", async () => {
     renderDocumentDetail({
       document: createGetDocumentData("Line 1\nLine 2", [
@@ -748,46 +999,13 @@ describe("DocumentDetail", () => {
     });
     const user = userEvent.setup();
 
-    await screen.findByText("Line 1");
-
-    expect(screen.queryByText("Answer:")).not.toBeInTheDocument();
-    expect(
-      screen.getByText(/This is the completed explanation/),
-    ).toBeInTheDocument();
+    await screen.findByText("Line 1", { selector: ".document-sentence" });
 
     await user.click(screen.getByText("Line 2"));
 
     expect(
       screen.getByText(/This is the completed explanation/),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Hide" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Generate" }),
-    ).toBeInTheDocument();
-  });
-
-  test("keeps a persisted visible explanation shown after the page remounts", async () => {
-    const document = createGetDocumentData("Line 1", [
-      createExplanation({
-        id: "0b7ef975-9024-4fbd-8f08-074cdc8759ae",
-        isVisible: true,
-        prompt: createPrompt({ title: "Explanation Prompt" }),
-      }),
-    ]);
-
-    const view = renderDocumentDetail({ document });
-
-    expect(
-      await screen.findByText(/This is the completed explanation/),
-    ).toBeInTheDocument();
-
-    view.unmount();
-    renderDocumentDetail({ document });
-
-    expect(
-      await screen.findByText(/This is the completed explanation/),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Hide" })).toBeInTheDocument();
   });
 
   test("updates explanation visibility optimistically", async () => {
@@ -833,9 +1051,13 @@ describe("DocumentDetail", () => {
         document.querySelector(`[data-explanation-uuid="${explanationId}"]`),
       ).toBeInTheDocument(),
     );
-    expect(screen.getByRole("button", { name: "Hide" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Hide" })).toHaveLength(2);
 
-    await user.click(screen.getByRole("button", { name: "Hide" }));
+    await user.click(
+      document.querySelector<HTMLButtonElement>(
+        ".explanation-box .explanation-toggle-button",
+      )!,
+    );
 
     await waitFor(() =>
       expect(
@@ -844,26 +1066,6 @@ describe("DocumentDetail", () => {
     );
     expect(
       screen.getByRole("button", { name: "Show in document" }),
-    ).toBeInTheDocument();
-  });
-
-  test("renders the explanation wrapper with the explanation uuid", async () => {
-    renderDocumentDetail({
-      document: createGetDocumentData("Line 1", [
-        createExplanation({
-          id: "0b7ef975-9024-4fbd-8f08-074cdc8759b1",
-          isVisible: true,
-          prompt: createPrompt({ title: "Explanation Prompt" }),
-        }),
-      ]),
-    });
-
-    await screen.findByText("Line 1");
-
-    expect(
-      document.querySelector(
-        '[data-explanation-uuid="0b7ef975-9024-4fbd-8f08-074cdc8759b1"]',
-      ),
     ).toBeInTheDocument();
   });
 });

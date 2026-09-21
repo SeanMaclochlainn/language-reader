@@ -1,100 +1,115 @@
-import { render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
 
 import { ExplanationContent } from "./ExplanationContent";
-import { type Explanation } from "./generated/graphql";
+import { formatHtmlForAssertion } from "./testUtils";
 
 test("renders breakdown explanation content", () => {
-  render(
+  const { container } = render(
     <ExplanationContent
-      content={
-        {
-          __typename: "BreakdownExplanationResult",
-          entries: [
-            {
-              sourceText: "言葉",
-              reading: "ことば",
-              explanation: "This is the completed explanation",
-            },
-          ],
-        } satisfies NonNullable<Explanation["content"]>
-      }
+      content={{
+        __typename: "BreakdownExplanationResult",
+        entries: [
+          {
+            sourceText: "猫",
+            reading: "ねこ",
+            explanation: "cat",
+          },
+        ],
+      }}
     />,
   );
 
-  expect(screen.getByText("言葉")).toContainHTML(
-    "<ruby>言葉<rt>ことば</rt></ruby>",
+  expect(formatHtmlForAssertion(container)).toBe(
+    `
+<div>
+  <dl class="breakdown-explanation-list">
+    <div class="breakdown-explanation-entry">
+      <dt>
+        <ruby>猫<rt>ねこ</rt></ruby>
+      </dt>
+      <dd>cat</dd>
+    </div>
+  </dl>
+</div>
+`.trim(),
   );
-  expect(
-    screen.getByText("This is the completed explanation"),
-  ).toBeInTheDocument();
 });
 
 test("renders inline annotations as ruby text", () => {
-  render(
+  const { container } = render(
     <ExplanationContent
-      content={
-        {
-          __typename: "InlineAnnotationsResult",
-          segments: [
-            {
-              text: "昨日",
-              reading: "きのう",
-            },
-            {
-              text: "は",
-              reading: null,
-            },
-            {
-              text: "雨",
-              reading: "あめ",
-            },
-            {
-              text: "でした。",
-              reading: null,
-            },
-          ],
-        } satisfies NonNullable<Explanation["content"]>
-      }
+      content={{
+        __typename: "InlineAnnotationsResult",
+        segments: [
+          {
+            text: "昨日",
+            reading: "きのう",
+          },
+          {
+            text: "は",
+            reading: null,
+          },
+          {
+            text: "雨",
+            reading: "あめ",
+          },
+          {
+            text: "でした。",
+            reading: null,
+          },
+        ],
+      }}
     />,
   );
 
-  expect(screen.getByText("昨日")).toContainHTML(
-    "<ruby>昨日<rt>きのう</rt></ruby>",
+  expect(formatHtmlForAssertion(container)).toBe(
+    `
+<div>
+  <p>
+    <ruby>昨日<rt>きのう</rt></ruby>は<ruby>雨<rt>あめ</rt></ruby>でした。
+  </p>
+</div>
+`.trim(),
   );
-  expect(screen.getByText("雨")).toContainHTML("<ruby>雨<rt>あめ</rt></ruby>");
-  expect(screen.getByText(/でした。/)).toBeInTheDocument();
 });
 
-test("renders plain explanation content with an optional note", () => {
-  render(
+test("renders a plain explanation with a note", () => {
+  const { container } = render(
     <ExplanationContent
-      content={
-        {
-          __typename: "PlainExplanationResult",
-          translation: "How are you?",
-          note: "A casual greeting.",
-        } satisfies NonNullable<Explanation["content"]>
-      }
+      content={{
+        __typename: "PlainExplanationResult",
+        translation: "Thank you.",
+        note: "A polite expression of gratitude.",
+      }}
     />,
   );
 
-  expect(screen.getByText("How are you?")).toBeInTheDocument();
-  expect(screen.getByText("A casual greeting.")).toBeInTheDocument();
+  expect(formatHtmlForAssertion(container)).toBe(
+    `
+<div>
+  <p class="plain-explanation-translation">Thank you.</p>
+  <p class="plain-explanation-note">A polite expression of gratitude.</p>
+</div>
+`.trim(),
+  );
 });
 
-test("renders plain explanation content without a null note", () => {
-  render(
+test("renders a plain explanation without a note", () => {
+  const { container } = render(
     <ExplanationContent
-      content={
-        {
-          __typename: "PlainExplanationResult",
-          translation: "Thank you.",
-          note: null,
-        } satisfies NonNullable<Explanation["content"]>
-      }
+      content={{
+        __typename: "PlainExplanationResult",
+        translation: "Thank you.",
+        note: null,
+      }}
     />,
   );
 
-  expect(screen.getByText("Thank you.")).toBeInTheDocument();
-  expect(screen.queryByText("null")).not.toBeInTheDocument();
+  expect(formatHtmlForAssertion(container)).toBe(
+    `
+<div>
+  <p class="plain-explanation-translation">Thank you.</p>
+</div>
+`.trim(),
+  );
 });

@@ -20,9 +20,7 @@ from language_reader.core.models import (
     ExplanationType,
 )
 from language_reader.core.models import LRUser as User
-from language_reader.core.models import (
-    Prompt,
-)
+from language_reader.core.models import Prompt
 from tests.graphql_helpers import execute_graphql
 
 

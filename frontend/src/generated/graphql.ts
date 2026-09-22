@@ -62,11 +62,11 @@ export type DocumentList = {
 export type Explanation = {
   __typename?: "Explanation";
   content: Maybe<ExplanationContent>;
-  endPosition: Scalars["Int"]["output"];
+  endOffset: Scalars["Int"]["output"];
   id: Scalars["ID"]["output"];
   isVisible: Scalars["Boolean"]["output"];
   prompt: Prompt;
-  startPosition: Scalars["Int"]["output"];
+  startOffset: Scalars["Int"]["output"];
   status: ExplanationStatus;
 };
 
@@ -123,9 +123,9 @@ export type MutationDeleteExplanationArgs = {
 
 export type MutationExplainSelectionArgs = {
   documentId: Scalars["ID"]["input"];
-  endPosition: Scalars["Int"]["input"];
+  endOffset: Scalars["Int"]["input"];
   promptId: Scalars["ID"]["input"];
-  startPosition: Scalars["Int"]["input"];
+  startOffset: Scalars["Int"]["input"];
 };
 
 export type MutationRetryExplanationArgs = {
@@ -184,8 +184,8 @@ export type CreateDocumentMutation = {
 
 export type ExplainSelectionMutationVariables = Exact<{
   documentId: Scalars["ID"]["input"];
-  startPosition: Scalars["Int"]["input"];
-  endPosition: Scalars["Int"]["input"];
+  startOffset: Scalars["Int"]["input"];
+  endOffset: Scalars["Int"]["input"];
   promptId: Scalars["ID"]["input"];
 }>;
 
@@ -251,8 +251,8 @@ export type GetDocumentQuery = {
       items: Array<{
         __typename?: "Explanation";
         id: string;
-        startPosition: number;
-        endPosition: number;
+        startOffset: number;
+        endOffset: number;
         status: ExplanationStatus;
         isVisible: boolean;
         content:
@@ -421,7 +421,7 @@ export const ExplainSelectionDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "startPosition" },
+            name: { kind: "Name", value: "startOffset" },
           },
           type: {
             kind: "NonNullType",
@@ -432,7 +432,7 @@ export const ExplainSelectionDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "endPosition" },
+            name: { kind: "Name", value: "endOffset" },
           },
           type: {
             kind: "NonNullType",
@@ -468,18 +468,18 @@ export const ExplainSelectionDocument = {
               },
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "startPosition" },
+                name: { kind: "Name", value: "startOffset" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "startPosition" },
+                  name: { kind: "Name", value: "startOffset" },
                 },
               },
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "endPosition" },
+                name: { kind: "Name", value: "endOffset" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "endPosition" },
+                  name: { kind: "Name", value: "endOffset" },
                 },
               },
               {
@@ -883,11 +883,11 @@ export const GetDocumentDocument = {
                             },
                             {
                               kind: "Field",
-                              name: { kind: "Name", value: "startPosition" },
+                              name: { kind: "Name", value: "startOffset" },
                             },
                             {
                               kind: "Field",
-                              name: { kind: "Name", value: "endPosition" },
+                              name: { kind: "Name", value: "endOffset" },
                             },
                             {
                               kind: "Field",

@@ -126,8 +126,8 @@ def test_explain_selection(db: None, mock_explainer: None, user: User) -> None:
     mutation = f"""
     mutation {{
       explainSelection(documentId: "{Document.objects.create(content='こんにちは、あめですね', created_by=user).uuid}",
-      startPosition: 1,
-      endPosition: 5,
+      startOffset: 0,
+      endOffset: 5,
       promptId: "{Prompt.objects.create(title="Convert", text="convert to english", explanation_type=ExplanationType.BREAKDOWN_EXPLANATION).uuid}")
     }}
     """
@@ -158,8 +158,8 @@ def test_explain_selection_failure_sets_status_to_failed(
     mutation = f"""
     mutation {{
       explainSelection(documentId: "{Document.objects.create(content="some text that will fail", created_by=user).uuid}",
-      startPosition: 1,
-      endPosition: 5,
+      startOffset: 0,
+      endOffset: 5,
       promptId: "{Prompt.objects.create(title="Unknown", text="unknown prompt", explanation_type=ExplanationType.BREAKDOWN_EXPLANATION).uuid}")
     }}
     """
@@ -175,8 +175,8 @@ def test_explain_selection_fails_when_furigana_reuses_a_source_occurrence(
     mutation = f"""
     mutation {{
       explainSelection(documentId: "{Document.objects.create(content="犬と猫。", created_by=user).uuid}",
-      startPosition: 1,
-      endPosition: 4,
+      startOffset: 0,
+      endOffset: 4,
       promptId: "{Prompt.objects.create(title="Add furigana", text="add invalid furigana", explanation_type=ExplanationType.FURIGANA_ANNOTATIONS).uuid}")
     }}
     """
@@ -191,8 +191,8 @@ def test_retry_explanation(db: None, mock_explainer: None, user: User) -> None:
     """When we retry a failed explanation then it should be reprocessed into the raw result format."""
     explanation = Explanation.objects.create(
         document=Document.objects.create(content="こんにちは", created_by=user),
-        start_position=1,
-        end_position=5,
+        start_offset=0,
+        end_offset=5,
         prompt=Prompt.objects.create(
             title="Convert",
             text="convert to english",
@@ -233,8 +233,8 @@ def test_set_explanation_visibility(db: None, user: User) -> None:
                 }
             ],
         },
-        start_position=1,
-        end_position=5,
+        start_offset=0,
+        end_offset=5,
         prompt=Prompt.objects.create(
             title="Convert",
             text="convert to english",
@@ -270,8 +270,8 @@ def test_explain_selection_persists_furigana_annotations(
     mutation = f"""
     mutation {{
       explainSelection(documentId: "{Document.objects.create(content='昨日は雨でした。', created_by=user).uuid}",
-      startPosition: 1,
-      endPosition: 8,
+      startOffset: 0,
+      endOffset: 8,
       promptId: "{Prompt.objects.create(title="Add furigana", text="add furigana", explanation_type=ExplanationType.FURIGANA_ANNOTATIONS).uuid}")
     }}
     """
@@ -298,8 +298,8 @@ def test_explain_selection_persists_romaji_annotations(
     mutation = f"""
     mutation {{
       explainSelection(documentId: "{Document.objects.create(content='犬は町へ来ました。', created_by=user).uuid}",
-      startPosition: 1,
-      endPosition: 9,
+      startOffset: 0,
+      endOffset: 9,
       promptId: "{Prompt.objects.create(title="Add romaji", text="add romaji", explanation_type=ExplanationType.ROMAJI_ANNOTATIONS).uuid}")
     }}
     """
@@ -338,8 +338,8 @@ def test_explain_selection_persists_plain_explanation(
     mutation = f"""
     mutation {{
       explainSelection(documentId: "{Document.objects.create(content='元気ですか？', created_by=user).uuid}",
-      startPosition: 1,
-      endPosition: 6,
+      startOffset: 0,
+      endOffset: 6,
       promptId: "{Prompt.objects.create(title="Translate", text="plain explanation", explanation_type=ExplanationType.PLAIN_EXPLANATION).uuid}")
     }}
     """
@@ -364,8 +364,8 @@ def test_delete_explanation(db: None, mock_explainer: None, user: User) -> None:
                 }
             ],
         },
-        start_position=1,
-        end_position=6,
+        start_offset=0,
+        end_offset=6,
         prompt=Prompt.objects.create(
             title="Convert",
             text="convert to english",

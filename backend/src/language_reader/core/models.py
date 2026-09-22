@@ -77,8 +77,8 @@ class Explanation(models.Model):
     uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
     document = models.ForeignKey(Document, on_delete=models.CASCADE)
     content = models.JSONField(blank=True, null=True)
-    start_position = models.IntegerField()
-    end_position = models.IntegerField()
+    start_offset = models.IntegerField()
+    end_offset = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
     prompt = models.ForeignKey(Prompt, on_delete=models.CASCADE)
     status = models.CharField(

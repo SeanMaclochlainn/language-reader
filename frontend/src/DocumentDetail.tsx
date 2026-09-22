@@ -19,8 +19,8 @@ import "./styles/navigation.css";
 import "./DocumentDetail.css";
 
 type ExplanationTarget = {
-  startPosition: number;
-  endPosition: number;
+  startOffset: number;
+  endOffset: number;
 };
 
 type ExplanationItem =
@@ -38,8 +38,8 @@ const getSentences = (content: string) => {
     if (endOffset > startOffset) {
       sentences.push({
         text: codePoints.slice(startOffset, endOffset).join(""),
-        startPosition: startOffset + 1,
-        endPosition: endOffset,
+        startOffset,
+        endOffset,
       });
     }
     startOffset = index + 1;
@@ -48,8 +48,8 @@ const getSentences = (content: string) => {
   if (startOffset < codePoints.length) {
     sentences.push({
       text: codePoints.slice(startOffset).join(""),
-      startPosition: startOffset + 1,
-      endPosition: codePoints.length,
+      startOffset,
+      endOffset: codePoints.length,
     });
   }
 
@@ -60,15 +60,13 @@ const rangesAreEqual = (
   left: ExplanationTarget,
   right: ExplanationTarget,
 ): boolean =>
-  left.startPosition === right.startPosition &&
-  left.endPosition === right.endPosition;
+  left.startOffset === right.startOffset && left.endOffset === right.endOffset;
 
 const rangesOverlap = (
   left: ExplanationTarget,
   right: ExplanationTarget,
 ): boolean =>
-  left.startPosition <= right.endPosition &&
-  right.startPosition <= left.endPosition;
+  left.startOffset < right.endOffset && right.startOffset < left.endOffset;
 
 const getDocumentOffset = (
   sourceElement: HTMLElement,
@@ -80,8 +78,7 @@ const getDocumentOffset = (
   range.setEnd(selectionNode, selectionOffset);
 
   return (
-    Number(sourceElement.dataset.documentStartPosition) -
-    1 +
+    Number(sourceElement.dataset.documentStartOffset) +
     Array.from(range.toString()).length
   );
 };
@@ -128,27 +125,27 @@ const getExplanationPreviewText = (
 
 const HighlightedSourceText = ({
   text,
-  startPosition,
+  startOffset,
   selectedTarget,
   previewTarget,
 }: {
   text: string;
-  startPosition: number;
+  startOffset: number;
   selectedTarget: ExplanationTarget | null;
   previewTarget: ExplanationTarget | null;
 }): JSX.Element => {
-  const runs: { className: string; startPosition: number; text: string }[] = [];
+  const runs: { className: string; startOffset: number; text: string }[] = [];
 
   Array.from(text).forEach((character, offset) => {
-    const position = startPosition + offset;
+    const documentOffset = startOffset + offset;
     const isSelected =
       selectedTarget &&
-      selectedTarget.startPosition <= position &&
-      position <= selectedTarget.endPosition;
+      selectedTarget.startOffset <= documentOffset &&
+      documentOffset < selectedTarget.endOffset;
     const isPreviewed =
       previewTarget &&
-      previewTarget.startPosition <= position &&
-      position <= previewTarget.endPosition;
+      previewTarget.startOffset <= documentOffset &&
+      documentOffset < previewTarget.endOffset;
     const className =
       isSelected || isPreviewed
         ? `document-source-text${isSelected ? " is-selected" : ""}${
@@ -159,7 +156,7 @@ const HighlightedSourceText = ({
     if (runs.at(-1)?.className === className) {
       runs[runs.length - 1].text += character;
     } else {
-      runs.push({ className, startPosition: position, text: character });
+      runs.push({ className, startOffset: documentOffset, text: character });
     }
   });
 
@@ -167,11 +164,11 @@ const HighlightedSourceText = ({
     <>
       {runs.map((run) =>
         run.className ? (
-          <span className={run.className} key={run.startPosition}>
+          <span className={run.className} key={run.startOffset}>
             {run.text}
           </span>
         ) : (
-          <Fragment key={run.startPosition}>{run.text}</Fragment>
+          <Fragment key={run.startOffset}>{run.text}</Fragment>
         ),
       )}
     </>
@@ -236,7 +233,7 @@ const DocumentDetail = (): JSX.Element => {
         )
       : exactMatchingExplanations;
   const generationKey = selectedTarget
-    ? `${selectedTarget.startPosition}-${selectedTarget.endPosition}-${promptId}`
+    ? `${selectedTarget.startOffset}-${selectedTarget.endOffset}-${promptId}`
     : "";
   const exactPromptExplanations = exactMatchingExplanations.filter(
     (explanation) => explanation.prompt.id === promptId,
@@ -270,8 +267,8 @@ const DocumentDetail = (): JSX.Element => {
     setIsPromptMenuOpen(false);
     setPreviewTarget(null);
     setSelectedTarget({
-      startPosition: target.startPosition,
-      endPosition: target.endPosition,
+      startOffset: target.startOffset,
+      endOffset: target.endOffset,
     });
   };
   const previewExplanationTarget = (target: ExplanationTarget): void => {
@@ -285,8 +282,8 @@ const DocumentDetail = (): JSX.Element => {
     void explainDocument({
       variables: {
         documentId: documentData.document.id,
-        startPosition: target.startPosition,
-        endPosition: target.endPosition,
+        startOffset: target.startOffset,
+        endOffset: target.endOffset,
         promptId,
       },
       refetchQueries: [
@@ -304,7 +301,7 @@ const DocumentDetail = (): JSX.Element => {
       }),
     );
   };
-  const trailingTextStartPosition = (sentences.at(-1)?.endPosition ?? 0) + 1;
+  const trailingTextStartOffset = sentences.at(-1)?.endOffset ?? 0;
 
   return (
     <div
@@ -361,11 +358,11 @@ const DocumentDetail = (): JSX.Element => {
         const [anchorSourceElement, focusSourceElement] =
           containingElements.map((element) => {
             const sourceElement = element.closest<HTMLElement>(
-              "[data-document-start-position]",
+              "[data-document-start-offset]",
             );
             if (!sourceElement) {
               throw new Error(
-                "Selection endpoint has no ancestor with data-document-start-position",
+                "Selection endpoint has no ancestor with data-document-start-offset",
               );
             }
             return sourceElement;
@@ -382,14 +379,13 @@ const DocumentDetail = (): JSX.Element => {
           selection.focusOffset,
         );
         const target = {
-          startPosition:
-            Math.min(anchorDocumentOffset, focusDocumentOffset) + 1,
-          endPosition: Math.max(anchorDocumentOffset, focusDocumentOffset),
+          startOffset: Math.min(anchorDocumentOffset, focusDocumentOffset),
+          endOffset: Math.max(anchorDocumentOffset, focusDocumentOffset),
         };
         if (
-          target.startPosition > target.endPosition ||
+          target.startOffset >= target.endOffset ||
           !contentCodePoints
-            .slice(target.startPosition - 1, target.endPosition)
+            .slice(target.startOffset, target.endOffset)
             .join("")
             .trim()
         ) {
@@ -426,26 +422,21 @@ const DocumentDetail = (): JSX.Element => {
                 );
               const isSelectedSentence =
                 selectedTarget && rangesAreEqual(sentence, selectedTarget);
-              const gapStartPosition =
-                index === 0 ? 1 : sentences[index - 1].endPosition + 1;
+              const gapStartOffset =
+                index === 0 ? 0 : sentences[index - 1].endOffset;
 
               return (
-                <Fragment
-                  key={`${sentence.startPosition}-${sentence.endPosition}`}
-                >
-                  {gapStartPosition < sentence.startPosition && (
+                <Fragment key={`${sentence.startOffset}-${sentence.endOffset}`}>
+                  {gapStartOffset < sentence.startOffset && (
                     <span
                       className="document-source-gap"
-                      data-document-start-position={gapStartPosition}
+                      data-document-start-offset={gapStartOffset}
                     >
                       <HighlightedSourceText
                         text={contentCodePoints
-                          .slice(
-                            gapStartPosition - 1,
-                            sentence.startPosition - 1,
-                          )
+                          .slice(gapStartOffset, sentence.startOffset)
                           .join("")}
-                        startPosition={gapStartPosition}
+                        startOffset={gapStartOffset}
                         selectedTarget={selectedTarget}
                         previewTarget={previewTarget}
                       />
@@ -460,8 +451,8 @@ const DocumentDetail = (): JSX.Element => {
                         : ""
                     }${isSelectedSentence ? " is-selected" : ""}${
                       previewTarget &&
-                      previewTarget.startPosition <= sentence.startPosition &&
-                      previewTarget.endPosition >= sentence.endPosition
+                      previewTarget.startOffset <= sentence.startOffset &&
+                      previewTarget.endOffset >= sentence.endOffset
                         ? " is-previewed"
                         : ""
                     }${
@@ -469,7 +460,7 @@ const DocumentDetail = (): JSX.Element => {
                         ? " has-expanded-explanations"
                         : ""
                     }`}
-                    data-document-start-position={sentence.startPosition}
+                    data-document-start-offset={sentence.startOffset}
                     onClick={(event) => {
                       event.stopPropagation();
                       selectTarget(sentence);
@@ -477,7 +468,7 @@ const DocumentDetail = (): JSX.Element => {
                   >
                     <HighlightedSourceText
                       text={sentence.text}
-                      startPosition={sentence.startPosition}
+                      startOffset={sentence.startOffset}
                       selectedTarget={selectedTarget}
                       previewTarget={previewTarget}
                     />
@@ -554,16 +545,16 @@ const DocumentDetail = (): JSX.Element => {
                 </Fragment>
               );
             })}
-            {trailingTextStartPosition <= contentCodePoints.length && (
+            {trailingTextStartOffset < contentCodePoints.length && (
               <span
                 className="document-source-gap"
-                data-document-start-position={trailingTextStartPosition}
+                data-document-start-offset={trailingTextStartOffset}
               >
                 <HighlightedSourceText
                   text={contentCodePoints
-                    .slice(trailingTextStartPosition - 1)
+                    .slice(trailingTextStartOffset)
                     .join("")}
-                  startPosition={trailingTextStartPosition}
+                  startOffset={trailingTextStartOffset}
                   selectedTarget={selectedTarget}
                   previewTarget={previewTarget}
                 />

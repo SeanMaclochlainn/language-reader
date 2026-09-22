@@ -28,7 +28,7 @@ def populate_explanation(explanation_uuid: UUID) -> None:
     explanation = Explanation.objects.get(uuid=explanation_uuid)
     try:
         source_text = explanation.document.content[
-            explanation.start_position - 1 : explanation.end_position
+            explanation.start_offset : explanation.end_offset
         ]
         result = get_explainer().explain(
             source_text,

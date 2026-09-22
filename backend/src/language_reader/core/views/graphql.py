@@ -62,7 +62,7 @@ def serialize_explanation(explanation: Explanation) -> Dict[str, Any]:
         ].model_validate(explanation.content)
         if isinstance(parsed_content, FuriganaAnnotationExplanation | RomajiAnnotationExplanation):
             source_text = explanation.document.content[
-                explanation.start_position - 1 : explanation.end_position
+                explanation.start_offset : explanation.end_offset
             ]
             segments: list[dict[str, str | None]] = []
             cursor = 0
@@ -87,8 +87,8 @@ def serialize_explanation(explanation: Explanation) -> Dict[str, Any]:
     return {
         "id": str(explanation.uuid),
         "content": content,
-        "startPosition": explanation.start_position,
-        "endPosition": explanation.end_position,
+        "startOffset": explanation.start_offset,
+        "endOffset": explanation.end_offset,
         "prompt": serialize_prompt(explanation.prompt),
         "status": explanation.status,
         "isVisible": explanation.is_visible,
@@ -197,8 +197,8 @@ GraphQLExplanation = GraphQLObjectType(
     fields={
         "id": GraphQLField(GraphQLNonNull(GraphQLID)),
         "content": GraphQLField(GraphQLExplanationContent),
-        "startPosition": GraphQLField(GraphQLNonNull(GraphQLInt)),
-        "endPosition": GraphQLField(GraphQLNonNull(GraphQLInt)),
+        "startOffset": GraphQLField(GraphQLNonNull(GraphQLInt)),
+        "endOffset": GraphQLField(GraphQLNonNull(GraphQLInt)),
         "prompt": GraphQLField(GraphQLNonNull(GraphQLPrompt)),
         "status": GraphQLField(GraphQLNonNull(GraphQLExplanationStatus)),
         "isVisible": GraphQLField(GraphQLNonNull(GraphQLBoolean)),
@@ -231,15 +231,15 @@ def resolve_explain_selection(
     root: Any,
     info: GraphQLResolveInfo,
     documentId: str,
-    startPosition: int,
-    endPosition: int,
+    startOffset: int,
+    endOffset: int,
     promptId: str,
 ) -> bool:
     explanation = Explanation.objects.create(
         document=Document.objects.get(uuid=documentId),
         content=None,
-        start_position=startPosition,
-        end_position=endPosition,
+        start_offset=startOffset,
+        end_offset=endOffset,
         prompt=Prompt.objects.get(uuid=promptId),
         status=ExplanationStatus.GENERATING,
     )
@@ -345,8 +345,8 @@ def generate_schema() -> GraphQLSchema:
                 GraphQLNonNull(GraphQLBoolean),
                 args={
                     "documentId": GraphQLArgument(GraphQLNonNull(GraphQLID)),
-                    "startPosition": GraphQLArgument(GraphQLNonNull(GraphQLInt)),
-                    "endPosition": GraphQLArgument(GraphQLNonNull(GraphQLInt)),
+                    "startOffset": GraphQLArgument(GraphQLNonNull(GraphQLInt)),
+                    "endOffset": GraphQLArgument(GraphQLNonNull(GraphQLInt)),
                     "promptId": GraphQLArgument(GraphQLNonNull(GraphQLID)),
                 },
                 resolve=resolve_explain_selection,

@@ -67,8 +67,8 @@ const createExplanation = (
       },
     ],
   },
-  startPosition: 1,
-  endPosition: 6,
+  startOffset: 0,
+  endOffset: 6,
   status: ExplanationStatus.Completed,
   isVisible: false,
   prompt: createPrompt(),
@@ -247,8 +247,8 @@ describe("DocumentDetail", () => {
             query: ExplainSelectionDocument,
             variables: {
               documentId,
-              startPosition: 1,
-              endPosition: 6,
+              startOffset: 0,
+              endOffset: 6,
               promptId: "prompt-2",
             },
           },
@@ -307,8 +307,8 @@ describe("DocumentDetail", () => {
             query: ExplainSelectionDocument,
             variables: {
               documentId,
-              startPosition: 3,
-              endPosition: 6,
+              startOffset: 2,
+              endOffset: 6,
               promptId: defaultPromptId,
             },
           },
@@ -372,13 +372,13 @@ describe("DocumentDetail", () => {
       document: createGetDocumentData("First. Second.", [
         createExplanation({
           id: "overlapping",
-          startPosition: 1,
-          endPosition: 14,
+          startOffset: 0,
+          endOffset: 14,
         }),
         createExplanation({
           id: "exact",
-          startPosition: 1,
-          endPosition: 6,
+          startOffset: 0,
+          endOffset: 6,
         }),
       ]),
     });
@@ -424,8 +424,8 @@ describe("DocumentDetail", () => {
     renderDocumentDetail({
       document: createGetDocumentData("One. Two. Three.", [
         createExplanation({
-          startPosition: 3,
-          endPosition: 9,
+          startOffset: 2,
+          endOffset: 9,
           isVisible: false,
         }),
       ]),
@@ -446,8 +446,8 @@ describe("DocumentDetail", () => {
         createExplanation({
           id: "explanation",
           content: createPlainExplanationContent(),
-          startPosition: 5,
-          endPosition: 9,
+          startOffset: 4,
+          endOffset: 9,
           isVisible: true,
           prompt: createPrompt({
             explanationType: ExplanationType.PlainExplanation,
@@ -486,8 +486,8 @@ describe("DocumentDetail", () => {
       document: createGetDocumentData("One.\nTwo.", [
         createExplanation({
           id: "multi-sentence-explanation",
-          startPosition: 1,
-          endPosition: 9,
+          startOffset: 0,
+          endOffset: 9,
         }),
       ]),
     });
@@ -512,8 +512,8 @@ describe("DocumentDetail", () => {
       document: createGetDocumentData("One.\nTwo.", [
         createExplanation({
           id: "multi-sentence-explanation",
-          startPosition: 1,
-          endPosition: 9,
+          startOffset: 0,
+          endOffset: 9,
         }),
       ]),
     });
@@ -541,8 +541,8 @@ describe("DocumentDetail", () => {
       document: createGetDocumentData("One. Two.", [
         createExplanation({
           id: "exact",
-          startPosition: 1,
-          endPosition: 4,
+          startOffset: 0,
+          endOffset: 4,
           isVisible: true,
         }),
       ]),
@@ -565,13 +565,13 @@ describe("DocumentDetail", () => {
       document: createGetDocumentData("One. Two.", [
         createExplanation({
           id: "overlapping",
-          startPosition: 1,
-          endPosition: 4,
+          startOffset: 0,
+          endOffset: 4,
         }),
         createExplanation({
           id: "exact-selection",
-          startPosition: 3,
-          endPosition: 9,
+          startOffset: 2,
+          endOffset: 9,
         }),
       ]),
     });
@@ -596,7 +596,7 @@ describe("DocumentDetail", () => {
   test("does not preview an explanation that matches the active selection", async () => {
     renderDocumentDetail({
       document: createGetDocumentData("One.", [
-        createExplanation({ id: "exact", startPosition: 1, endPosition: 4 }),
+        createExplanation({ id: "exact", startOffset: 0, endOffset: 4 }),
       ]),
     });
     const user = userEvent.setup();
@@ -683,8 +683,8 @@ describe("DocumentDetail", () => {
             variables: (variables) => {
               expect(variables).toEqual({
                 documentId,
-                startPosition: 1,
-                endPosition: 6,
+                startOffset: 0,
+                endOffset: 6,
                 promptId: defaultPromptId,
               });
               explainSelectionRequested = true;
@@ -724,8 +724,8 @@ describe("DocumentDetail", () => {
             variables: (variables) => {
               expect(variables).toEqual({
                 documentId,
-                startPosition: 1,
-                endPosition: 6,
+                startOffset: 0,
+                endOffset: 6,
                 promptId: defaultPromptId,
               });
               firstExplanationRequested = true;
@@ -740,8 +740,8 @@ describe("DocumentDetail", () => {
             variables: (variables) => {
               expect(variables).toEqual({
                 documentId,
-                startPosition: 8,
-                endPosition: 13,
+                startOffset: 7,
+                endOffset: 13,
                 promptId: defaultPromptId,
               });
               secondExplanationRequested = true;

@@ -8,14 +8,14 @@ mutation CreateDocument($title: String!, $content: String!) {
 
 mutation ExplainSelection(
   $documentId: ID!
-  $startPosition: Int!
-  $endPosition: Int!
+  $startOffset: Int!
+  $endOffset: Int!
   $promptId: ID!
 ) {
   explainSelection(
     documentId: $documentId
-    startPosition: $startPosition
-    endPosition: $endPosition
+    startOffset: $startOffset
+    endOffset: $endOffset
     promptId: $promptId
   )
 }

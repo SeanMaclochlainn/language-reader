@@ -28,8 +28,8 @@ def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: LR
                 }
             ],
         },
-        start_position=0,
-        end_position=1,
+        start_offset=0,
+        end_offset=1,
         prompt=prompt,
     )
 
@@ -53,8 +53,8 @@ def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: LR
                   }
                 }
               }
-              startPosition
-              endPosition
+              startOffset
+              endOffset
               status
               isVisible
               prompt{
@@ -88,8 +88,8 @@ def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: LR
                                 }
                             ],
                         },
-                        "startPosition": 0,
-                        "endPosition": 1,
+                        "startOffset": 0,
+                        "endOffset": 1,
                         "status": "GENERATING",
                         "isVisible": False,
                         "prompt": {
@@ -122,8 +122,8 @@ def test_documents_endpoint_returns_furigana_annotations_as_inline_segments(
                 {"text": "来", "reading": "き"},
             ],
         },
-        start_position=1,
-        end_position=10,
+        start_offset=0,
+        end_offset=10,
         prompt=Prompt.objects.create(
             title="Add furigana",
             text="Add furigana",
@@ -215,8 +215,8 @@ def test_documents_endpoint_returns_romaji_annotations(db: None, user: LRUser) -
                 {"text": "来ました", "reading": "kimashita"},
             ],
         },
-        start_position=1,
-        end_position=10,
+        start_offset=0,
+        end_offset=10,
         prompt=Prompt.objects.create(
             title="Add romaji",
             text="Add romaji",
@@ -302,8 +302,8 @@ def test_documents_endpoint_returns_plain_explanations(db: None, user: LRUser) -
             "translation": "How are you?",
             "note": None,
         },
-        start_position=0,
-        end_position=5,
+        start_offset=0,
+        end_offset=5,
         prompt=Prompt.objects.create(
             title="Translate",
             text="Translate into natural English. Set note to null unless nuance matters.",
@@ -423,8 +423,8 @@ def test_document_endpoint_returns_generating_explanation_without_content(
     explanation = Explanation.objects.create(
         document=doc,
         content=None,
-        start_position=1,
-        end_position=5,
+        start_offset=0,
+        end_offset=5,
         prompt=prompt,
         status=ExplanationStatus.GENERATING,
     )

@@ -34,5 +34,8 @@
 # Accessibility
 - Do not add accessibility work.
 
+# Viewport support
+- Phone-sized layouts are not currently supported.
+
 # Docker services
 - When running tests or the application, if the required Docker Compose services are not already running, stop and ask me to start them. Do not run `docker compose up` yourself.

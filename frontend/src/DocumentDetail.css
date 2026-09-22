@@ -293,6 +293,16 @@
   box-sizing: border-box;
 }
 
+@media print {
+  .document-detail-shell {
+    padding-right: var(--space-5);
+  }
+
+  .sentence-explanation-panel {
+    display: none;
+  }
+}
+
 .active-selection-generation {
   position: relative;
   width: fit-content;

@@ -3,10 +3,6 @@
 - Frontend React + Vite sources sit in `frontend/src`, with colocated unit tests (`*.test.tsx`) and E2E specs in `frontend/tests`.
 - Shared assets: Django static files in `backend/src/language_reader/site/static`, templates under `.../site/templates`, and generated REST/GraphQL types in `frontend/src/generated`.
 
-# Project Knowledge
-- Consult `docs/knowledge/README.md` when working on prompts, linguistic behavior, or product-modelling decisions.
-- Update the relevant knowledge page when work establishes durable behavior that is not evident from code or tests.
-
 # Build, Test, and Development Commands
 - `cd backend && make env && make install`: bootstrap the Python virtualenv and dependencies.
 - `cd backend && docker compose up`: launch Postgres and Redis for local development.

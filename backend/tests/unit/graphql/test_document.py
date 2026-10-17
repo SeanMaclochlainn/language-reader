@@ -1,3 +1,7 @@
+from datetime import timedelta
+
+from django.utils import timezone
+
 from language_reader.core.models import (
     Document,
     Explanation,
@@ -374,6 +378,28 @@ def test_documents_endpoint_excludes_documents_created_by_other_users(
     """
     assert (res := execute_graphql(query, user=user)).data
     assert res.data["documents"]["items"] == [{"id": str(doc.uuid)}]
+
+
+def test_documents_endpoint_orders_newest_first(db: None, user: LRUser) -> None:
+    """When documents have different creation dates, the newest should come first."""
+    older = Document.objects.create(title="Older", created_by=user)
+    newer = Document.objects.create(title="Newer", created_by=user)
+    Document.objects.filter(pk=older.pk).update(created_at=timezone.now() - timedelta(days=1))
+
+    query = """
+    {
+      documents {
+        items {
+          id
+        }
+      }
+    }
+    """
+    assert (res := execute_graphql(query, user=user)).data
+    assert res.data["documents"]["items"] == [
+        {"id": str(newer.uuid)},
+        {"id": str(older.uuid)},
+    ]
 
 
 def test_document_endpoint_returns_requested_document_for_signed_in_user(

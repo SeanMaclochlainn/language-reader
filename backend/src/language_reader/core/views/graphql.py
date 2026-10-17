@@ -293,7 +293,9 @@ def generate_schema() -> GraphQLSchema:
                 resolve=lambda root, info: {
                     "items": [
                         serialize_document(doc)
-                        for doc in Document.objects.for_user(info.context["user"])
+                        for doc in Document.objects.for_user(info.context["user"]).order_by(
+                            "-created_at"
+                        )
                     ]
                 },
             ),

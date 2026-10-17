@@ -55,10 +55,6 @@
   white-space: pre-wrap;
 }
 
-.document-source-gap {
-  white-space: pre-wrap;
-}
-
 .document-source-text {
   padding: 2px 3px;
   margin: 0 -3px;
@@ -82,12 +78,6 @@
     var(--color-surface) 78%,
     var(--color-primary) 22%
   );
-}
-
-.document-source-text.is-line-break {
-  padding: 0;
-  margin: 0;
-  background-color: transparent;
 }
 
 .document-sentence {
@@ -133,10 +123,17 @@
   box-shadow: none;
 }
 
-.document-sentence.has-expanded-explanations {
+.sentence-with-visible-explanations {
+  display: inline-grid;
+  grid-template-columns: minmax(0, max-content);
+  margin-right: var(--space-2);
+  vertical-align: top;
+}
+
+.sentence-with-visible-explanations .document-sentence {
   display: block;
-  width: fit-content;
-  margin-top: var(--space-3);
+  width: auto;
+  margin: 0;
 }
 
 .document-sentence.is-previewed {
@@ -165,11 +162,6 @@
 .document-sentence.is-selected .document-source-text.is-selected,
 .document-sentence.is-previewed .document-source-text:not(.is-selected) {
   background-color: transparent;
-}
-
-.document-sentence.has-expanded-explanations + .inline-explanations {
-  margin: var(--space-1) 0 24px;
-  gap: var(--space-2);
 }
 
 .explain-button.sentence-generate-button-primary {
@@ -342,13 +334,6 @@
   border-bottom: none;
 }
 
-.sentence-explanation-card-header {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
 .explanation-prompt-chip {
   display: inline-flex;
   width: fit-content;
@@ -368,9 +353,7 @@
 
 .sentence-explanation-card-actions {
   display: flex;
-  flex: 0 0 auto;
   flex-wrap: wrap;
-  justify-content: flex-end;
   gap: var(--space-2);
 }
 
@@ -473,8 +456,17 @@ body:has(.explanation-drawer-overlay) {
 
 .inline-explanations {
   display: grid;
-  gap: var(--space-3);
-  margin: var(--space-3) 0 var(--space-5) var(--space-5);
+  min-width: 0;
+  gap: var(--space-2);
+  margin-top: 2px;
+}
+
+.sentence-with-visible-explanations .explanation-content {
+  font-size: var(--font-size-sm);
+}
+
+.sentence-with-visible-explanations .breakdown-explanation-entry {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .explain-button {
@@ -502,31 +494,10 @@ body:has(.explanation-drawer-overlay) {
 }
 
 .explanation-box {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-3);
-  padding-right: 48px;
-  position: relative;
+  padding: 2px 3px;
+  background-color: var(--color-surface-muted);
   cursor: pointer;
-}
-
-.explanation-box-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.explanation-prompt-title {
-  min-width: 0;
-  margin: 0;
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .explanation-toggle-button {
@@ -542,13 +513,8 @@ body:has(.explanation-drawer-overlay) {
 }
 
 .explanation-toggle-button:hover {
-  background-color: var(--color-surface);
   border-color: var(--color-border-hover);
   color: var(--color-text);
-}
-
-.explanation-content {
-  margin-top: var(--space-3);
 }
 
 .explanation-content > :first-child {
@@ -601,27 +567,9 @@ body:has(.explanation-drawer-overlay) {
   white-space: pre-line;
 }
 
-.delete-explanation-button {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  opacity: 0;
-}
-
-.explanation-box:hover .delete-explanation-button {
-  opacity: 1;
-}
-
-.explanation-error {
-  background-color: var(--error-bg);
-  border: 1px solid var(--error-border);
+.explanation-delete-button,
+.explanation-delete-button:hover {
   color: var(--error-text);
-  padding: 10px 15px;
-  border-radius: var(--radius-sm);
-  margin-top: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 .retry-button {

@@ -1,6 +1,6 @@
 import { useParams, Link } from "react-router-dom";
 import { Fragment, useRef, useState, type JSX } from "react";
-import { FaTrashAlt, FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft } from "react-icons/fa";
 import { MdAutoAwesome } from "react-icons/md";
 import { useQuery, useMutation } from "@apollo/client/react";
 import {
@@ -14,7 +14,6 @@ import {
   type GetDocumentQuery,
 } from "./generated/graphql";
 import { AnnotatedText, ExplanationContent } from "./ExplanationContent";
-import "./styles/delete-icon-button.css";
 import "./styles/navigation.css";
 import "./DocumentDetail.css";
 
@@ -150,7 +149,7 @@ const HighlightedSourceText = ({
       isSelected || isPreviewed
         ? `document-source-text${isSelected ? " is-selected" : ""}${
             isPreviewed ? " is-previewed" : ""
-          }${character === "\n" ? " is-line-break" : ""}`
+          }`
         : "";
 
     if (runs.at(-1)?.className === className) {
@@ -301,8 +300,6 @@ const DocumentDetail = (): JSX.Element => {
       }),
     );
   };
-  const trailingTextStartOffset = sentences.at(-1)?.endOffset ?? 0;
-
   return (
     <div
       className="document-detail-shell"
@@ -409,7 +406,7 @@ const DocumentDetail = (): JSX.Element => {
         <div className="document-content">
           <div className="document-reading-surface" ref={readingSurfaceRef}>
             {sentences.map((sentence, index) => {
-              const explanationsAfterSentence =
+              const visibleSentenceExplanations =
                 documentData.document.explanations.items.filter(
                   (explanation) =>
                     explanation.status === ExplanationStatus.Completed &&
@@ -422,26 +419,10 @@ const DocumentDetail = (): JSX.Element => {
                 );
               const isSelectedSentence =
                 selectedTarget && rangesAreEqual(sentence, selectedTarget);
-              const gapStartOffset =
+              const previousSentenceEndOffset =
                 index === 0 ? 0 : sentences[index - 1].endOffset;
-
-              return (
-                <Fragment key={`${sentence.startOffset}-${sentence.endOffset}`}>
-                  {gapStartOffset < sentence.startOffset && (
-                    <span
-                      className="document-source-gap"
-                      data-document-start-offset={gapStartOffset}
-                    >
-                      <HighlightedSourceText
-                        text={contentCodePoints
-                          .slice(gapStartOffset, sentence.startOffset)
-                          .join("")}
-                        startOffset={gapStartOffset}
-                        selectedTarget={selectedTarget}
-                        previewTarget={previewTarget}
-                      />
-                    </span>
-                  )}
+              const sentenceAndExplanations = (
+                <>
                   <span
                     className={`document-sentence${
                       hasExplanations ? " has-explanations" : ""
@@ -456,7 +437,7 @@ const DocumentDetail = (): JSX.Element => {
                         ? " is-previewed"
                         : ""
                     }${
-                      explanationsAfterSentence.length > 0
+                      visibleSentenceExplanations.length > 0
                         ? " has-expanded-explanations"
                         : ""
                     }`}
@@ -473,9 +454,9 @@ const DocumentDetail = (): JSX.Element => {
                       previewTarget={previewTarget}
                     />
                   </span>
-                  {explanationsAfterSentence.length > 0 && (
+                  {visibleSentenceExplanations.length > 0 && (
                     <div className="inline-explanations">
-                      {explanationsAfterSentence.map((explanation) => (
+                      {visibleSentenceExplanations.map((explanation) => (
                         <article
                           className="explanation-box"
                           data-inline-explanation-id={explanation.id}
@@ -491,24 +472,6 @@ const DocumentDetail = (): JSX.Element => {
                           }
                           onMouseLeave={() => setPreviewTarget(null)}
                         >
-                          <div className="explanation-box-header">
-                            <p className="explanation-prompt-title">
-                              {explanation.prompt.title}
-                            </p>
-                            <button
-                              type="button"
-                              className="explanation-toggle-button"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                updateExplanationVisibility(
-                                  explanation.id,
-                                  false,
-                                );
-                              }}
-                            >
-                              Hide
-                            </button>
-                          </div>
                           {explanation.content && (
                             <div
                               className="explanation-content"
@@ -519,47 +482,34 @@ const DocumentDetail = (): JSX.Element => {
                               />
                             </div>
                           )}
-                          <button
-                            type="button"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              void deleteExplanation({
-                                variables: { id: explanation.id },
-                                refetchQueries: [
-                                  {
-                                    query: GetDocumentDocument,
-                                    variables: { id },
-                                  },
-                                ],
-                              });
-                            }}
-                            className="delete-icon-button delete-explanation-button"
-                            title="Delete explanation"
-                          >
-                            <FaTrashAlt size={14} />
-                          </button>
                         </article>
                       ))}
                     </div>
                   )}
+                </>
+              );
+
+              return (
+                <Fragment key={sentence.startOffset}>
+                  {previousSentenceEndOffset < sentence.startOffset && (
+                    <span
+                      data-document-start-offset={previousSentenceEndOffset}
+                    >
+                      {contentCodePoints
+                        .slice(previousSentenceEndOffset, sentence.startOffset)
+                        .join("")}
+                    </span>
+                  )}
+                  {visibleSentenceExplanations.length > 0 ? (
+                    <div className="sentence-with-visible-explanations">
+                      {sentenceAndExplanations}
+                    </div>
+                  ) : (
+                    sentenceAndExplanations
+                  )}
                 </Fragment>
               );
             })}
-            {trailingTextStartOffset < contentCodePoints.length && (
-              <span
-                className="document-source-gap"
-                data-document-start-offset={trailingTextStartOffset}
-              >
-                <HighlightedSourceText
-                  text={contentCodePoints
-                    .slice(trailingTextStartOffset)
-                    .join("")}
-                  startOffset={trailingTextStartOffset}
-                  selectedTarget={selectedTarget}
-                  previewTarget={previewTarget}
-                />
-              </span>
-            )}
           </div>
         </div>
       </div>
@@ -631,62 +581,8 @@ const DocumentDetail = (): JSX.Element => {
                       onMouseEnter={() => previewExplanationTarget(explanation)}
                       onMouseLeave={() => setPreviewTarget(null)}
                     >
-                      <span className="sentence-explanation-card-header">
-                        <span className="explanation-prompt-chip">
-                          {explanation.prompt.title}
-                        </span>
-                        <span className="sentence-explanation-card-actions">
-                          {isLong && (
-                            <button
-                              type="button"
-                              className="explanation-toggle-button"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                setDrawerExplanationId(explanation.id);
-                              }}
-                            >
-                              Read more
-                            </button>
-                          )}
-                          {explanation.content &&
-                            sentences.some((sentence) =>
-                              rangesAreEqual(sentence, explanation),
-                            ) && (
-                              <button
-                                type="button"
-                                className={
-                                  explanation.isVisible
-                                    ? "explanation-toggle-button"
-                                    : "explain-button"
-                                }
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  updateExplanationVisibility(
-                                    explanation.id,
-                                    !explanation.isVisible,
-                                  );
-                                }}
-                              >
-                                {explanation.isVisible
-                                  ? "Hide"
-                                  : "Show in document"}
-                              </button>
-                            )}
-                          {explanation.status === ExplanationStatus.Failed && (
-                            <button
-                              type="button"
-                              className="retry-button"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                void retryExplanation({
-                                  variables: { id: explanation.id },
-                                });
-                              }}
-                            >
-                              Retry
-                            </button>
-                          )}
-                        </span>
+                      <span className="explanation-prompt-chip">
+                        {explanation.prompt.title}
                       </span>
                       {explanation.status === ExplanationStatus.Generating && (
                         <span className="sentence-explanation-card-content">
@@ -755,6 +651,76 @@ const DocumentDetail = (): JSX.Element => {
                           )}
                         </span>
                       )}
+                      <span className="sentence-explanation-card-actions">
+                        {isLong && (
+                          <button
+                            type="button"
+                            className="explanation-toggle-button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setDrawerExplanationId(explanation.id);
+                            }}
+                          >
+                            Read more
+                          </button>
+                        )}
+                        {explanation.content &&
+                          sentences.some((sentence) =>
+                            rangesAreEqual(sentence, explanation),
+                          ) && (
+                            <button
+                              type="button"
+                              className={
+                                explanation.isVisible
+                                  ? "explanation-toggle-button"
+                                  : "explain-button"
+                              }
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                updateExplanationVisibility(
+                                  explanation.id,
+                                  !explanation.isVisible,
+                                );
+                              }}
+                            >
+                              {explanation.isVisible
+                                ? "Hide"
+                                : "Show in document"}
+                            </button>
+                          )}
+                        {explanation.status === ExplanationStatus.Failed && (
+                          <button
+                            type="button"
+                            className="retry-button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              void retryExplanation({
+                                variables: { id: explanation.id },
+                              });
+                            }}
+                          >
+                            Retry
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="explanation-toggle-button explanation-delete-button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            void deleteExplanation({
+                              variables: { id: explanation.id },
+                              refetchQueries: [
+                                {
+                                  query: GetDocumentDocument,
+                                  variables: { id },
+                                },
+                              ],
+                            });
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </span>
                     </article>
                   );
                 })}

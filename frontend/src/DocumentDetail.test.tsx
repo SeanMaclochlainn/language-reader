@@ -7,6 +7,7 @@ import DocumentDetail from "./DocumentDetail";
 import {
   ExplanationStatus,
   ExplanationType,
+  DeleteExplanationDocument,
   ExplainSelectionDocument,
   GetDocumentDocument,
   GetPromptsDocument,
@@ -397,8 +398,27 @@ describe("DocumentDetail", () => {
   });
 
   test("selects text across a line break without highlighting the empty line", async () => {
+    let explainSelectionWasRequested = false;
     renderDocumentDetail({
       document: createGetDocumentData("One.\nTwo."),
+      mocks: [
+        {
+          request: {
+            query: ExplainSelectionDocument,
+            variables: {
+              documentId,
+              startOffset: 2,
+              endOffset: 8,
+              promptId: defaultPromptId,
+            },
+          },
+          result: () => {
+            explainSelectionWasRequested = true;
+            return { data: { explainSelection: true } };
+          },
+        },
+        createGetDocumentMock(createGetDocumentData("One.\nTwo.")),
+      ],
     });
 
     const sentences = await screen.findAllByText(/One\.|Two\./, {
@@ -411,13 +431,15 @@ describe("DocumentDetail", () => {
 
     fireEvent.click(document.querySelector(".document-reading-surface")!);
 
-    expect(getSelectedTargetText()).toBe("e.\nTwo");
+    expect(getSelectedTargetText()).toBe("e.Two");
     expect(
-      Array.from(
-        document.querySelectorAll(".document-source-text.is-line-break"),
-        (highlight) => highlight.textContent,
-      ).join(""),
-    ).toBe("\n");
+      document.querySelector(".document-reading-surface")?.textContent,
+    ).toBe("One.\nTwo.");
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Generate" }));
+    await waitFor(() => expect(explainSelectionWasRequested).toBe(true));
   });
 
   test("underlines only sentences intersected by a hidden explanation", async () => {
@@ -464,17 +486,10 @@ describe("DocumentDetail", () => {
       `
 <div class="inline-explanations">
   <article class="explanation-box" data-inline-explanation-id="explanation">
-    <div class="explanation-box-header">
-      <p class="explanation-prompt-title">Test Prompt</p>
-      <button type="button" class="explanation-toggle-button">Hide</button>
-    </div>
     <div class="explanation-content" data-explanation-uuid="explanation">
       <p class="plain-explanation-translation">This is a short translation.</p>
       <p class="plain-explanation-note">Short note.</p>
     </div>
-    <button type="button" class="delete-icon-button delete-explanation-button" title="Delete explanation">
-      <svg></svg>
-    </button>
   </article>
 </div>
 `.trim(),
@@ -505,6 +520,7 @@ describe("DocumentDetail", () => {
     expect(
       screen.queryByRole("button", { name: "Show in document" }),
     ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument();
   });
 
   test("previews the complete range of a multi-sentence explanation", async () => {
@@ -533,6 +549,9 @@ describe("DocumentDetail", () => {
         document.querySelectorAll(".document-source-text.is-previewed"),
         (highlight) => highlight.textContent,
       ).join(""),
+    ).toBe("One.Two.");
+    expect(
+      document.querySelector(".document-reading-surface")?.textContent,
     ).toBe("One.\nTwo.");
   });
 
@@ -852,18 +871,54 @@ describe("DocumentDetail", () => {
     ).toBe(
       `
 <article class="sentence-explanation-card" data-panel-explanation-id="0b7ef975-9024-4fbd-8f08-074cdc8759b2">
-  <span class="sentence-explanation-card-header">
-    <span class="explanation-prompt-chip">Translate</span>
-    <span class="sentence-explanation-card-actions">
-      <button type="button" class="explain-button">Show in document</button>
-    </span>
-  </span>
+  <span class="explanation-prompt-chip">Translate</span>
   <span class="sentence-explanation-card-content">
     <span class="sentence-explanation-preview-line">This is a short translation.</span>
     <span class="sentence-explanation-preview-note">Short note.</span>
   </span>
+  <span class="sentence-explanation-card-actions">
+    <button type="button" class="explain-button">Show in document</button>
+    <button type="button" class="explanation-toggle-button explanation-delete-button">Delete</button>
+  </span>
 </article>
 `.trim(),
+    );
+  });
+
+  test("deletes a hidden explanation from the contextual panel", async () => {
+    const explanationId = "0b7ef975-9024-4fbd-8f08-074cdc8759b2";
+    renderDocumentDetail({
+      document: createGetDocumentData("Line 1", [
+        createExplanation({ id: explanationId }),
+      ]),
+      mocks: [
+        {
+          request: {
+            query: DeleteExplanationDocument,
+            variables: { id: explanationId },
+          },
+          result: { data: { deleteExplanation: true } },
+        },
+        createGetDocumentMock(createGetDocumentData("Line 1")),
+      ],
+    });
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByText("Line 1", { selector: ".document-sentence" }),
+    );
+    expect(
+      document.querySelector(`[data-inline-explanation-id="${explanationId}"]`),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+
+    await waitFor(() =>
+      expect(
+        document.querySelector(
+          `[data-panel-explanation-id="${explanationId}"]`,
+        ),
+      ).not.toBeInTheDocument(),
     );
   });
 
@@ -1051,13 +1106,9 @@ describe("DocumentDetail", () => {
         document.querySelector(`[data-explanation-uuid="${explanationId}"]`),
       ).toBeInTheDocument(),
     );
-    expect(screen.getAllByRole("button", { name: "Hide" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Hide" })).toHaveLength(1);
 
-    await user.click(
-      document.querySelector<HTMLButtonElement>(
-        ".explanation-box .explanation-toggle-button",
-      )!,
-    );
+    await user.click(screen.getByRole("button", { name: "Hide" }));
 
     await waitFor(() =>
       expect(

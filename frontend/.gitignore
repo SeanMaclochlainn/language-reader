@@ -32,7 +32,3 @@ dist-ssr
 !.elasticbeanstalk/*.cfg.yml
 !.elasticbeanstalk/*.global.yml
 !.elasticbeanstalk/config.yml
-
-# Playwright
-test-results/
-playwright-report/

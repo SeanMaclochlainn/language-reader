@@ -4,7 +4,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
 
 export default [
-  { ignores: ["dist", "src/generated/**/*", "playwright-report/**/*"] },
+  { ignores: ["dist", "src/generated/**/*"] },
   ...tseslint.configs.recommended,
   {
     files: ["**/*.{ts,tsx}"],
@@ -28,7 +28,7 @@ export default [
     },
   },
   {
-    files: ["src/**/*.{ts,tsx}", "playwright.config.ts", "vite.config.ts"],
+    files: ["src/**/*.{ts,tsx}", "vite.config.ts"],
     languageOptions: {
       parserOptions: {
         projectService: true,

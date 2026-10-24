@@ -1,6 +1,6 @@
 # Project Structure & Module Organization
 - Backend Django code lives in `backend/src/language_reader`; Celery tasks and configs reside in `backend/etc` and tests mirror apps under `backend/tests`.
-- Frontend React + Vite sources sit in `frontend/src`, with colocated unit tests (`*.test.tsx`) and E2E specs in `frontend/tests`.
+- Frontend React + Vite sources sit in `frontend/src`, with colocated unit tests (`*.test.tsx`).
 - Shared assets: Django static files in `backend/src/language_reader/site/static`, templates under `.../site/templates`, and generated REST/GraphQL types in `frontend/src/generated`.
 
 # Build, Test, and Development Commands
@@ -18,7 +18,6 @@
 # Testing Guidelines
 - Backend tests mirror the app structure under `backend/tests`—run `cd backend && direnv allow && make test` so Django settings and the virtualenv load correctly.
 - Frontend unit tests use Testing Library; rely on role-based queries and store fixtures beside components.
-- End-to-end suite uses Playwright: `cd frontend && npm run test:e2e` (Docker-based on Linux).
 - Add a when/then docstring to each backend test. Use a comma instead of "then" when it reads
   better
 - Aim to update or add tests alongside new features or bug fixes; avoid regressing existing coverage.

@@ -1,4 +1,4 @@
-.PHONY: setup backend-setup frontend-setup run stop commit run-e2e stop-e2e
+.PHONY: setup backend-setup frontend-setup run stop commit
 
 DB_PORT ?= 5432
 REDIS_PORT ?= 6379
@@ -44,13 +44,3 @@ stop:
 commit:
 	cd backend && direnv exec . $(MAKE) commit
 	cd frontend && npm run commit
-
-run-e2e:
-	cd frontend && npm run build
-	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose --env-file .env.e2e run --rm --no-deps app make collectstatic
-	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose --env-file .env.e2e run --rm app ./etc/run_preflight.sh
-	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose --env-file .env.e2e up -d --wait
-	cd frontend && npm run test:e2e
-
-stop-e2e:
-	cd backend && DB_PORT=$(DB_PORT) REDIS_PORT=$(REDIS_PORT) docker compose --env-file .env.e2e down

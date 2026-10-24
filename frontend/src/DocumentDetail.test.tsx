@@ -150,12 +150,6 @@ const getPromptToggle = (title: string): HTMLButtonElement => {
   return button;
 };
 
-const getSelectedTargetText = (): string =>
-  Array.from(
-    document.querySelectorAll(".document-source-text.is-selected"),
-    (part) => part.textContent,
-  ).join("");
-
 afterEach(() => window.getSelection()!.removeAllRanges());
 
 describe("DocumentDetail", () => {
@@ -321,15 +315,16 @@ describe("DocumentDetail", () => {
         createGetDocumentMock(documentData),
       ],
     });
-    const user = userEvent.setup();
-
     const sentence = await screen.findByText("I like cats.");
-    const range = window.document.createRange();
-    range.setStart(sentence.firstChild!, 2);
-    range.setEnd(sentence.firstChild!, 6);
-    window.getSelection()!.addRange(range);
+    window
+      .getSelection()!
+      .setBaseAndExtent(sentence.firstChild!, 2, sentence.firstChild!, 6);
     fireEvent.click(sentence);
-    await user.click(screen.getByRole("button", { name: "Generate" }));
+    expect(window.getSelection()!.toString()).toBe("like");
+    const generateButton = screen.getByRole("button", { name: "Generate" });
+    fireEvent.pointerDown(generateButton);
+    expect(window.getSelection()!.toString()).toBe("like");
+    fireEvent.click(generateButton);
 
     await waitFor(() => expect(explainSelectionWasRequested).toBe(true));
   });
@@ -340,15 +335,52 @@ describe("DocumentDetail", () => {
     });
 
     const sentence = await screen.findByText("I like cats.");
-    const range = document.createRange();
-    range.setStart(screen.getByRole("heading").firstChild!, 0);
-    range.setEnd(sentence.firstChild!, 6);
-    window.getSelection()!.addRange(range);
+    window
+      .getSelection()!
+      .setBaseAndExtent(
+        screen.getByRole("heading").firstChild!,
+        0,
+        sentence.firstChild!,
+        6,
+      );
 
     fireEvent.click(document.querySelector(".document-detail-shell")!);
 
-    expect(getSelectedTargetText()).toBe("");
+    expect(
+      document.querySelector(".sentence-explanation-panel"),
+    ).not.toBeInTheDocument();
     expect(window.getSelection()!.isCollapsed).toBe(false);
+  });
+
+  test("clears browser selection and closes the panel when clicking blank reading space", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("A sentence."),
+    });
+
+    const sentence = await screen.findByText("A sentence.", {
+      selector: ".document-sentence",
+    });
+    const selection = window.getSelection()!;
+    selection.setBaseAndExtent(
+      sentence.firstChild!,
+      0,
+      sentence.firstChild!,
+      11,
+    );
+    fireEvent.click(sentence);
+
+    expect(
+      document.querySelector(".sentence-explanation-panel"),
+    ).toBeInTheDocument();
+
+    const readingSurface = document.querySelector(".document-reading-surface")!;
+    fireEvent.pointerDown(readingSurface);
+    fireEvent.click(readingSurface);
+
+    expect(selection.isCollapsed).toBe(true);
+    expect(
+      document.querySelector(".sentence-explanation-panel"),
+    ).not.toBeInTheDocument();
   });
 
   test("selects Unicode text dragged from right to left", async () => {
@@ -364,8 +396,11 @@ describe("DocumentDetail", () => {
 
     fireEvent.click(sentence);
 
-    expect(getSelectedTargetText()).toBe("😀B");
-    expect(selection.isCollapsed).toBe(true);
+    expect(
+      document.querySelector(".sentence-explanation-panel"),
+    ).toBeInTheDocument();
+    expect(sentence.firstChild).toBe(text);
+    expect(selection.toString()).toBe("😀B");
   });
 
   test("shows exact explanations before overlapping explanations for a clicked sentence", async () => {
@@ -424,14 +459,18 @@ describe("DocumentDetail", () => {
     const sentences = await screen.findAllByText(/One\.|Two\./, {
       selector: ".document-sentence",
     });
-    const range = window.document.createRange();
-    range.setStart(sentences[0].firstChild!, 2);
-    range.setEnd(sentences[1].firstChild!, 3);
-    window.getSelection()!.addRange(range);
+    window
+      .getSelection()!
+      .setBaseAndExtent(
+        sentences[0].firstChild!,
+        2,
+        sentences[1].firstChild!,
+        3,
+      );
 
     fireEvent.click(document.querySelector(".document-reading-surface")!);
 
-    expect(getSelectedTargetText()).toBe("e.Two");
+    expect(window.getSelection()!.toString()).toBe("e.\nTwo");
     expect(
       document.querySelector(".document-reading-surface")?.textContent,
     ).toBe("One.\nTwo.");
@@ -496,6 +535,53 @@ describe("DocumentDetail", () => {
     );
   });
 
+  test("keeps the contextual panel open when clicking a visible explanation", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("Line 1", [
+        createExplanation({ isVisible: true }),
+      ]),
+    });
+
+    const explanationText = await screen.findByText(
+      "This is the completed explanation",
+    );
+    fireEvent.click(screen.getByText("Line 1"));
+
+    expect(
+      document.querySelector(".sentence-explanation-panel"),
+    ).toBeInTheDocument();
+
+    fireEvent.click(explanationText);
+    expect(
+      document.querySelector(".sentence-explanation-panel"),
+    ).toBeInTheDocument();
+  });
+
+  test("does not open the contextual panel when selecting explanation text", async () => {
+    renderDocumentDetail({
+      document: createGetDocumentData("Line 1", [
+        createExplanation({ isVisible: true }),
+      ]),
+    });
+
+    const explanationText = await screen.findByText(
+      "This is the completed explanation",
+    );
+    window
+      .getSelection()!
+      .setBaseAndExtent(
+        explanationText.firstChild!,
+        0,
+        explanationText.firstChild!,
+        4,
+      );
+    fireEvent.click(explanationText);
+
+    expect(
+      document.querySelector(".sentence-explanation-panel"),
+    ).not.toBeInTheDocument();
+  });
+
   test("does not offer inline display for a multi-sentence explanation", async () => {
     renderDocumentDetail({
       document: createGetDocumentData("One.\nTwo.", [
@@ -546,8 +632,8 @@ describe("DocumentDetail", () => {
 
     expect(
       Array.from(
-        document.querySelectorAll(".document-source-text.is-previewed"),
-        (highlight) => highlight.textContent,
+        document.querySelectorAll(".document-sentence.is-previewed"),
+        (sentence) => sentence.textContent,
       ).join(""),
     ).toBe("One.Two.");
     expect(
@@ -597,10 +683,14 @@ describe("DocumentDetail", () => {
     await screen.findByText("One.", { selector: ".document-sentence" });
     const sentences =
       document.querySelectorAll<HTMLElement>(".document-sentence");
-    const range = window.document.createRange();
-    range.setStart(sentences[0].firstChild!, 2);
-    range.setEnd(sentences[1].firstChild!, 5);
-    window.getSelection()!.addRange(range);
+    window
+      .getSelection()!
+      .setBaseAndExtent(
+        sentences[0].firstChild!,
+        2,
+        sentences[1].firstChild!,
+        5,
+      );
 
     fireEvent.click(document.querySelector(".document-reading-surface")!);
 
@@ -630,7 +720,7 @@ describe("DocumentDetail", () => {
     );
 
     expect(
-      document.querySelector(".document-source-text.is-previewed"),
+      document.querySelector(".document-sentence.is-previewed"),
     ).not.toBeInTheDocument();
   });
 
@@ -822,7 +912,9 @@ describe("DocumentDetail", () => {
     await user.click(screen.getByRole("button", { name: "Retry" }));
 
     await waitFor(() => expect(retryRequested).toBe(true));
-    expect(getSelectedTargetText()).toBe("Line 1");
+    expect(
+      document.querySelector(".document-sentence.is-selected")?.textContent,
+    ).toBe("Line 1");
   });
 
   test("disables generation until an unused prompt is selected", async () => {
@@ -976,24 +1068,6 @@ describe("DocumentDetail", () => {
     ).toBeInTheDocument();
 
     await user.click(document.querySelector(".document-detail-shell")!);
-
-    expect(
-      document.querySelector(".sentence-explanation-panel"),
-    ).not.toBeInTheDocument();
-  });
-
-  test("closes the contextual panel when clicking unused follow-up space", async () => {
-    renderDocumentDetail({
-      document: createGetDocumentData("Line 1", [
-        createExplanation({ isVisible: true }),
-      ]),
-    });
-    const user = userEvent.setup();
-
-    await user.click(
-      await screen.findByText("Line 1", { selector: ".document-sentence" }),
-    );
-    fireEvent.click(document.querySelector(".inline-explanations")!);
 
     expect(
       document.querySelector(".sentence-explanation-panel"),

@@ -122,58 +122,6 @@ const getExplanationPreviewText = (
     .join(" ");
 };
 
-const HighlightedSourceText = ({
-  text,
-  startOffset,
-  selectedTarget,
-  previewTarget,
-}: {
-  text: string;
-  startOffset: number;
-  selectedTarget: ExplanationTarget | null;
-  previewTarget: ExplanationTarget | null;
-}): JSX.Element => {
-  const runs: { className: string; startOffset: number; text: string }[] = [];
-
-  Array.from(text).forEach((character, offset) => {
-    const documentOffset = startOffset + offset;
-    const isSelected =
-      selectedTarget &&
-      selectedTarget.startOffset <= documentOffset &&
-      documentOffset < selectedTarget.endOffset;
-    const isPreviewed =
-      previewTarget &&
-      previewTarget.startOffset <= documentOffset &&
-      documentOffset < previewTarget.endOffset;
-    const className =
-      isSelected || isPreviewed
-        ? `document-source-text${isSelected ? " is-selected" : ""}${
-            isPreviewed ? " is-previewed" : ""
-          }`
-        : "";
-
-    if (runs.at(-1)?.className === className) {
-      runs[runs.length - 1].text += character;
-    } else {
-      runs.push({ className, startOffset: documentOffset, text: character });
-    }
-  });
-
-  return (
-    <>
-      {runs.map((run) =>
-        run.className ? (
-          <span className={run.className} key={run.startOffset}>
-            {run.text}
-          </span>
-        ) : (
-          <Fragment key={run.startOffset}>{run.text}</Fragment>
-        ),
-      )}
-    </>
-  );
-};
-
 const DocumentDetail = (): JSX.Element => {
   const id = useParams<{ id: string }>().id!;
   const { error: documentError, data: documentData } = useQuery(
@@ -303,7 +251,24 @@ const DocumentDetail = (): JSX.Element => {
   return (
     <div
       className="document-detail-shell"
+      onPointerDownCapture={(event) => {
+        if (
+          event.target instanceof Element &&
+          !event.target.closest(
+            ".document-sentence, .explanation-box, .sentence-explanation-panel, .explanation-drawer-overlay, button, a",
+          )
+        ) {
+          window.getSelection()!.removeAllRanges();
+        }
+      }}
       onClickCapture={(event) => {
+        if (
+          !(event.target instanceof Element) ||
+          !event.target.closest(".document-content") ||
+          event.target.closest(".explanation-box")
+        )
+          return;
+
         const selection = window.getSelection();
         if (!selection || selection.isCollapsed || !selection.anchorNode)
           return;
@@ -391,7 +356,6 @@ const DocumentDetail = (): JSX.Element => {
 
         event.stopPropagation();
         selectTarget(target);
-        selection.removeAllRanges();
       }}
       onClick={clearSelection}
     >
@@ -447,12 +411,7 @@ const DocumentDetail = (): JSX.Element => {
                       selectTarget(sentence);
                     }}
                   >
-                    <HighlightedSourceText
-                      text={sentence.text}
-                      startOffset={sentence.startOffset}
-                      selectedTarget={selectedTarget}
-                      previewTarget={previewTarget}
-                    />
+                    {sentence.text}
                   </span>
                   {visibleSentenceExplanations.length > 0 && (
                     <div className="inline-explanations">
@@ -461,12 +420,7 @@ const DocumentDetail = (): JSX.Element => {
                           className="explanation-box"
                           data-inline-explanation-id={explanation.id}
                           key={explanation.id}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            if (window.getSelection()?.isCollapsed === false)
-                              return;
-                            selectTarget(explanation);
-                          }}
+                          onClick={(event) => event.stopPropagation()}
                           onMouseEnter={() =>
                             previewExplanationTarget(explanation)
                           }

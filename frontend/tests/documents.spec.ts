@@ -42,35 +42,6 @@ test("user can retry a failed explanation", async ({ page }) => {
   ).not.toBeVisible();
 });
 
-test("keeps text selected when a drag ends in the document margin", async ({
-  page,
-}) => {
-  await loginByApi(page);
-  await page.getByRole("link", { name: "Short document" }).click();
-
-  const sentence = page.locator(".document-sentence");
-  const start = await sentence.evaluate((element) => {
-    const range = document.createRange();
-    range.setStart(element.firstChild!, 3);
-    range.setEnd(element.firstChild!, 4);
-    const bounds = range.getBoundingClientRect();
-    return {
-      x: bounds.right - 1,
-      y: bounds.top + bounds.height / 2,
-    };
-  });
-  const documentBounds = (await page
-    .locator(".document-content")
-    .boundingBox())!;
-  const margin = { x: documentBounds.x + 5, y: start.y };
-
-  await drag(page, start, margin);
-
-  await expect(page.locator(".document-source-text.is-selected")).toHaveText(
-    "僕は人間",
-  );
-});
-
 test("does not treat inline explanation text as document text", async ({
   page,
 }) => {
@@ -104,9 +75,8 @@ test("does not treat inline explanation text as document text", async ({
 
   await drag(page, dragPoints.start, dragPoints.end);
 
-  await expect(page.locator(".document-source-text.is-selected")).toHaveCount(
-    0,
-  );
+  await expect(page.locator(".sentence-explanation-panel")).toHaveCount(0);
 
+  await sentence.click();
   await page.getByRole("button", { name: "Hide" }).click();
 });

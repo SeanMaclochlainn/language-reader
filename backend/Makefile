@@ -1,5 +1,3 @@
-.PHONY: env install-dev install-runtime compile-requirements collectstatic lint test fixup commit
-
 PYTHON := python3.14
 PIP := $(PYTHON) -m pip
 VENV_DIR := .venv-3.14

@@ -1,5 +1,3 @@
-.PHONY: setup backend-setup frontend-setup run stop commit
-
 DB_PORT ?= 5432
 REDIS_PORT ?= 6379
 

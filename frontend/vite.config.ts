@@ -5,6 +5,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: Number(process.env.FRONTEND_PORT ?? "3000"),
+    origin:
+      process.env.FRONTEND_ORIGIN ??
+      `http://localhost:${process.env.FRONTEND_PORT ?? "3000"}`,
   },
   test: {
     environment: "jsdom",

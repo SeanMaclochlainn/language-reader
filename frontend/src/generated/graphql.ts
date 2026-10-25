@@ -71,9 +71,7 @@ export type Explanation = {
 };
 
 export type ExplanationContent =
-  | BreakdownExplanationResult
-  | InlineAnnotationsResult
-  | PlainExplanationResult;
+  BreakdownExplanationResult | InlineAnnotationsResult | PlainExplanationResult;
 
 export type ExplanationList = {
   __typename?: "ExplanationList";

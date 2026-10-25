@@ -75,8 +75,8 @@ export function LandingPage(): JSX.Element {
                 <span className="landing-step-number">03</span>
                 <h3>Show it beneath the sentence</h3>
                 <p>
-                  Choose “Show in document” to display the result inline. It
-                  stays saved with your text for when you return.
+                  Turn on “Show inline” to display the result inline. It stays
+                  saved with your text for when you return.
                 </p>
               </article>
             </div>

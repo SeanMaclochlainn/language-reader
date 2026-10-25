@@ -606,6 +606,27 @@ const DocumentDetail = (): JSX.Element => {
                         </span>
                       )}
                       <span className="sentence-explanation-card-actions">
+                        {explanation.content &&
+                          sentences.some((sentence) =>
+                            rangesAreEqual(sentence, explanation),
+                          ) && (
+                            <label
+                              className="explanation-inline-toggle"
+                              onClick={(event) => event.stopPropagation()}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={explanation.isVisible}
+                                onChange={(event) =>
+                                  updateExplanationVisibility(
+                                    explanation.id,
+                                    event.target.checked,
+                                  )
+                                }
+                              />
+                              Show inline
+                            </label>
+                          )}
                         {isLong && (
                           <button
                             type="button"
@@ -618,30 +639,6 @@ const DocumentDetail = (): JSX.Element => {
                             Read more
                           </button>
                         )}
-                        {explanation.content &&
-                          sentences.some((sentence) =>
-                            rangesAreEqual(sentence, explanation),
-                          ) && (
-                            <button
-                              type="button"
-                              className={
-                                explanation.isVisible
-                                  ? "explanation-toggle-button"
-                                  : "explain-button"
-                              }
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                updateExplanationVisibility(
-                                  explanation.id,
-                                  !explanation.isVisible,
-                                );
-                              }}
-                            >
-                              {explanation.isVisible
-                                ? "Hide"
-                                : "Show in document"}
-                            </button>
-                          )}
                         {explanation.status === ExplanationStatus.Failed && (
                           <button
                             type="button"

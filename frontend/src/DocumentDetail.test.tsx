@@ -604,7 +604,7 @@ describe("DocumentDetail", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Show in document" }),
+      screen.queryByRole("checkbox", { name: "Show inline" }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument();
   });
@@ -969,7 +969,9 @@ describe("DocumentDetail", () => {
     <span class="sentence-explanation-preview-note">Short note.</span>
   </span>
   <span class="sentence-explanation-card-actions">
-    <button type="button" class="explain-button">Show in document</button>
+    <label class="explanation-inline-toggle">
+      <input type="checkbox">Show inline
+    </label>
     <button type="button" class="explanation-toggle-button explanation-delete-button">Delete</button>
   </span>
 </article>
@@ -1173,16 +1175,16 @@ describe("DocumentDetail", () => {
     ).not.toBeInTheDocument();
 
     await user.click(screen.getByText("Line 1"));
-    await user.click(screen.getByRole("button", { name: "Show in document" }));
+    await user.click(screen.getByRole("checkbox", { name: "Show inline" }));
 
     await waitFor(() =>
       expect(
         document.querySelector(`[data-explanation-uuid="${explanationId}"]`),
       ).toBeInTheDocument(),
     );
-    expect(screen.getAllByRole("button", { name: "Hide" })).toHaveLength(1);
+    expect(screen.getByRole("checkbox", { name: "Show inline" })).toBeChecked();
 
-    await user.click(screen.getByRole("button", { name: "Hide" }));
+    await user.click(screen.getByRole("checkbox", { name: "Show inline" }));
 
     await waitFor(() =>
       expect(
@@ -1190,7 +1192,7 @@ describe("DocumentDetail", () => {
       ).not.toBeInTheDocument(),
     );
     expect(
-      screen.getByRole("button", { name: "Show in document" }),
-    ).toBeInTheDocument();
+      screen.getByRole("checkbox", { name: "Show inline" }),
+    ).not.toBeChecked();
   });
 });

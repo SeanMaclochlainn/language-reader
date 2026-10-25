@@ -930,7 +930,7 @@ describe("DocumentDetail", () => {
     await user.click(await screen.findByText("Line 1"));
 
     expect(screen.getByRole("button", { name: "Generate" })).toBeDisabled();
-    await user.click(screen.getByRole("button", { name: "Test Prompt ▾" }));
+    await user.click(screen.getByRole("button", { name: "Test Prompt▾" }));
     await user.click(screen.getByRole("button", { name: "Prompt Two" }));
     expect(screen.getByRole("button", { name: "Generate" })).toBeEnabled();
   });

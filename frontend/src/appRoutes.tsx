@@ -33,6 +33,7 @@ export const appRoutes = createRoutesFromElements(
       </div>
     }
     errorElement={<AppRouteError />}
+    hydrateFallbackElement={<div className="app-loading">Loading…</div>}
   >
     <Route
       path="/"

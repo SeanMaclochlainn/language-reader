@@ -27,18 +27,6 @@
   text-transform: uppercase;
 }
 
-.landing-nav {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.landing-nav-link,
-.landing-nav-link:hover {
-  color: var(--color-text-subtle);
-  font-size: 0.95rem;
-}
-
 .landing-main {
   padding-bottom: 64px;
 }
@@ -153,10 +141,6 @@
     flex-direction: column;
     align-items: flex-start;
     margin-bottom: 28px;
-  }
-
-  .landing-nav {
-    flex-wrap: wrap;
   }
 
   .landing-section {

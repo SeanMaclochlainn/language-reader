@@ -78,7 +78,6 @@ export function LandingPage(): JSX.Element {
           </section>
         </main>
         <footer className="landing-footer">
-          <span>Early access · Feedback welcome</span>
           <a href="mailto:support@languagebreakdown.com">Email support</a>
         </footer>
       </div>

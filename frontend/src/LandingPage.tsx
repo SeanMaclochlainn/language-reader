@@ -13,11 +13,6 @@ export function LandingPage(): JSX.Element {
           <Link to="/" className="landing-brand">
             Language Breakdown
           </Link>
-          <nav className="landing-nav">
-            <Link to="/login" className="landing-nav-link">
-              Sign in
-            </Link>
-          </nav>
         </header>
 
         <main className="landing-main">

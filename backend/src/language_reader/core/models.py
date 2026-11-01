@@ -1,9 +1,13 @@
-from typing import Tuple
+from pathlib import Path
+from typing import Any, Tuple
 from uuid import UUID, uuid4
 
+from allauth.account.signals import user_signed_up
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.dispatch import receiver
+from django.http import HttpRequest
 
 
 class LRUser(AbstractUser):
@@ -35,6 +39,17 @@ class Document(models.Model):
 
     def __str__(self) -> str:
         return f"{self.title}"
+
+
+@receiver(user_signed_up)
+def create_sample_document(
+    sender: type[LRUser], request: HttpRequest, user: LRUser, **kwargs: Any
+) -> None:
+    Document.objects.create(
+        created_by=user,
+        title="Sample: The Tortoise and the Hare",
+        content=Path(__file__).with_name("sample_document.txt").read_text(encoding="utf-8"),
+    )
 
 
 class PromptManager(models.Manager["Prompt"]):

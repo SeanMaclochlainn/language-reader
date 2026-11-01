@@ -30,7 +30,10 @@ def test_wheel_contains_runtime_package_data(tmp_path: Path) -> None:
     )
 
     source_root = package_root / "src"
-    required_files = {"language_reader/core/prompts.json"}
+    required_files = {
+        "language_reader/core/prompts.json",
+        "language_reader/core/sample_document.txt",
+    }
     for directory in (
         source_root / "language_reader/core/fixtures",
         source_root / "language_reader/site/static",

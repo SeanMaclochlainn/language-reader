@@ -19,12 +19,10 @@ export function LandingPage(): JSX.Element {
           <section className="landing-hero">
             <div className="landing-hero-copy">
               <h1>
-                Japanese text with readings, translations, and explanations
+                Read Japanese with inline AI explanations
               </h1>
               <p className="landing-subhead">
-                Add AI-generated furigana, romaji, translations, and
-                explanations to your Japanese text. Save the results with your
-                text and show them beneath each sentence.
+                Readings, translations, and grammar explanations for your text.
               </p>
               <div className="landing-cta-group">
                 <div className="landing-cta-primary">

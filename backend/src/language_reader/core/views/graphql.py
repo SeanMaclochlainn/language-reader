@@ -1,6 +1,6 @@
-import logging
 from typing import Any, Dict
 
+import structlog
 from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
 from django.http import HttpResponse, HttpResponseNotAllowed, JsonResponse
@@ -42,7 +42,8 @@ from language_reader.core.models import (
 )
 from language_reader.core.tasks import populate_explanation
 
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger(__name__)
+variables_logger = structlog.get_logger(__name__ + ".variables")
 
 
 def serialize_prompt(prompt: Prompt) -> Dict[str, Any]:
@@ -69,7 +70,7 @@ def serialize_explanation(explanation: Explanation) -> Dict[str, Any]:
 
             for annotation in parsed_content.annotations:
                 if (start := source_text.find(annotation.text, cursor)) == -1:
-                    raise ValueError(f"Annotation text not found in source text: {annotation.text}")
+                    raise ValueError("Annotation text not found in source text")
 
                 if cursor < start:
                     segments.append({"text": source_text[cursor:start], "reading": None})
@@ -244,7 +245,7 @@ def resolve_explain_selection(
         status=ExplanationStatus.GENERATING,
     )
 
-    populate_explanation.delay(explanation.uuid)
+    populate_explanation.delay(explanation_uuid=explanation.uuid)
 
     return True
 
@@ -253,7 +254,7 @@ def resolve_retry_explanation(root: Any, info: GraphQLResolveInfo, id: str) -> b
     explanation = Explanation.objects.get(uuid=id)
     explanation.status = ExplanationStatus.GENERATING
     explanation.save()
-    populate_explanation.delay(explanation.uuid)
+    populate_explanation.delay(explanation_uuid=explanation.uuid)
     return True
 
 
@@ -408,6 +409,11 @@ class GraphQLView(APIView):
             data.get("operationName"),
         )
         assert not isinstance(request.user, AnonymousUser)
+        variables_logger.debug(
+            "GraphQL operation",
+            operation_name=operation_name,
+            variables=variables,
+        )
         result = graphql_sync(
             generate_schema(),
             query,
@@ -419,7 +425,9 @@ class GraphQLView(APIView):
         if result.errors:
             for error in result.errors:
                 logger.error(
-                    f"GraphQL error for operation {operation_name or '<unnamed>'} at path {error.path}",
+                    "GraphQL operation failed",
+                    operation_name=operation_name,
+                    path=error.path,
                     exc_info=error.original_error or error,
                 )
             if settings.DEBUG:

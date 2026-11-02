@@ -4,6 +4,8 @@ djangorestframework
 openai
 graphql_core
 celery[redis]
+structlog
+django-structlog[celery]
 django-allauth[headless,headless-spec,socialaccount]
 drf-spectacular
 requests

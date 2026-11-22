@@ -128,7 +128,7 @@ def test_explain_selection(db: None, mock_explainer: None, user: User) -> None:
       explainSelection(documentId: "{Document.objects.create(content='こんにちは、あめですね', created_by=user).uuid}",
       startOffset: 0,
       endOffset: 5,
-      promptId: "{Prompt.objects.create(title="Convert", text="convert to english", explanation_type=ExplanationType.BREAKDOWN_EXPLANATION).uuid}")
+      promptId: "{Prompt.objects.create(position=0, title="Convert", text="convert to english", explanation_type=ExplanationType.BREAKDOWN_EXPLANATION).uuid}")
     }}
     """
     execute_graphql(mutation, user=user)
@@ -160,7 +160,7 @@ def test_explain_selection_failure_sets_status_to_failed(
       explainSelection(documentId: "{Document.objects.create(content="some text that will fail", created_by=user).uuid}",
       startOffset: 0,
       endOffset: 5,
-      promptId: "{Prompt.objects.create(title="Unknown", text="unknown prompt", explanation_type=ExplanationType.BREAKDOWN_EXPLANATION).uuid}")
+      promptId: "{Prompt.objects.create(position=0, title="Unknown", text="unknown prompt", explanation_type=ExplanationType.BREAKDOWN_EXPLANATION).uuid}")
     }}
     """
     execute_graphql(mutation, user=user)
@@ -177,7 +177,7 @@ def test_explain_selection_fails_when_furigana_reuses_a_source_occurrence(
       explainSelection(documentId: "{Document.objects.create(content="犬と猫。", created_by=user).uuid}",
       startOffset: 0,
       endOffset: 4,
-      promptId: "{Prompt.objects.create(title="Add furigana", text="add invalid furigana", explanation_type=ExplanationType.FURIGANA_ANNOTATIONS).uuid}")
+      promptId: "{Prompt.objects.create(position=0, title="Add furigana", text="add invalid furigana", explanation_type=ExplanationType.FURIGANA_ANNOTATIONS).uuid}")
     }}
     """
     execute_graphql(mutation, user=user)
@@ -197,6 +197,7 @@ def test_retry_explanation(db: None, mock_explainer: None, user: User) -> None:
             title="Convert",
             text="convert to english",
             explanation_type=ExplanationType.BREAKDOWN_EXPLANATION,
+            position=0,
         ),
         status="failed",
     )
@@ -239,6 +240,7 @@ def test_set_explanation_visibility(db: None, user: User) -> None:
             title="Convert",
             text="convert to english",
             explanation_type=ExplanationType.BREAKDOWN_EXPLANATION,
+            position=0,
         ),
         status="completed",
         is_visible=False,
@@ -272,7 +274,7 @@ def test_explain_selection_persists_furigana_annotations(
       explainSelection(documentId: "{Document.objects.create(content='昨日は雨でした。', created_by=user).uuid}",
       startOffset: 0,
       endOffset: 8,
-      promptId: "{Prompt.objects.create(title="Add furigana", text="add furigana", explanation_type=ExplanationType.FURIGANA_ANNOTATIONS).uuid}")
+      promptId: "{Prompt.objects.create(position=0, title="Add furigana", text="add furigana", explanation_type=ExplanationType.FURIGANA_ANNOTATIONS).uuid}")
     }}
     """
     execute_graphql(mutation, user=user)
@@ -300,7 +302,7 @@ def test_explain_selection_persists_romaji_annotations(
       explainSelection(documentId: "{Document.objects.create(content='犬は町へ来ました。', created_by=user).uuid}",
       startOffset: 0,
       endOffset: 9,
-      promptId: "{Prompt.objects.create(title="Add romaji", text="add romaji", explanation_type=ExplanationType.ROMAJI_ANNOTATIONS).uuid}")
+      promptId: "{Prompt.objects.create(position=0, title="Add romaji", text="add romaji", explanation_type=ExplanationType.ROMAJI_ANNOTATIONS).uuid}")
     }}
     """
     execute_graphql(mutation, user=user)
@@ -340,7 +342,7 @@ def test_explain_selection_persists_plain_explanation(
       explainSelection(documentId: "{Document.objects.create(content='元気ですか？', created_by=user).uuid}",
       startOffset: 0,
       endOffset: 6,
-      promptId: "{Prompt.objects.create(title="Translate", text="plain explanation", explanation_type=ExplanationType.PLAIN_EXPLANATION).uuid}")
+      promptId: "{Prompt.objects.create(position=0, title="Translate", text="plain explanation", explanation_type=ExplanationType.PLAIN_EXPLANATION).uuid}")
     }}
     """
     execute_graphql(mutation, user=user)
@@ -370,6 +372,7 @@ def test_delete_explanation(db: None, mock_explainer: None, user: User) -> None:
             title="Convert",
             text="convert to english",
             explanation_type=ExplanationType.BREAKDOWN_EXPLANATION,
+            position=0,
         ),
     )
     mutation = f"""

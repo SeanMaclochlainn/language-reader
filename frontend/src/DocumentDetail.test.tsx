@@ -481,26 +481,6 @@ describe("DocumentDetail", () => {
     await waitFor(() => expect(explainSelectionWasRequested).toBe(true));
   });
 
-  test("underlines only sentences intersected by a hidden explanation", async () => {
-    renderDocumentDetail({
-      document: createGetDocumentData("One. Two. Three.", [
-        createExplanation({
-          startOffset: 2,
-          endOffset: 9,
-          isVisible: false,
-        }),
-      ]),
-    });
-
-    await screen.findByText("One.");
-
-    expect(
-      Array.from(document.querySelectorAll(".document-sentence"), (sentence) =>
-        sentence.classList.contains("has-explanations"),
-      ),
-    ).toEqual([true, true, false]);
-  });
-
   test("renders a visible sentence explanation inline", async () => {
     renderDocumentDetail({
       document: createGetDocumentData("One. Two.", [

@@ -78,22 +78,6 @@
   vertical-align: baseline;
 }
 
-.document-sentence.has-explanations:not(.has-expanded-explanations)::after {
-  content: "";
-  position: absolute;
-  left: 3px;
-  right: 3px;
-  bottom: 1px;
-  height: 2px;
-  border-radius: var(--radius-pill);
-  background-color: color-mix(
-    in srgb,
-    var(--color-primary) 65%,
-    var(--color-surface) 35%
-  );
-  pointer-events: none;
-}
-
 .document-sentence:hover {
   background-color: color-mix(
     in srgb,

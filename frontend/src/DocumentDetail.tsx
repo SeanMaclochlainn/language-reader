@@ -377,10 +377,6 @@ const DocumentDetail = (): JSX.Element => {
                     explanation.isVisible &&
                     rangesAreEqual(sentence, explanation),
                 );
-              const hasExplanations =
-                documentData.document.explanations.items.some((explanation) =>
-                  rangesOverlap(sentence, explanation),
-                );
               const isSelectedSentence =
                 selectedTarget && rangesAreEqual(sentence, selectedTarget);
               const previousSentenceEndOffset =
@@ -389,8 +385,6 @@ const DocumentDetail = (): JSX.Element => {
                 <>
                   <span
                     className={`document-sentence${
-                      hasExplanations ? " has-explanations" : ""
-                    }${
                       selectedTarget && rangesOverlap(sentence, selectedTarget)
                         ? " has-selected-text"
                         : ""
@@ -399,10 +393,6 @@ const DocumentDetail = (): JSX.Element => {
                       previewTarget.startOffset <= sentence.startOffset &&
                       previewTarget.endOffset >= sentence.endOffset
                         ? " is-previewed"
-                        : ""
-                    }${
-                      visibleSentenceExplanations.length > 0
-                        ? " has-expanded-explanations"
                         : ""
                     }`}
                     data-document-start-offset={sentence.startOffset}

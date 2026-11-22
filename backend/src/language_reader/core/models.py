@@ -68,12 +68,23 @@ class Prompt(models.Model):
     objects = PromptManager()
     uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
     title = models.CharField(max_length=100)
+    position = models.PositiveIntegerField()
     text = models.TextField()
     explanation_type = models.CharField(
         max_length=30,
         choices=ExplanationType.choices,
         default=ExplanationType.BREAKDOWN_EXPLANATION,
     )
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["position"],
+                name="unique_prompt_position",
+                deferrable=models.Deferrable.DEFERRED,
+            ),
+        ]
 
     def natural_key(self) -> Tuple[str, ...]:
         return (str(self.uuid),)

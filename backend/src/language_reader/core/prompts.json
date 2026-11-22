@@ -2,24 +2,28 @@
   {
     "uuid": "09344a25-9bc2-4c14-914b-4bc54cfca2b5",
     "title": "Translate",
+    "position": 2,
     "text": "Translate into natural English. Set note to null unless nuance matters.",
     "explanation_type": "plain_explanation"
   },
   {
     "uuid": "21281dcd-6625-4a5e-b034-04610675d484",
     "title": "Break down words",
+    "position": 3,
     "text": "Break down and explain each word for an English speaker beginning to learn Japanese.",
     "explanation_type": "breakdown_explanation"
   },
   {
     "uuid": "a72eb596-4e66-46f5-89fd-e61b543c3405",
     "title": "Add furigana",
+    "position": 1,
     "text": "Add furigana. Return only exact input substrings with kana readings. Do not include neighboring particles, punctuation, or unrelated kana.",
     "explanation_type": "furigana_annotations"
   },
   {
     "uuid": "5f8bc1d0-985d-4563-9714-64759f06778d",
     "title": "Add romaji",
+    "position": 0,
     "text": "Add romaji for all text. Return exact input substrings in order. Do not annotate punctuation or symbols.",
     "explanation_type": "romaji_annotations"
   }

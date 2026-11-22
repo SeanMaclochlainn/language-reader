@@ -18,6 +18,7 @@ def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: LR
     doc = Document.objects.create(title="Sample document", created_by=user)
     prompt = Prompt.objects.create(
         title="Sample",
+        position=0,
         text="Sample prompt",
         explanation_type=ExplanationType.BREAKDOWN_EXPLANATION,
     )
@@ -130,6 +131,7 @@ def test_documents_endpoint_returns_furigana_annotations_as_inline_segments(
         end_offset=10,
         prompt=Prompt.objects.create(
             title="Add furigana",
+            position=0,
             text="Add furigana",
             explanation_type=ExplanationType.FURIGANA_ANNOTATIONS,
         ),
@@ -223,6 +225,7 @@ def test_documents_endpoint_returns_romaji_annotations(db: None, user: LRUser) -
         end_offset=10,
         prompt=Prompt.objects.create(
             title="Add romaji",
+            position=0,
             text="Add romaji",
             explanation_type=ExplanationType.ROMAJI_ANNOTATIONS,
         ),
@@ -310,6 +313,7 @@ def test_documents_endpoint_returns_plain_explanations(db: None, user: LRUser) -
         end_offset=5,
         prompt=Prompt.objects.create(
             title="Translate",
+            position=0,
             text="Translate into natural English. Set note to null unless nuance matters.",
             explanation_type=ExplanationType.PLAIN_EXPLANATION,
         ),
@@ -443,6 +447,7 @@ def test_document_endpoint_returns_generating_explanation_without_content(
     )
     prompt = Prompt.objects.create(
         title="Break down words",
+        position=0,
         text="Explain this",
         explanation_type=ExplanationType.BREAKDOWN_EXPLANATION,
     )

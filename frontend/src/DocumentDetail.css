@@ -1,7 +1,11 @@
 .document-detail-shell {
+  --explanation-panel-width: min(440px, 35vw);
+
   min-height: 100vh;
   padding: var(--space-5);
-  padding-right: calc(440px + var(--space-5) + var(--space-5));
+  padding-right: calc(
+    var(--explanation-panel-width) + var(--space-5) + var(--space-5)
+  );
   box-sizing: border-box;
 }
 
@@ -233,7 +237,7 @@
   z-index: 20;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  width: min(440px, calc(100vw - 24px));
+  width: var(--explanation-panel-width);
   gap: var(--space-3);
   overflow: hidden;
   padding: var(--space-3);

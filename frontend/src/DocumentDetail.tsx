@@ -17,6 +17,8 @@ import { AnnotatedText, ExplanationContent } from "./ExplanationContent";
 import "./styles/navigation.css";
 import "./DocumentDetail.css";
 
+export const TRANSLATE_PROMPT_ID = "09344a25-9bc2-4c14-914b-4bc54cfca2b5";
+
 type ExplanationTarget = {
   startOffset: number;
   endOffset: number;
@@ -156,7 +158,7 @@ const DocumentDetail = (): JSX.Element => {
   if (!documentData || !promptsData) return <p>Loading…</p>;
   const contentCodePoints = Array.from(documentData.document.content);
   const sentences = getSentences(documentData.document.content);
-  const promptId = selectedPromptId || promptsData.prompts.items[0].id;
+  const promptId = selectedPromptId || TRANSLATE_PROMPT_ID;
   const selectedPrompt = promptsData.prompts.items.find(
     (prompt) => prompt.id === promptId,
   )!;

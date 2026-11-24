@@ -3,7 +3,7 @@ import type { MockLink } from "@apollo/client/testing";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import DocumentDetail from "./DocumentDetail";
+import DocumentDetail, { TRANSLATE_PROMPT_ID } from "./DocumentDetail";
 import {
   ExplanationStatus,
   ExplanationType,
@@ -24,11 +24,10 @@ type ExplanationContent = NonNullable<Explanation["content"]>;
 type Prompt = GetPromptsQuery["prompts"]["items"][number];
 
 const documentId = "c2a14641-b5f8-4f74-ab30-278b3a206178";
-const defaultPromptId = "c4cdf8e9-bead-4cbc-97c9-acef6e29c771";
 
 const createPrompt = (overrides: Partial<Prompt> = {}): Prompt => ({
   __typename: "Prompt",
-  id: defaultPromptId,
+  id: TRANSLATE_PROMPT_ID,
   title: "Test Prompt",
   explanationType: ExplanationType.BreakdownExplanation,
   ...overrides,
@@ -209,6 +208,24 @@ describe("DocumentDetail", () => {
     expect(secondSentence).toHaveClass("is-selected");
   });
 
+  test('defaults to the "Translate" prompt', async () => {
+    renderDocumentDetail({
+      prompts: createGetPromptsData([
+        createPrompt({ id: "romaji-prompt", title: "Add romaji" }),
+        createPrompt({
+          id: TRANSLATE_PROMPT_ID,
+          title: "Translate",
+          explanationType: ExplanationType.PlainExplanation,
+        }),
+      ]),
+    });
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByText("Line 1"));
+
+    expect(getPromptToggle("Translate")).toBeInTheDocument();
+  });
+
   test("shows the explanation generated with the selected prompt", async () => {
     const initialDocument = createGetDocumentData("Line 1");
     const refetchedDocument = createGetDocumentData("Line 1", [
@@ -229,7 +246,7 @@ describe("DocumentDetail", () => {
     renderDocumentDetail({
       document: initialDocument,
       prompts: createGetPromptsData([
-        createPrompt({ id: "prompt-1", title: "Prompt One" }),
+        createPrompt({ id: TRANSLATE_PROMPT_ID, title: "Prompt One" }),
         createPrompt({
           id: "prompt-2",
           title: "Prompt Two",
@@ -270,7 +287,7 @@ describe("DocumentDetail", () => {
   test("closes the prompt menu when clicking away", async () => {
     renderDocumentDetail({
       prompts: createGetPromptsData([
-        createPrompt({ id: "prompt-1", title: "Prompt One" }),
+        createPrompt({ id: TRANSLATE_PROMPT_ID, title: "Prompt One" }),
         createPrompt({ id: "prompt-2", title: "Prompt Two" }),
       ]),
     });
@@ -304,7 +321,7 @@ describe("DocumentDetail", () => {
               documentId,
               startOffset: 2,
               endOffset: 6,
-              promptId: defaultPromptId,
+              promptId: TRANSLATE_PROMPT_ID,
             },
           },
           result: () => {
@@ -444,7 +461,7 @@ describe("DocumentDetail", () => {
               documentId,
               startOffset: 2,
               endOffset: 8,
-              promptId: defaultPromptId,
+              promptId: TRANSLATE_PROMPT_ID,
             },
           },
           result: () => {
@@ -774,7 +791,7 @@ describe("DocumentDetail", () => {
                 documentId,
                 startOffset: 0,
                 endOffset: 6,
-                promptId: defaultPromptId,
+                promptId: TRANSLATE_PROMPT_ID,
               });
               explainSelectionRequested = true;
               return true;
@@ -815,7 +832,7 @@ describe("DocumentDetail", () => {
                 documentId,
                 startOffset: 0,
                 endOffset: 6,
-                promptId: defaultPromptId,
+                promptId: TRANSLATE_PROMPT_ID,
               });
               firstExplanationRequested = true;
               return true;
@@ -831,7 +848,7 @@ describe("DocumentDetail", () => {
                 documentId,
                 startOffset: 7,
                 endOffset: 13,
-                promptId: defaultPromptId,
+                promptId: TRANSLATE_PROMPT_ID,
               });
               secondExplanationRequested = true;
               return true;

@@ -11,6 +11,8 @@ import DocumentDetail from "./DocumentDetail";
 import DocumentUploader from "./DocumentUploader";
 import { LandingPage } from "./LandingPage";
 import { LoginPage } from "./components/auth/LoginPage";
+import { StudyLoginPage } from "./components/auth/StudyLoginPage";
+import { studyLoginAction } from "./components/auth/studyLoginAction";
 import {
   ProviderCallback,
   ProviderCallbackPending,
@@ -21,9 +23,6 @@ import "./App.css";
 
 const redirectIfAuthenticated = async (): Promise<Response | null> =>
   (await hasAuthenticatedSession()) ? redirect("/documents") : null;
-
-const redirectIfUnauthenticated = async (): Promise<Response | null> =>
-  (await hasAuthenticatedSession()) ? null : redirect("/login");
 
 export const appRoutes = createRoutesFromElements(
   <Route
@@ -42,12 +41,22 @@ export const appRoutes = createRoutesFromElements(
     />
     <Route path="/login" element={<LoginPage />} />
     <Route
+      path="/study"
+      loader={redirectIfAuthenticated}
+      action={studyLoginAction}
+      element={<StudyLoginPage />}
+    />
+    <Route
       path="/auth/provider/callback"
       loader={providerCallbackLoader}
       hydrateFallbackElement={<ProviderCallbackPending />}
       element={<ProviderCallback />}
     />
-    <Route loader={redirectIfUnauthenticated}>
+    <Route
+      loader={async () =>
+        (await hasAuthenticatedSession()) ? null : redirect("/login")
+      }
+    >
       <Route
         path="/documents"
         element={

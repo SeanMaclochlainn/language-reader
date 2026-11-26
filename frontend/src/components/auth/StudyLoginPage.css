@@ -1,0 +1,22 @@
+.study-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.study-login-form input {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  margin-bottom: var(--space-2);
+}
+
+.study-login-form button {
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: white;
+  font: inherit;
+}

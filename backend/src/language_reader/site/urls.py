@@ -15,6 +15,8 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+from allauth.headless.account.views import LoginView
+from allauth.headless.constants import Client
 from django.contrib import admin
 from django.urls import include, path, re_path
 
@@ -22,6 +24,11 @@ from language_reader.site.views import favicon_view, spa_view
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path(
+        "api/_allauth/browser/v1/auth/login",
+        LoginView.as_api_view(client=Client.BROWSER),
+        name="study_login",
+    ),
     path("api/_allauth/", include("allauth.headless.urls")),
     path("api/accounts/", include("allauth.urls")),
     path("api/", include("language_reader.core.urls")),

@@ -1,6 +1,9 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
 
-from language_reader.core.models import Explanation
+from language_reader.core.models import Explanation, LRUser
+
+admin.site.register(LRUser, UserAdmin)
 
 
 @admin.register(Explanation)

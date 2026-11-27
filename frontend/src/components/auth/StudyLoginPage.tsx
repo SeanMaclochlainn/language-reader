@@ -11,13 +11,9 @@ export function StudyLoginPage(): JSX.Element {
   return (
     <div className="auth-page">
       <h2>Study sign-in</h2>
-      <p>
-        Use the study email and password you were provided, not your personal
-        email.
-      </p>
       {result?.error && <div className="auth-error">{result.error}</div>}
       <Form method="post" className="study-login-form">
-        <label htmlFor="study-email">Study email</label>
+        <label htmlFor="study-email">Email</label>
         <input
           id="study-email"
           name="email"

@@ -93,7 +93,7 @@ describe("App auth routing", () => {
     render(<RouterProvider router={router} />);
 
     await user.type(
-      await screen.findByLabelText("Study email"),
+      await screen.findByLabelText("Email"),
       "study-001@example.com",
     );
     expect(
@@ -102,9 +102,7 @@ describe("App auth routing", () => {
     await user.type(screen.getByLabelText("Password"), "wrong-password");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(
-      await screen.findByText(
-        "Check your study email and password and try again.",
-      ),
+      await screen.findByText("Check your email and password and try again."),
     ).toBeInTheDocument();
 
     mockGetSession.mockResolvedValue(makeAuthenticatedSessionResult());

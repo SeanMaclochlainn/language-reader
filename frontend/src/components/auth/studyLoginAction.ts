@@ -29,7 +29,7 @@ export async function studyLoginAction({
   }
 
   if (result.response.status === 400) {
-    return { error: "Check your study email and password and try again." };
+    return { error: "Check your email and password and try again." };
   }
 
   return { error: "Could not sign in. Please try again." };

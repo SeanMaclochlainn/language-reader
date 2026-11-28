@@ -3,7 +3,12 @@ from django.contrib.auth.admin import UserAdmin
 
 from language_reader.core.models import Explanation, LRUser
 
-admin.site.register(LRUser, UserAdmin)
+
+@admin.register(LRUser)
+class LRUserAdmin(UserAdmin):
+    list_display = ("id", *UserAdmin.list_display, "date_joined")  # type: ignore[misc]
+    readonly_fields = ("id",)
+    fieldsets = ((None, {"fields": ("id",)}), *UserAdmin.fieldsets)  # type: ignore[misc]
 
 
 @admin.register(Explanation)

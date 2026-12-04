@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from language_reader.core.models import Explanation, LRUser
+from language_reader.core.models import Document, Explanation, LRUser
 
 
 @admin.register(LRUser)
@@ -9,6 +9,12 @@ class LRUserAdmin(UserAdmin):
     list_display = ("id", *UserAdmin.list_display, "date_joined")  # type: ignore[misc]
     readonly_fields = ("id",)
     fieldsets = ((None, {"fields": ("id",)}), *UserAdmin.fieldsets)  # type: ignore[misc]
+
+
+@admin.register(Document)
+class DocumentAdmin(admin.ModelAdmin):
+    list_display = ("title", "created_by", "created_at")
+    readonly_fields = ("title", "created_by", "created_at", "uuid", "content")
 
 
 @admin.register(Explanation)

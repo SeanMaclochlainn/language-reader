@@ -26,7 +26,7 @@ describe("LogoutButton", () => {
   it("calls logout and redirects to login", async () => {
     render(<LogoutButton />);
 
-    fireEvent.click(screen.getByRole("button", { name: /logout/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Log out" }));
 
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith("/login");

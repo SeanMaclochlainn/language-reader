@@ -15,8 +15,8 @@ export function LogoutButton(): JSX.Element {
   };
 
   return (
-    <button onClick={handleLogout} className="logout-button">
-      Logout
+    <button onClick={handleLogout} className="nav-link logout-button">
+      Log out
     </button>
   );
 }

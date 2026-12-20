@@ -13,8 +13,14 @@ class LRUserAdmin(UserAdmin):
 
 @admin.register(Document)
 class DocumentAdmin(admin.ModelAdmin):
-    list_display = ("title", "created_by", "created_at")
+    ordering = ("-created_at",)
+    list_display = ("title", "created_by_email", "created_at")
+    list_select_related = ("created_by",)
     readonly_fields = ("title", "created_by", "created_at", "uuid", "content")
+
+    @admin.display(description="Created by")
+    def created_by_email(self, obj: Document) -> str:
+        return obj.created_by.email or obj.created_by.username
 
 
 @admin.register(Explanation)

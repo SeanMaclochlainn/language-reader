@@ -1,4 +1,9 @@
-* 1. Allow follow-up questions on an explanation
+* 1. Evaluate text labels versus icons for UI actions
+
+1. Review representative actions across the application, for example ~Ask~, to see where text labels make actions clearer and where they add clutter.
+2. Compare text-only, icon-only, and icon-with-text treatments for clarity, discoverability, and space.
+
+* 2. Allow follow-up questions on an explanation
 
 1. Attach one scoped conversation thread to each explanation so a reader can ask about a specific part of its result.
 2. Give each follow-up request the explanation target, prompt, generated result, and preceding messages in that thread, without implicitly adding surrounding document context.
@@ -6,48 +11,48 @@
 4. Delete the thread with its explanation and let individual follow-up failures remain local to their message.
 5. Start with a simple ~Ask a follow-up~ input on an expanded explanation; consider selecting and quoting a specific phrase from the result only after validating the basic interaction.
 
-* 2. Allow custom and ad hoc prompts (suggestion)
+* 3. Allow custom and ad hoc prompts (suggestion)
 
 Explore letting readers define their own reusable prompts and/or type a prompt ad hoc, rather than being limited to built-in prompts. Leave the interaction, scope, and implementation approach open for design.
 
-* 3. Add minimal product analytics
+* 4. Add minimal product analytics
 
 1. After structured operational logging is in place, emit /product event/ logs for ~signup_completed~, ~document_created~, ~document_opened~, ~explanation_requested~ with ~request_id~, ~explanation_completed~ with ~request_id~ and ~duration_ms~, and ~explanation_failed~ with ~request_id~ and ~duration_ms~.
 2. Include ~user_id~, ~document_id~, ~explanation_id~ when applicable, and ~model~, ~input_tokens~, and ~output_tokens~ for explanation generation.
 3. Export logs on a daily cadence and run a small script to generate a basic report that can answer activation, retention, explanation success rate, and latency.
 
-* 4. Expand or operationalize e2e happy-path coverage
+* 5. Expand or operationalize e2e happy-path coverage
 
 1. Ensure the existing e2e suite covers the full ~login -> upload -> explain~ happy path if that scenario is still missing.
 2. Decide later whether that flow should stay as normal test coverage only, run after deploys, or run on a regular cadence.
 
-* 5. Validate whether explanations ever get stuck in ~GENERATING~
+* 6. Validate whether explanations ever get stuck in ~GENERATING~
 
 1. Add enough logging or visibility to tell whether explanations remain in ~GENERATING~ past a reasonable threshold.
 2. If this occurs in real usage, decide whether to alert, auto-fail, or make them retryable.
 
-* 6. Enforce one explanation per target and prompt
+* 7. Enforce one explanation per target and prompt
 
 1. Treat ~(document, start_position, end_position, prompt)~ as a unique explanation target and prompt combination.
 2. Add a backend uniqueness constraint so duplicate explanation rows cannot accumulate for the same target and prompt.
 3. Change explanation creation and retry flows to reuse or update the existing row instead of always inserting a new one.
 4. Once that invariant is enforced, simplify the frontend to assume at most one failed, generating, or completed explanation per target and prompt.
 
-* 7. Decide what prompt content should be user-facing
+* 8. Decide what prompt content should be user-facing
 
 1. Decide whether the product should expose raw ~prompt.text~, only prompt titles, a derived preview, or a separate user-facing ~description~ field.
 2. If parts of ~prompt.text~ are internal-only, decide how to separate product-facing prompt copy from implementation-facing prompt instructions.
 
-* 8. Revisit prompt picker rendering after the prompt exposure decision
+* 9. Revisit prompt picker rendering after the prompt exposure decision
 
 1. Once the user-facing prompt model is decided, revisit the document prompt picker so users can understand how prompt choices differ before generation.
 2. Choose the UI shape only after that decision, for example a select with preview text, a show-details affordance, richer prompt cards, or an advanced-only control.
 
-* 9. Handle consecutive delimiters more gracefully
+* 10. Handle consecutive delimiters more gracefully
 
 1. Revisit the default text-span splitting for consecutive delimiters like ~Hello!!~ and ~Really?!~. Start from ~frontend/src/DocumentDetail.test.tsx~, ~renders generate buttons for text containing consecutive delimiters~, which uses the ~Hello!!\n\nWhat?~ fixture.
 
-* 10. Enable HSTS after HTTPS has been stable for a while
+* 11. Enable HSTS after HTTPS has been stable for a while
 
 1. Start with a short HSTS ~max-age~.
 2. Verify both ~www.languagebreakdown.com~ and ~languagebreakdown.com~ return the header over HTTPS.

@@ -109,7 +109,6 @@
 .sentence-with-visible-explanations .document-sentence {
   display: block;
   width: auto;
-  margin: 0;
 }
 
 .document-sentence.is-previewed {
@@ -226,7 +225,6 @@
     var(--color-surface) 72%,
     var(--color-primary) 28%
   );
-  color: var(--color-text);
 }
 
 .sentence-explanation-panel {

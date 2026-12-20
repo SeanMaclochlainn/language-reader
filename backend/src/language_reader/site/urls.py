@@ -18,7 +18,7 @@ Including another URLconf
 from allauth.headless.account.views import LoginView
 from allauth.headless.constants import Client
 from django.contrib import admin
-from django.http import HttpResponseNotFound
+from django.http import HttpResponse, HttpResponseNotFound
 from django.urls import include, path, re_path
 from django.views.generic import RedirectView
 
@@ -37,5 +37,9 @@ urlpatterns = [
     path("api/accounts/", include("allauth.urls")),
     path("api/", include("language_reader.core.urls")),
     path("favicon.svg", favicon_view, name="favicon"),
+    path(
+        "robots.txt",
+        lambda request: HttpResponse("User-agent: *\nDisallow:\n", content_type="text/plain"),
+    ),
     re_path(r"^.*$", spa_view, name="spa"),
 ]

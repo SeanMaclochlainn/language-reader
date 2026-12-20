@@ -120,12 +120,10 @@ REST_FRAMEWORK = {
 }
 
 parsed_frontend_origin = urlparse(os.environ.get("FRONTEND_ORIGIN", "http://localhost:3000"))
-if any(
-    (
-        parsed_frontend_origin.scheme not in {"http", "https"},
-        not parsed_frontend_origin.hostname,
-    )
-):
+if any((
+    parsed_frontend_origin.scheme not in {"http", "https"},
+    not parsed_frontend_origin.hostname,
+)):
     raise ImproperlyConfigured(
         "FRONTEND_ORIGIN must be a full origin such as "
         f"'http://localhost:3000' or 'https://www.languagebreakdown.com', got "
@@ -151,12 +149,10 @@ SOCIALACCOUNT_PROVIDERS = {
         "SCOPE": ["openid", "email", "profile"],
         "AUTH_PARAMS": {"prompt": "select_account"},
         "APPS": (
-            [
-                {
-                    "client_id": GOOGLE_OIDC_CLIENT_ID,
-                    "secret": GOOGLE_OIDC_CLIENT_SECRET,
-                }
-            ]
+            [{
+                "client_id": GOOGLE_OIDC_CLIENT_ID,
+                "secret": GOOGLE_OIDC_CLIENT_SECRET,
+            }]
             if GOOGLE_OIDC_CLIENT_ID and GOOGLE_OIDC_CLIENT_SECRET
             else []
         ),

@@ -135,20 +135,16 @@ def test_explain_selection(db: None, mock_explainer: None, user: User) -> None:
 
     assert [
         (explanation.content, explanation.is_visible) for explanation in Explanation.objects.all()
-    ] == [
-        (
-            {
-                "entries": [
-                    {
-                        "source_text": "こんにちは",
-                        "reading": "こんにちは",
-                        "explanation": "A common greeting.",
-                    }
-                ],
-            },
-            False,
-        )
-    ]
+    ] == [(
+        {
+            "entries": [{
+                "source_text": "こんにちは",
+                "reading": "こんにちは",
+                "explanation": "A common greeting.",
+            }],
+        },
+        False,
+    )]
 
 
 def test_explain_selection_failure_sets_status_to_failed(
@@ -211,13 +207,11 @@ def test_retry_explanation(db: None, mock_explainer: None, user: User) -> None:
     explanation.refresh_from_db()
     assert explanation.status == "completed"
     assert explanation.content == {
-        "entries": [
-            {
-                "source_text": "こんにちは",
-                "reading": "こんにちは",
-                "explanation": "A common greeting.",
-            }
-        ],
+        "entries": [{
+            "source_text": "こんにちは",
+            "reading": "こんにちは",
+            "explanation": "A common greeting.",
+        }],
     }
 
 
@@ -226,13 +220,11 @@ def test_set_explanation_visibility(db: None, user: User) -> None:
     explanation = Explanation.objects.create(
         document=Document.objects.create(content="こんにちは", created_by=user),
         content={
-            "entries": [
-                {
-                    "source_text": "こんにちは",
-                    "reading": "こんにちは",
-                    "explanation": "A common greeting.",
-                }
-            ],
+            "entries": [{
+                "source_text": "こんにちは",
+                "reading": "こんにちは",
+                "explanation": "A common greeting.",
+            }],
         },
         start_offset=0,
         end_offset=5,
@@ -358,13 +350,11 @@ def test_delete_explanation(db: None, mock_explainer: None, user: User) -> None:
     explanation = Explanation.objects.create(
         document=Document.objects.create(content="こんにちは、あめですね", created_by=user),
         content={
-            "entries": [
-                {
-                    "source_text": "こんにちは",
-                    "reading": "こんにちは",
-                    "explanation": "A common greeting.",
-                }
-            ],
+            "entries": [{
+                "source_text": "こんにちは",
+                "reading": "こんにちは",
+                "explanation": "A common greeting.",
+            }],
         },
         start_offset=0,
         end_offset=6,

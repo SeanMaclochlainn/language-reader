@@ -16,30 +16,26 @@ def test_graphql_view_masks_errors_in_production(
 
     response = client.post(
         "/api/graphql/",
-        data=json.dumps(
-            {
-                "query": (
-                    """
+        data=json.dumps({
+            "query": (
+                """
                 {
                   document(id: "not-a-uuid") {
                     id
                   }
                 }
                 """
-                )
-            }
-        ),
+            )
+        }),
         content_type="application/json",
     )
 
     assert response.status_code == 200
     assert response.json() == {
         "data": None,
-        "errors": [
-            {
-                "message": "Internal error",
-                "locations": [{"line": 3, "column": 19}],
-                "path": ["document"],
-            }
-        ],
+        "errors": [{
+            "message": "Internal error",
+            "locations": [{"line": 3, "column": 19}],
+            "path": ["document"],
+        }],
     }

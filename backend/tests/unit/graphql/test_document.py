@@ -25,13 +25,11 @@ def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: LR
     explanation = Explanation.objects.create(
         document=doc,
         content={
-            "entries": [
-                {
-                    "source_text": "こんにちは",
-                    "reading": "こんにちは",
-                    "explanation": "A greeting.",
-                }
-            ],
+            "entries": [{
+                "source_text": "こんにちは",
+                "reading": "こんにちは",
+                "explanation": "A greeting.",
+            }],
         },
         start_offset=0,
         end_offset=1,
@@ -74,39 +72,33 @@ def test_documents_endpoint_returns_signed_in_users_documents(db: None, user: LR
     }
     """
     assert (res := execute_graphql(query, user=user)).data
-    assert res.data["documents"]["items"] == [
-        {
-            "id": str(doc.uuid),
-            "title": "Sample document",
-            "content": "",
-            "explanations": {
-                "items": [
-                    {
-                        "id": str(explanation.uuid),
-                        "content": {
-                            "__typename": "BreakdownExplanationResult",
-                            "entries": [
-                                {
-                                    "sourceText": "こんにちは",
-                                    "reading": "こんにちは",
-                                    "explanation": "A greeting.",
-                                }
-                            ],
-                        },
-                        "startOffset": 0,
-                        "endOffset": 1,
-                        "status": "GENERATING",
-                        "isVisible": False,
-                        "prompt": {
-                            "id": str(prompt.uuid),
-                            "text": prompt.text,
-                            "explanationType": "BREAKDOWN_EXPLANATION",
-                        },
-                    }
-                ]
-            },
-        }
-    ]
+    assert res.data["documents"]["items"] == [{
+        "id": str(doc.uuid),
+        "title": "Sample document",
+        "content": "",
+        "explanations": {
+            "items": [{
+                "id": str(explanation.uuid),
+                "content": {
+                    "__typename": "BreakdownExplanationResult",
+                    "entries": [{
+                        "sourceText": "こんにちは",
+                        "reading": "こんにちは",
+                        "explanation": "A greeting.",
+                    }],
+                },
+                "startOffset": 0,
+                "endOffset": 1,
+                "status": "GENERATING",
+                "isVisible": False,
+                "prompt": {
+                    "id": str(prompt.uuid),
+                    "text": prompt.text,
+                    "explanationType": "BREAKDOWN_EXPLANATION",
+                },
+            }]
+        },
+    }]
 
 
 def test_documents_endpoint_returns_furigana_annotations_as_inline_segments(
@@ -161,46 +153,42 @@ def test_documents_endpoint_returns_furigana_annotations_as_inline_segments(
     }
     """
     assert (res := execute_graphql(query, user=user)).data
-    assert res.data["documents"]["items"] == [
-        {
-            "explanations": {
-                "items": [
-                    {
-                        "id": str(explanation.uuid),
-                        "content": {
-                            "__typename": "InlineAnnotationsResult",
-                            "segments": [
-                                {
-                                    "text": "犬",
-                                    "reading": "いぬ",
-                                },
-                                {
-                                    "text": "は、",
-                                    "reading": None,
-                                },
-                                {
-                                    "text": "町",
-                                    "reading": "まち",
-                                },
-                                {
-                                    "text": "へ",
-                                    "reading": None,
-                                },
-                                {
-                                    "text": "来",
-                                    "reading": "き",
-                                },
-                                {
-                                    "text": "ました。",
-                                    "reading": None,
-                                },
-                            ],
+    assert res.data["documents"]["items"] == [{
+        "explanations": {
+            "items": [{
+                "id": str(explanation.uuid),
+                "content": {
+                    "__typename": "InlineAnnotationsResult",
+                    "segments": [
+                        {
+                            "text": "犬",
+                            "reading": "いぬ",
                         },
-                    }
-                ]
-            }
+                        {
+                            "text": "は、",
+                            "reading": None,
+                        },
+                        {
+                            "text": "町",
+                            "reading": "まち",
+                        },
+                        {
+                            "text": "へ",
+                            "reading": None,
+                        },
+                        {
+                            "text": "来",
+                            "reading": "き",
+                        },
+                        {
+                            "text": "ました。",
+                            "reading": None,
+                        },
+                    ],
+                },
+            }]
         }
-    ]
+    }]
 
 
 def test_documents_endpoint_returns_romaji_annotations(db: None, user: LRUser) -> None:
@@ -255,50 +243,46 @@ def test_documents_endpoint_returns_romaji_annotations(db: None, user: LRUser) -
     }
     """
     assert (res := execute_graphql(query, user=user)).data
-    assert res.data["documents"]["items"] == [
-        {
-            "explanations": {
-                "items": [
-                    {
-                        "id": str(explanation.uuid),
-                        "content": {
-                            "__typename": "InlineAnnotationsResult",
-                            "segments": [
-                                {
-                                    "text": "犬",
-                                    "reading": "inu",
-                                },
-                                {
-                                    "text": "は",
-                                    "reading": "wa",
-                                },
-                                {
-                                    "text": "、",
-                                    "reading": None,
-                                },
-                                {
-                                    "text": "町",
-                                    "reading": "machi",
-                                },
-                                {
-                                    "text": "へ",
-                                    "reading": "e",
-                                },
-                                {
-                                    "text": "来ました",
-                                    "reading": "kimashita",
-                                },
-                                {
-                                    "text": "。",
-                                    "reading": None,
-                                },
-                            ],
+    assert res.data["documents"]["items"] == [{
+        "explanations": {
+            "items": [{
+                "id": str(explanation.uuid),
+                "content": {
+                    "__typename": "InlineAnnotationsResult",
+                    "segments": [
+                        {
+                            "text": "犬",
+                            "reading": "inu",
                         },
-                    }
-                ]
-            }
+                        {
+                            "text": "は",
+                            "reading": "wa",
+                        },
+                        {
+                            "text": "、",
+                            "reading": None,
+                        },
+                        {
+                            "text": "町",
+                            "reading": "machi",
+                        },
+                        {
+                            "text": "へ",
+                            "reading": "e",
+                        },
+                        {
+                            "text": "来ました",
+                            "reading": "kimashita",
+                        },
+                        {
+                            "text": "。",
+                            "reading": None,
+                        },
+                    ],
+                },
+            }]
         }
-    ]
+    }]
 
 
 def test_documents_endpoint_returns_plain_explanations(db: None, user: LRUser) -> None:
@@ -341,22 +325,18 @@ def test_documents_endpoint_returns_plain_explanations(db: None, user: LRUser) -
     }
     """
     assert (res := execute_graphql(query, user=user)).data
-    assert res.data["documents"]["items"] == [
-        {
-            "explanations": {
-                "items": [
-                    {
-                        "id": str(explanation.uuid),
-                        "content": {
-                            "__typename": "PlainExplanationResult",
-                            "translation": "How are you?",
-                            "note": None,
-                        },
-                    }
-                ]
-            }
+    assert res.data["documents"]["items"] == [{
+        "explanations": {
+            "items": [{
+                "id": str(explanation.uuid),
+                "content": {
+                    "__typename": "PlainExplanationResult",
+                    "translation": "How are you?",
+                    "note": None,
+                },
+            }]
         }
-    ]
+    }]
 
 
 def test_documents_endpoint_excludes_documents_created_by_other_users(
@@ -480,13 +460,11 @@ def test_document_endpoint_returns_generating_explanation_without_content(
     assert res.data == {
         "document": {
             "explanations": {
-                "items": [
-                    {
-                        "id": str(explanation.uuid),
-                        "content": None,
-                        "status": "GENERATING",
-                    }
-                ]
+                "items": [{
+                    "id": str(explanation.uuid),
+                    "content": None,
+                    "status": "GENERATING",
+                }]
             }
         }
     }

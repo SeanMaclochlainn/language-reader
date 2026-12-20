@@ -10,6 +10,7 @@ test("renders breakdown explanation content", () => {
         __typename: "BreakdownExplanationResult",
         entries: [
           {
+            __typename: "BreakdownExplanationEntry",
             sourceText: "猫",
             reading: "ねこ",
             explanation: "cat",
@@ -42,18 +43,22 @@ test("renders inline annotations as ruby text", () => {
         __typename: "InlineAnnotationsResult",
         segments: [
           {
+            __typename: "AnnotatedSegment",
             text: "昨日",
             reading: "きのう",
           },
           {
+            __typename: "AnnotatedSegment",
             text: "は",
             reading: null,
           },
           {
+            __typename: "AnnotatedSegment",
             text: "雨",
             reading: "あめ",
           },
           {
+            __typename: "AnnotatedSegment",
             text: "でした。",
             reading: null,
           },

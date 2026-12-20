@@ -3,6 +3,8 @@ from typing import Any, Dict
 import structlog
 from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
+from django.db import transaction
+from django.db.models import Prefetch
 from django.http import HttpResponse, HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import render
 from drf_spectacular.utils import extend_schema
@@ -10,6 +12,7 @@ from graphql import (
     GraphQLArgument,
     GraphQLBoolean,
     GraphQLEnumType,
+    GraphQLError,
     GraphQLField,
     GraphQLID,
     GraphQLInt,
@@ -26,6 +29,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
+from language_reader.core.explainer import answer_preview, sanitize_answer_html
 from language_reader.core.explanation_schemas import (
     SCHEMA_BY_EXPLANATION_TYPE,
     BreakdownExplanation,
@@ -39,8 +43,11 @@ from language_reader.core.models import (
     ExplanationStatus,
     ExplanationType,
     Prompt,
+    QuestionThread,
+    QuestionTurn,
+    QuestionTurnStatus,
 )
-from language_reader.core.tasks import populate_explanation
+from language_reader.core.tasks import populate_explanation, populate_question_turn
 
 logger = structlog.get_logger(__name__)
 variables_logger = structlog.get_logger(__name__ + ".variables")
@@ -101,6 +108,7 @@ def serialize_document(doc: Document) -> Dict[str, Any]:
         "id": str(doc.uuid),
         "title": doc.title,
         "content": doc.content,
+        "question_threads": doc.questionthread_set.all(),
         "explanations": {
             "items": [
                 serialize_explanation(explanation) for explanation in doc.explanation_set.all()
@@ -109,50 +117,44 @@ def serialize_document(doc: Document) -> Dict[str, Any]:
     }
 
 
-GraphQLExplanationStatus = GraphQLEnumType(
-    "ExplanationStatus",
-    {name: value for name, value in ExplanationStatus.__members__.items()},
-)
-
-GraphQLExplanationType = GraphQLEnumType(
-    "ExplanationType",
-    {name: value for name, value in ExplanationType.__members__.items()},
-)
-
 GraphQLPrompt = GraphQLObjectType(
     "Prompt",
     fields={
         "id": GraphQLField(GraphQLNonNull(GraphQLID)),
         "title": GraphQLField(GraphQLNonNull(GraphQLString)),
         "text": GraphQLField(GraphQLNonNull(GraphQLString)),
-        "explanationType": GraphQLField(GraphQLNonNull(GraphQLExplanationType)),
-    },
-)
-
-GraphQLAnnotatedSegment = GraphQLObjectType(
-    "AnnotatedSegment",
-    fields={
-        "text": GraphQLField(GraphQLNonNull(GraphQLString)),
-        "reading": GraphQLField(GraphQLString),
-    },
-)
-
-GraphQLBreakdownExplanationEntry = GraphQLObjectType(
-    "BreakdownExplanationEntry",
-    fields={
-        "sourceText": GraphQLField(
-            GraphQLNonNull(GraphQLString),
-            resolve=lambda entry, info: entry.source_text,
+        "explanationType": GraphQLField(
+            GraphQLNonNull(
+                GraphQLEnumType(
+                    "ExplanationType",
+                    {name: value for name, value in ExplanationType.__members__.items()},
+                )
+            )
         ),
-        "reading": GraphQLField(GraphQLString),
-        "explanation": GraphQLField(GraphQLNonNull(GraphQLString)),
     },
 )
+
 GraphQLBreakdownExplanationResult = GraphQLObjectType(
     "BreakdownExplanationResult",
     fields={
         "entries": GraphQLField(
-            GraphQLNonNull(GraphQLList(GraphQLNonNull(GraphQLBreakdownExplanationEntry)))
+            GraphQLNonNull(
+                GraphQLList(
+                    GraphQLNonNull(
+                        GraphQLObjectType(
+                            "BreakdownExplanationEntry",
+                            fields={
+                                "sourceText": GraphQLField(
+                                    GraphQLNonNull(GraphQLString),
+                                    resolve=lambda entry, info: entry.source_text,
+                                ),
+                                "reading": GraphQLField(GraphQLString),
+                                "explanation": GraphQLField(GraphQLNonNull(GraphQLString)),
+                            },
+                        )
+                    )
+                )
+            )
         ),
     },
 )
@@ -161,7 +163,19 @@ GraphQLInlineAnnotationsResult = GraphQLObjectType(
     "InlineAnnotationsResult",
     fields={
         "segments": GraphQLField(
-            GraphQLNonNull(GraphQLList(GraphQLNonNull(GraphQLAnnotatedSegment)))
+            GraphQLNonNull(
+                GraphQLList(
+                    GraphQLNonNull(
+                        GraphQLObjectType(
+                            "AnnotatedSegment",
+                            fields={
+                                "text": GraphQLField(GraphQLNonNull(GraphQLString)),
+                                "reading": GraphQLField(GraphQLString),
+                            },
+                        )
+                    )
+                )
+            )
         ),
     },
 )
@@ -201,10 +215,34 @@ GraphQLExplanation = GraphQLObjectType(
         "startOffset": GraphQLField(GraphQLNonNull(GraphQLInt)),
         "endOffset": GraphQLField(GraphQLNonNull(GraphQLInt)),
         "prompt": GraphQLField(GraphQLNonNull(GraphQLPrompt)),
-        "status": GraphQLField(GraphQLNonNull(GraphQLExplanationStatus)),
+        "status": GraphQLField(
+            GraphQLNonNull(
+                GraphQLEnumType(
+                    "ExplanationStatus",
+                    {name: value for name, value in ExplanationStatus.__members__.items()},
+                )
+            )
+        ),
         "isVisible": GraphQLField(GraphQLNonNull(GraphQLBoolean)),
     },
 )
+
+GraphQLQuestionTurnStatus = GraphQLEnumType(
+    "QuestionTurnStatus",
+    {
+        status.name: status
+        for status in (
+            QuestionTurnStatus.GENERATING,
+            QuestionTurnStatus.COMPLETED,
+            QuestionTurnStatus.FAILED,
+        )
+    },
+)
+
+
+def _normalize_question_turn_status(status: str) -> str:
+    return QuestionTurnStatus.FAILED if status == QuestionTurnStatus.UNUSABLE_ANSWER else status
+
 
 GraphQLDocument = GraphQLObjectType(
     "Document",
@@ -212,6 +250,50 @@ GraphQLDocument = GraphQLObjectType(
         "id": GraphQLField(GraphQLNonNull(GraphQLID)),
         "title": GraphQLField(GraphQLNonNull(GraphQLString)),
         "content": GraphQLField(GraphQLNonNull(GraphQLString)),
+        "questionThreads": GraphQLField(
+            GraphQLNonNull(
+                GraphQLList(
+                    GraphQLNonNull(
+                        GraphQLObjectType(
+                            "QuestionThreadSummary",
+                            fields={
+                                "id": GraphQLField(
+                                    GraphQLNonNull(GraphQLID),
+                                    resolve=lambda thread, info: str(thread.uuid),
+                                ),
+                                "startOffset": GraphQLField(
+                                    GraphQLNonNull(GraphQLInt),
+                                    resolve=lambda thread, info: thread.start_offset,
+                                ),
+                                "endOffset": GraphQLField(
+                                    GraphQLNonNull(GraphQLInt),
+                                    resolve=lambda thread, info: thread.end_offset,
+                                ),
+                                "firstQuestion": GraphQLField(
+                                    GraphQLNonNull(GraphQLString),
+                                    resolve=lambda thread, info: thread.first_turns[0].question,
+                                ),
+                                "firstAnswerPreview": GraphQLField(
+                                    GraphQLString,
+                                    resolve=lambda thread, info: (
+                                        answer_preview(answer)
+                                        if (answer := thread.first_turns[0].answer) is not None
+                                        else None
+                                    ),
+                                ),
+                            },
+                        )
+                    )
+                )
+            ),
+            resolve=lambda document, info: document["question_threads"].prefetch_related(
+                Prefetch(
+                    "questionturn_set",
+                    queryset=QuestionTurn.objects.all()[:1],
+                    to_attr="first_turns",
+                )
+            ),
+        ),
         "explanations": GraphQLField(
             GraphQLNonNull(
                 GraphQLObjectType(
@@ -267,10 +349,131 @@ def resolve_set_explanation_visibility(
     return serialize_explanation(explanation)
 
 
+def _clean_question_text(question: str) -> str:
+    question = question.strip()
+    if not 1 <= len(question) <= 1000:
+        raise GraphQLError("Enter a question of 1 to 1000 characters.")
+    return question
+
+
+def _queue_turn(turn: QuestionTurn) -> None:
+    transaction.on_commit(lambda: populate_question_turn.delay(turn.uuid))
+
+
+@transaction.atomic
+def _start_thread(
+    root: Any,
+    info: GraphQLResolveInfo,
+    documentId: str,
+    startOffset: int,
+    endOffset: int,
+    question: str,
+) -> str:
+    document = Document.objects.for_user(info.context["user"]).get(uuid=documentId)
+    if not 0 <= startOffset < endOffset <= len(document.content):
+        raise GraphQLError("Select a non-empty range inside the document.")
+    question = _clean_question_text(question)
+    thread = QuestionThread.objects.create(
+        document=document, start_offset=startOffset, end_offset=endOffset
+    )
+    _queue_turn(thread.questionturn_set.create(question=question, position=1))
+    return str(thread.uuid)
+
+
+def _lock_idle_thread(info: GraphQLResolveInfo, id: str) -> QuestionThread:
+    thread = QuestionThread.objects.select_for_update().get(
+        uuid=id, document__created_by=info.context["user"]
+    )
+    if thread.questionturn_set.filter(status=QuestionTurnStatus.GENERATING).exists():
+        raise GraphQLError("An answer is already generating in this thread.")
+    return thread
+
+
+@transaction.atomic
+def _append_question_turn(root: Any, info: GraphQLResolveInfo, id: str, question: str) -> bool:
+    thread = _lock_idle_thread(info, id)
+    _queue_turn(
+        thread.questionturn_set.create(
+            question=_clean_question_text(question),
+            position=(
+                thread.questionturn_set.values_list("position", flat=True).latest("position") + 1
+            ),
+        )
+    )
+    return True
+
+
+@transaction.atomic
+def _retry_question_turn(root: Any, info: GraphQLResolveInfo, id: str, turnId: str) -> bool:
+    thread = _lock_idle_thread(info, id)
+    turn = thread.questionturn_set.get(
+        uuid=turnId, status__in=[QuestionTurnStatus.FAILED, QuestionTurnStatus.UNUSABLE_ANSWER]
+    )
+    turn.status = QuestionTurnStatus.GENERATING
+    turn.save()
+    _queue_turn(turn)
+    return True
+
+
 def generate_schema() -> GraphQLSchema:
     query = GraphQLObjectType(
         "Query",
         fields={
+            "questionThread": GraphQLField(
+                GraphQLObjectType(
+                    "QuestionThread",
+                    fields={
+                        "id": GraphQLField(
+                            GraphQLNonNull(GraphQLID), resolve=lambda thread, info: str(thread.uuid)
+                        ),
+                        "selectedText": GraphQLField(
+                            GraphQLNonNull(GraphQLString),
+                            resolve=lambda thread, info: thread.document.content[
+                                thread.start_offset : thread.end_offset
+                            ],
+                        ),
+                        "turns": GraphQLField(
+                            GraphQLNonNull(
+                                GraphQLList(
+                                    GraphQLNonNull(
+                                        GraphQLObjectType(
+                                            "QuestionTurn",
+                                            fields={
+                                                "id": GraphQLField(
+                                                    GraphQLNonNull(GraphQLID),
+                                                    resolve=lambda turn, info: str(turn.uuid),
+                                                ),
+                                                "question": GraphQLField(
+                                                    GraphQLNonNull(GraphQLString)
+                                                ),
+                                                "answerHtml": GraphQLField(
+                                                    GraphQLString,
+                                                    resolve=lambda turn, info: (
+                                                        sanitize_answer_html(turn.answer)
+                                                        if turn.answer
+                                                        else None
+                                                    ),
+                                                ),
+                                                "status": GraphQLField(
+                                                    GraphQLNonNull(GraphQLQuestionTurnStatus),
+                                                    resolve=lambda turn, info: (
+                                                        _normalize_question_turn_status(turn.status)
+                                                    ),
+                                                ),
+                                            },
+                                        )
+                                    )
+                                )
+                            ),
+                            resolve=lambda thread, info: thread.questionturn_set.all(),
+                        ),
+                    },
+                ),
+                args={"id": GraphQLArgument(GraphQLNonNull(GraphQLID))},
+                resolve=lambda root, info, id: QuestionThread.objects.get(
+                    uuid=id, document__created_by=info.context["user"]
+                ),
+            ),
             "document": GraphQLField(
                 GraphQLNonNull(GraphQLDocument),
                 args={
@@ -320,6 +523,41 @@ def generate_schema() -> GraphQLSchema:
     mutation = GraphQLObjectType(
         "Mutation",
         fields={
+            "startQuestionThread": GraphQLField(
+                GraphQLNonNull(GraphQLID),
+                args={
+                    "documentId": GraphQLArgument(GraphQLNonNull(GraphQLID)),
+                    "startOffset": GraphQLArgument(GraphQLNonNull(GraphQLInt)),
+                    "endOffset": GraphQLArgument(GraphQLNonNull(GraphQLInt)),
+                    "question": GraphQLArgument(GraphQLNonNull(GraphQLString)),
+                },
+                resolve=_start_thread,
+            ),
+            "appendQuestionTurn": GraphQLField(
+                GraphQLNonNull(GraphQLBoolean),
+                args={
+                    "id": GraphQLArgument(GraphQLNonNull(GraphQLID)),
+                    "question": GraphQLArgument(GraphQLNonNull(GraphQLString)),
+                },
+                resolve=_append_question_turn,
+            ),
+            "retryQuestionTurn": GraphQLField(
+                GraphQLNonNull(GraphQLBoolean),
+                args={
+                    "id": GraphQLArgument(GraphQLNonNull(GraphQLID)),
+                    "turnId": GraphQLArgument(GraphQLNonNull(GraphQLID)),
+                },
+                resolve=_retry_question_turn,
+            ),
+            "deleteQuestionThread": GraphQLField(
+                GraphQLNonNull(GraphQLBoolean),
+                args={"id": GraphQLArgument(GraphQLNonNull(GraphQLID))},
+                resolve=lambda root, info, id: bool(
+                    QuestionThread.objects.filter(
+                        uuid=id, document__created_by=info.context["user"]
+                    ).delete()[0]
+                ),
+            ),
             "createDocument": GraphQLField(
                 GraphQLNonNull(GraphQLDocument),
                 args={

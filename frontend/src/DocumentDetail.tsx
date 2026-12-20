@@ -1,19 +1,26 @@
 import { useParams, Link } from "react-router-dom";
 import { Fragment, useRef, useState, type JSX } from "react";
-import { FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft, FaArrowUp } from "react-icons/fa";
 import { MdAutoAwesome } from "react-icons/md";
-import { useQuery, useMutation } from "@apollo/client/react";
+import { skipToken, useQuery, useMutation } from "@apollo/client/react";
 import {
+  AppendQuestionTurnDocument,
+  DeleteQuestionThreadDocument,
   GetDocumentDocument,
+  GetQuestionThreadDocument,
+  RetryQuestionTurnDocument,
+  StartQuestionThreadDocument,
   GetPromptsDocument,
   ExplainSelectionDocument,
   DeleteExplanationDocument,
   RetryExplanationDocument,
   SetExplanationVisibilityDocument,
   ExplanationStatus,
+  QuestionTurnStatus,
   type GetDocumentQuery,
 } from "./generated/graphql";
 import { AnnotatedText, ExplanationContent } from "./ExplanationContent";
+import "./QuestionDrawerContent.css";
 import "./styles/navigation.css";
 import "./DocumentDetail.css";
 
@@ -148,9 +155,12 @@ const DocumentDetail = (): JSX.Element => {
   const [pendingGenerationKeys, setPendingGenerationKeys] = useState<
     Set<string>
   >(() => new Set());
-  const [drawerExplanationId, setDrawerExplanationId] = useState<string | null>(
-    null,
-  );
+  const [drawer, setDrawer] = useState<
+    | { view: "new" }
+    | { view: "thread"; id: string }
+    | { view: "explanation"; id: string }
+    | null
+  >(null);
   const readingSurfaceRef = useRef<HTMLDivElement>(null);
 
   if (documentError) return <p>Error loading document. Please try again</p>;
@@ -162,9 +172,12 @@ const DocumentDetail = (): JSX.Element => {
   const selectedPrompt = promptsData.prompts.items.find(
     (prompt) => prompt.id === promptId,
   )!;
-  const drawerExplanation = documentData.document.explanations.items.find(
-    (explanation) => explanation.id === drawerExplanationId,
-  );
+  const closeDrawer = (): void => setDrawer(null);
+  const matchingThreads = selectedTarget
+    ? documentData.document.questionThreads.filter((thread) =>
+        rangesOverlap(thread, selectedTarget),
+      )
+    : [];
   const exactMatchingExplanations = selectedTarget
     ? documentData.document.explanations.items.filter((explanation) =>
         rangesAreEqual(explanation, selectedTarget),
@@ -250,6 +263,60 @@ const DocumentDetail = (): JSX.Element => {
       }),
     );
   };
+  let drawerView: { title: string; content: JSX.Element } | undefined;
+  if (drawer?.view === "explanation") {
+    const explanation = documentData.document.explanations.items.find(
+      (explanation) => explanation.id === drawer.id,
+    );
+    if (!explanation?.content) {
+      throw new Error(
+        "Explanation drawer requires an explanation with content",
+      );
+    }
+    drawerView = {
+      title: explanation.prompt.title,
+      content: <ExplanationContent content={explanation.content} />,
+    };
+  } else if (drawer) {
+    let drawerDetails;
+    if (drawer.view === "thread") {
+      drawerDetails = drawer;
+    } else {
+      if (!selectedTarget) {
+        throw new Error("New question drawer requires a selected target");
+      }
+      drawerDetails = { ...drawer, ...selectedTarget };
+    }
+    drawerView = {
+      title:
+        drawerDetails.view === "new"
+          ? "Ask a question"
+          : "Questions about this text",
+      content: (
+        <QuestionDrawerContent
+          key={drawerDetails.view === "thread" ? drawerDetails.id : "new"}
+          documentId={id}
+          drawer={drawerDetails}
+          selectedText={
+            drawerDetails.view === "new"
+              ? contentCodePoints
+                  .slice(drawerDetails.startOffset, drawerDetails.endOffset)
+                  .join("")
+              : undefined
+          }
+          onThreadCreated={(threadId) =>
+            setDrawer((current) =>
+              current === drawer ? { view: "thread", id: threadId } : current,
+            )
+          }
+          close={() =>
+            setDrawer((current) => (current === drawer ? null : current))
+          }
+        />
+      ),
+    };
+  }
+
   return (
     <div
       className="document-detail-shell"
@@ -492,6 +559,16 @@ const DocumentDetail = (): JSX.Element => {
                 <span>▾</span>
               </button>
             </span>
+            <button
+              type="button"
+              className="reader-action-button"
+              onClick={() => {
+                setIsPromptMenuOpen(false);
+                setDrawer({ view: "new" });
+              }}
+            >
+              Ask
+            </button>
             {isPromptMenuOpen && (
               <span className="sentence-prompt-menu">
                 {promptsData.prompts.items.map((prompt) => (
@@ -512,7 +589,7 @@ const DocumentDetail = (): JSX.Element => {
               </span>
             )}
           </div>
-          {matchingExplanations.length > 0 && (
+          {(matchingExplanations.length > 0 || matchingThreads.length > 0) && (
             <>
               <div className="sentence-explanation-panel-content">
                 {matchingExplanations.map((explanation) => {
@@ -622,10 +699,13 @@ const DocumentDetail = (): JSX.Element => {
                         {isLong && (
                           <button
                             type="button"
-                            className="explanation-toggle-button"
+                            className="reader-action-button"
                             onClick={(event) => {
                               event.stopPropagation();
-                              setDrawerExplanationId(explanation.id);
+                              setDrawer({
+                                view: "explanation",
+                                id: explanation.id,
+                              });
                             }}
                           >
                             Read more
@@ -647,7 +727,7 @@ const DocumentDetail = (): JSX.Element => {
                         )}
                         <button
                           type="button"
-                          className="explanation-toggle-button explanation-delete-button"
+                          className="reader-action-button explanation-delete-button"
                           onClick={(event) => {
                             event.stopPropagation();
                             void deleteExplanation({
@@ -667,10 +747,25 @@ const DocumentDetail = (): JSX.Element => {
                     </article>
                   );
                 })}
+                {matchingThreads.map((thread) => (
+                  <button
+                    key={thread.id}
+                    type="button"
+                    className="sentence-explanation-card question-thread-entry"
+                    onClick={() => setDrawer({ view: "thread", id: thread.id })}
+                  >
+                    <span>{thread.firstQuestion}</span>
+                    {thread.firstAnswerPreview && (
+                      <span className="question-thread-preview">
+                        {thread.firstAnswerPreview}
+                      </span>
+                    )}
+                  </button>
+                ))}
               </div>
               <button
                 type="button"
-                className="explanation-toggle-button sentence-explanation-panel-close"
+                className="reader-action-button sentence-explanation-panel-close"
                 onClick={clearSelection}
               >
                 Close
@@ -679,12 +774,12 @@ const DocumentDetail = (): JSX.Element => {
           )}
         </div>
       )}
-      {drawerExplanation?.content && (
+      {drawerView && (
         <div
           className="explanation-drawer-overlay"
           onClick={(event) => {
             event.stopPropagation();
-            setDrawerExplanationId(null);
+            closeDrawer();
           }}
         >
           <aside
@@ -693,18 +788,18 @@ const DocumentDetail = (): JSX.Element => {
           >
             <header className="explanation-drawer-header">
               <div className="explanation-drawer-title-block">
-                <h2>{drawerExplanation.prompt.title}</h2>
+                <h2>{drawerView.title}</h2>
               </div>
               <button
                 type="button"
-                className="explanation-toggle-button"
-                onClick={() => setDrawerExplanationId(null)}
+                className="reader-action-button"
+                onClick={closeDrawer}
               >
                 Close
               </button>
             </header>
             <div className="explanation-drawer-content">
-              <ExplanationContent content={drawerExplanation.content} />
+              {drawerView.content}
             </div>
           </aside>
         </div>
@@ -712,5 +807,181 @@ const DocumentDetail = (): JSX.Element => {
     </div>
   );
 };
+
+function QuestionDrawerContent({
+  documentId,
+  drawer,
+  selectedText,
+  onThreadCreated,
+  close,
+}: {
+  documentId: string;
+  drawer:
+    | { view: "new"; startOffset: number; endOffset: number }
+    | { view: "thread"; id: string };
+  selectedText: string | undefined;
+  onThreadCreated: (id: string) => void;
+  close: () => void;
+}): JSX.Element {
+  const { data, error } = useQuery(
+    GetQuestionThreadDocument,
+    drawer.view === "thread"
+      ? { variables: { id: drawer.id }, pollInterval: 2000 }
+      : skipToken,
+  );
+  const documentQuery = {
+    query: GetDocumentDocument,
+    variables: { id: documentId },
+  };
+  const [start, startResult] = useMutation(StartQuestionThreadDocument, {
+    refetchQueries: [documentQuery],
+  });
+  const [append, appendResult] = useMutation(AppendQuestionTurnDocument, {
+    refetchQueries: [GetQuestionThreadDocument],
+    awaitRefetchQueries: true,
+  });
+  const [retry, retryResult] = useMutation(RetryQuestionTurnDocument, {
+    refetchQueries: [GetQuestionThreadDocument],
+    awaitRefetchQueries: true,
+  });
+  const [remove, removeResult] = useMutation(DeleteQuestionThreadDocument, {
+    refetchQueries: [documentQuery],
+    awaitRefetchQueries: true,
+  });
+  const [question, setQuestion] = useState("");
+  const [actionError, setActionError] = useState<string>();
+  const thread = drawer.view === "thread" ? data?.questionThread : undefined;
+  const isBusy = [startResult, appendResult, retryResult, removeResult].some(
+    (result) => result.loading,
+  );
+  const isGenerating = thread?.turns.some(
+    (turn) => turn.status === QuestionTurnStatus.Generating,
+  );
+  const canSubmit = !isBusy && !isGenerating && question.trim().length > 0;
+
+  if (drawer.view === "thread" && !thread) {
+    return <p>{error || data ? "Could not load this thread." : "Loading…"}</p>;
+  }
+
+  return (
+    <div className="question-thread">
+      <blockquote>{thread?.selectedText ?? selectedText}</blockquote>
+      {thread?.turns.map((turn) => (
+        <section key={turn.id}>
+          <h3>{turn.question}</h3>
+          {turn.answerHtml && (
+            <div
+              className="question-answer"
+              dangerouslySetInnerHTML={{ __html: turn.answerHtml }}
+            />
+          )}
+          {turn.status === QuestionTurnStatus.Generating && (
+            <p className="question-answer-pending">
+              <span className="sentence-generate-spinner" />
+              Generating answer…
+            </p>
+          )}
+          {turn.status === QuestionTurnStatus.Failed && (
+            <>
+              <p>Could not generate an answer.</p>
+              <button
+                className="reader-action-button"
+                type="button"
+                disabled={isBusy || isGenerating}
+                onClick={() => {
+                  setActionError(undefined);
+                  void retry({
+                    variables: { id: thread.id, turnId: turn.id },
+                  }).catch(() =>
+                    setActionError("Could not retry the question."),
+                  );
+                }}
+              >
+                Retry
+              </button>
+            </>
+          )}
+        </section>
+      ))}
+      <form
+        className="question-composer"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!canSubmit) return;
+
+          setActionError(undefined);
+          const onError = () =>
+            setActionError("Could not submit the question.");
+          if (drawer.view === "new") {
+            void start({
+              variables: {
+                documentId,
+                startOffset: drawer.startOffset,
+                endOffset: drawer.endOffset,
+                question,
+              },
+            }).then(({ data }) => {
+              if (data) onThreadCreated(data.startQuestionThread);
+            }, onError);
+          } else {
+            void append({ variables: { id: drawer.id, question } }).then(() => {
+              setQuestion("");
+            }, onError);
+          }
+        }}
+      >
+        <textarea
+          placeholder="Your question"
+          aria-label="Your question"
+          autoFocus={drawer.view === "new"}
+          maxLength={1000}
+          value={question}
+          onChange={(event) => setQuestion(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+
+            event.preventDefault();
+            const field = event.currentTarget;
+            if (event.altKey) {
+              const { selectionStart, selectionEnd, value, maxLength } = field;
+              if (value.length - (selectionEnd - selectionStart) < maxLength) {
+                field.setRangeText("\n", selectionStart, selectionEnd, "end");
+                setQuestion(field.value);
+              }
+            } else {
+              field.form?.requestSubmit();
+            }
+          }}
+          disabled={isBusy}
+          rows={3}
+        />
+        <button type="submit" aria-label="Ask" disabled={!canSubmit}>
+          <FaArrowUp />
+        </button>
+      </form>
+      {actionError && <p>{actionError}</p>}
+      {thread && (
+        <div className="question-thread-footer">
+          <button
+            className="reader-action-button explanation-delete-button"
+            type="button"
+            disabled={isBusy}
+            onClick={() => {
+              setActionError(undefined);
+              void remove({ variables: { id: thread.id } }).then(
+                () => {
+                  close();
+                },
+                () => setActionError("Could not delete the thread."),
+              );
+            }}
+          >
+            Delete thread
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default DocumentDetail;

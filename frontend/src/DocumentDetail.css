@@ -262,7 +262,9 @@
 
 .active-selection-generation {
   position: relative;
-  width: fit-content;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .active-selection-actions {
@@ -297,6 +299,24 @@
 .sentence-explanation-card:last-child {
   padding-bottom: 0;
   border-bottom: none;
+}
+
+.question-thread-entry {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.question-thread-preview {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .explanation-prompt-chip {
@@ -465,7 +485,7 @@ body:has(.explanation-drawer-overlay) {
   overflow-wrap: anywhere;
 }
 
-.explanation-toggle-button {
+.reader-action-button {
   padding: 4px 10px;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -477,7 +497,7 @@ body:has(.explanation-drawer-overlay) {
   line-height: 1.2;
 }
 
-.explanation-toggle-button:hover {
+.reader-action-button:hover {
   border-color: var(--color-border-hover);
   color: var(--color-text);
 }
@@ -576,6 +596,7 @@ body:has(.explanation-drawer-overlay) {
 
 .explanation-delete-button,
 .explanation-delete-button:hover {
+  background-color: var(--error-bg);
   color: var(--error-text);
 }
 

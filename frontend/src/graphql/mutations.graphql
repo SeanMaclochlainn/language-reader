@@ -20,6 +20,32 @@ mutation ExplainSelection(
   )
 }
 
+mutation StartQuestionThread(
+  $documentId: ID!
+  $startOffset: Int!
+  $endOffset: Int!
+  $question: String!
+) {
+  startQuestionThread(
+    documentId: $documentId
+    startOffset: $startOffset
+    endOffset: $endOffset
+    question: $question
+  )
+}
+
+mutation AppendQuestionTurn($id: ID!, $question: String!) {
+  appendQuestionTurn(id: $id, question: $question)
+}
+
+mutation RetryQuestionTurn($id: ID!, $turnId: ID!) {
+  retryQuestionTurn(id: $id, turnId: $turnId)
+}
+
+mutation DeleteQuestionThread($id: ID!) {
+  deleteQuestionThread(id: $id)
+}
+
 mutation DeleteDocument($id: ID!) {
   deleteDocument(id: $id)
 }

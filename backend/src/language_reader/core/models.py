@@ -118,3 +118,36 @@ class Explanation(models.Model):
 
     def __str__(self) -> str:
         return f"{self.content}"
+
+
+class QuestionThread(models.Model):
+    uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
+    document = models.ForeignKey(Document, on_delete=models.CASCADE)
+    start_offset = models.PositiveIntegerField()
+    end_offset = models.PositiveIntegerField()
+
+
+class QuestionTurnStatus(models.TextChoices):
+    GENERATING = "generating"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    UNUSABLE_ANSWER = "unusable_answer"
+
+
+class QuestionTurn(models.Model):
+    uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
+    thread = models.ForeignKey(QuestionThread, on_delete=models.CASCADE)
+    position = models.PositiveIntegerField()
+    question = models.CharField(max_length=1000)
+    answer = models.TextField(null=True)
+    status = models.CharField(
+        max_length=20, choices=QuestionTurnStatus.choices, default=QuestionTurnStatus.GENERATING
+    )
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["thread", "position"], name="unique_question_turn_position"
+            )
+        ]

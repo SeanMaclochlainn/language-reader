@@ -25,7 +25,8 @@ class DocumentAdmin(admin.ModelAdmin):
 
 @admin.register(Explanation)
 class ExplanationAdmin(admin.ModelAdmin):
-    list_display = ("uuid", "status", "document", "document_owner")
+    ordering = ("-created_at",)
+    list_display = ("uuid", "status", "document", "document_owner", "created_at")
     list_filter = ("status", "document")
     list_select_related = ("document__created_by",)
 

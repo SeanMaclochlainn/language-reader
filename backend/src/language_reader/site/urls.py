@@ -18,6 +18,7 @@ Including another URLconf
 from allauth.headless.account.views import LoginView
 from allauth.headless.constants import Client
 from django.contrib import admin
+from django.http import HttpResponseNotFound
 from django.urls import include, path, re_path
 from django.views.generic import RedirectView
 
@@ -25,6 +26,7 @@ from language_reader.site.views import favicon_view, spa_view
 
 urlpatterns = [
     path("admin", RedirectView.as_view(pattern_name="admin:index")),
+    path("admin/login/", lambda request: HttpResponseNotFound()),
     path("admin/", admin.site.urls),
     path(
         "api/_allauth/browser/v1/auth/login",

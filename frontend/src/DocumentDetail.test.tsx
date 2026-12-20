@@ -1,18 +1,28 @@
 import { MockedProvider } from "@apollo/client/testing/react";
 import type { MockLink } from "@apollo/client/testing";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import DocumentDetail, { TRANSLATE_PROMPT_ID } from "./DocumentDetail";
 import {
+  AppendQuestionTurnDocument,
   ExplanationStatus,
   ExplanationType,
   DeleteExplanationDocument,
   ExplainSelectionDocument,
   GetDocumentDocument,
   GetPromptsDocument,
+  GetQuestionThreadDocument,
+  QuestionTurnStatus,
   RetryExplanationDocument,
   SetExplanationVisibilityDocument,
+  StartQuestionThreadDocument,
   type GetDocumentQuery,
   type GetPromptsQuery,
 } from "./generated/graphql";
@@ -33,10 +43,7 @@ const createPrompt = (overrides: Partial<Prompt> = {}): Prompt => ({
   ...overrides,
 });
 
-const createGetPromptsData = (
-  items: Prompt[] = [createPrompt()],
-): GetPromptsQuery => ({
-  __typename: "Query",
+const createGetPromptsData = (items: Prompt[]): GetPromptsQuery => ({
   prompts: {
     __typename: "PromptList",
     items,
@@ -76,15 +83,15 @@ const createExplanation = (
 });
 
 const createGetDocumentData = (
-  content = "Line 1",
+  content: string,
   explanations: Explanation[] = [],
 ): GetDocumentQuery => ({
-  __typename: "Query",
   document: {
     __typename: "Document",
     id: documentId,
     title: "Test Document",
     content,
+    questionThreads: [],
     explanations: {
       __typename: "ExplanationList",
       items: explanations,
@@ -98,25 +105,25 @@ const createGetDocumentMock = (
 ): MockLink.MockedResponse => ({
   request: {
     query: GetDocumentDocument,
-    variables: { id: documentId },
+    variables: { id: data.document.id },
   },
   result: { data },
   ...(delay === undefined ? {} : { delay }),
 });
 
 const renderDocumentDetail = ({
-  document = createGetDocumentData(),
-  prompts = createGetPromptsData(),
+  document,
+  prompts,
   documentDelay,
   promptsDelay,
   mocks = [],
 }: {
-  document?: GetDocumentQuery;
-  prompts?: GetPromptsQuery;
+  document: GetDocumentQuery;
+  prompts: GetPromptsQuery;
   documentDelay?: number;
   promptsDelay?: number;
   mocks?: MockLink.MockedResponse[];
-} = {}) =>
+}) =>
   render(
     <MockedProvider
       mockLinkDefaultOptions={{ delay: 0 }}
@@ -133,7 +140,7 @@ const renderDocumentDetail = ({
         ...mocks,
       ]}
     >
-      <MemoryRouter initialEntries={[`/d/${documentId}`]}>
+      <MemoryRouter initialEntries={[`/d/${document.document.id}`]}>
         <Routes>
           <Route path="/d/:id" element={<DocumentDetail />} />
         </Routes>
@@ -153,19 +160,28 @@ afterEach(() => window.getSelection()!.removeAllRanges());
 
 describe("DocumentDetail", () => {
   test('shows "Loading…" when prompts are being loaded', () => {
-    renderDocumentDetail({ promptsDelay: Infinity });
+    renderDocumentDetail({
+      document: createGetDocumentData("Line 1"),
+      prompts: createGetPromptsData([createPrompt()]),
+      promptsDelay: Infinity,
+    });
 
     expect(screen.getByText("Loading…")).toBeInTheDocument();
   });
 
   test('shows "Loading…" when the document is being loaded', () => {
-    renderDocumentDetail({ documentDelay: Infinity });
+    renderDocumentDetail({
+      document: createGetDocumentData("Line 1"),
+      prompts: createGetPromptsData([createPrompt()]),
+      documentDelay: Infinity,
+    });
 
     expect(screen.getByText("Loading…")).toBeInTheDocument();
   });
 
   test("shows a generate button only for the active sentence", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("Line 1\nLine 2"),
     });
     const user = userEvent.setup();
@@ -187,6 +203,7 @@ describe("DocumentDetail", () => {
 
   test("moves the active selection when another sentence is clicked", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("Line 1\nLine 2"),
     });
     const user = userEvent.setup();
@@ -210,6 +227,7 @@ describe("DocumentDetail", () => {
 
   test('defaults to the "Translate" prompt', async () => {
     renderDocumentDetail({
+      document: createGetDocumentData("Line 1"),
       prompts: createGetPromptsData([
         createPrompt({ id: "romaji-prompt", title: "Add romaji" }),
         createPrompt({
@@ -286,6 +304,7 @@ describe("DocumentDetail", () => {
 
   test("closes the prompt menu when clicking away", async () => {
     renderDocumentDetail({
+      document: createGetDocumentData("Line 1"),
       prompts: createGetPromptsData([
         createPrompt({ id: TRANSLATE_PROMPT_ID, title: "Prompt One" }),
         createPrompt({ id: "prompt-2", title: "Prompt Two" }),
@@ -312,6 +331,7 @@ describe("DocumentDetail", () => {
     let explainSelectionWasRequested = false;
 
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: documentData,
       mocks: [
         {
@@ -346,8 +366,162 @@ describe("DocumentDetail", () => {
     await waitFor(() => expect(explainSelectionWasRequested).toBe(true));
   });
 
+  test("starts a thread from selected text", async () => {
+    const document = createGetDocumentData("I like cats.");
+    const threadId = "thread-1";
+    const question = "What does this verb mean?";
+
+    renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
+      document,
+      mocks: [
+        {
+          request: {
+            query: StartQuestionThreadDocument,
+            variables: { documentId, startOffset: 2, endOffset: 6, question },
+          },
+          result: { data: { startQuestionThread: threadId } },
+        },
+        createGetDocumentMock(document),
+        {
+          request: {
+            query: GetQuestionThreadDocument,
+            variables: { id: threadId },
+          },
+          result: {
+            data: {
+              questionThread: {
+                id: threadId,
+                selectedText: "like",
+                turns: [
+                  {
+                    id: "turn-1",
+                    question,
+                    answerHtml: "<p>It means to enjoy something.</p>",
+                    status: QuestionTurnStatus.Completed,
+                  },
+                ],
+              },
+            },
+          },
+        },
+      ],
+    });
+
+    const user = userEvent.setup();
+    const sentence = await screen.findByText("I like cats.");
+    window
+      .getSelection()!
+      .setBaseAndExtent(sentence.firstChild!, 2, sentence.firstChild!, 6);
+    fireEvent.click(sentence);
+
+    await user.click(screen.getByRole("button", { name: "Ask" }));
+    const drawer = within(screen.getByRole("complementary"));
+    expect(
+      drawer.getByText("like", { selector: "blockquote" }),
+    ).toBeInTheDocument();
+    await user.type(
+      drawer.getByRole("textbox", { name: "Your question" }),
+      question,
+    );
+    await user.click(drawer.getByRole("button", { name: "Ask" }));
+
+    expect(
+      await screen.findByText("It means to enjoy something."),
+    ).toBeInTheDocument();
+  });
+
+  test("adds a follow-up to a saved thread", async () => {
+    const document = createGetDocumentData("I like cats.");
+    const threadId = "thread-1";
+    const followUp = "Can you give an example?";
+    const firstTurn = {
+      id: "turn-1",
+      question: "What does this mean?",
+      answerHtml: "<p>It means to enjoy something.</p>",
+      status: QuestionTurnStatus.Completed,
+    };
+    const thread = {
+      id: threadId,
+      selectedText: "I like cats.",
+      turns: [firstTurn],
+    };
+    const query = {
+      query: GetQuestionThreadDocument,
+      variables: { id: threadId },
+    };
+
+    renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
+      document: {
+        document: {
+          ...document.document,
+          questionThreads: [
+            {
+              __typename: "QuestionThreadSummary",
+              id: threadId,
+              startOffset: 0,
+              endOffset: 12,
+              firstQuestion: firstTurn.question,
+              firstAnswerPreview: "It means to enjoy something.",
+            },
+          ],
+        },
+      },
+      mocks: [
+        {
+          request: query,
+          result: { data: { questionThread: thread } },
+        },
+        {
+          request: {
+            query: AppendQuestionTurnDocument,
+            variables: { id: threadId, question: followUp },
+          },
+          result: { data: { appendQuestionTurn: true } },
+        },
+        {
+          request: query,
+          result: {
+            data: {
+              questionThread: {
+                ...thread,
+                turns: [
+                  firstTurn,
+                  {
+                    id: "turn-2",
+                    question: followUp,
+                    answerHtml: "<p>I like reading.</p>",
+                    status: QuestionTurnStatus.Completed,
+                  },
+                ],
+              },
+            },
+          },
+        },
+      ],
+    });
+
+    const user = userEvent.setup();
+    await user.click(await screen.findByText("I like cats."));
+    await user.click(
+      screen.getByRole("button", {
+        name: /^What does this mean\?\s*It means to enjoy something\./,
+      }),
+    );
+    const drawer = within(screen.getByRole("complementary"));
+    await user.type(
+      await drawer.findByRole("textbox", { name: "Your question" }),
+      followUp,
+    );
+    await user.click(drawer.getByRole("button", { name: "Ask" }));
+
+    expect(await drawer.findByText("I like reading.")).toBeInTheDocument();
+  });
+
   test("ignores a selection extending outside the reading area", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("I like cats."),
     });
 
@@ -371,6 +545,7 @@ describe("DocumentDetail", () => {
 
   test("clears browser selection and closes the panel when clicking blank reading space", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("A sentence."),
     });
 
@@ -402,6 +577,7 @@ describe("DocumentDetail", () => {
 
   test("selects Unicode text dragged from right to left", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("A😀B。"),
     });
 
@@ -422,6 +598,7 @@ describe("DocumentDetail", () => {
 
   test("shows exact explanations before overlapping explanations for a clicked sentence", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("First. Second.", [
         createExplanation({
           id: "overlapping",
@@ -452,6 +629,7 @@ describe("DocumentDetail", () => {
   test("selects text across a line break without highlighting the empty line", async () => {
     let explainSelectionWasRequested = false;
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("One.\nTwo."),
       mocks: [
         {
@@ -500,6 +678,7 @@ describe("DocumentDetail", () => {
 
   test("renders a visible sentence explanation inline", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("One. Two.", [
         createExplanation({
           id: "explanation",
@@ -534,6 +713,7 @@ describe("DocumentDetail", () => {
 
   test("keeps the contextual panel open when clicking a visible explanation", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("Line 1", [
         createExplanation({ isVisible: true }),
       ]),
@@ -556,6 +736,7 @@ describe("DocumentDetail", () => {
 
   test("does not open the contextual panel when selecting explanation text", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("Line 1", [
         createExplanation({ isVisible: true }),
       ]),
@@ -581,6 +762,7 @@ describe("DocumentDetail", () => {
 
   test("does not offer inline display for a multi-sentence explanation", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("One.\nTwo.", [
         createExplanation({
           id: "multi-sentence-explanation",
@@ -608,6 +790,7 @@ describe("DocumentDetail", () => {
 
   test("previews the complete range of a multi-sentence explanation", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("One.\nTwo.", [
         createExplanation({
           id: "multi-sentence-explanation",
@@ -640,6 +823,7 @@ describe("DocumentDetail", () => {
 
   test("previews the sentence for an exact shown explanation", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("One. Two.", [
         createExplanation({
           id: "exact",
@@ -664,6 +848,7 @@ describe("DocumentDetail", () => {
 
   test("shows only exact explanations for selected text", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("One. Two.", [
         createExplanation({
           id: "overlapping",
@@ -701,6 +886,7 @@ describe("DocumentDetail", () => {
 
   test("does not preview an explanation that matches the active selection", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("One.", [
         createExplanation({ id: "exact", startOffset: 0, endOffset: 4 }),
       ]),
@@ -723,6 +909,7 @@ describe("DocumentDetail", () => {
 
   test("renders sentence-like spans bounded by punctuation and line breaks", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("あ。B!\nC?"),
     });
     const user = userEvent.setup();
@@ -743,6 +930,7 @@ describe("DocumentDetail", () => {
 
   test("renders sentence-like spans for text containing consecutive delimiters", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("Hello!!\n\nWhat?"),
     });
     const user = userEvent.setup();
@@ -760,6 +948,7 @@ describe("DocumentDetail", () => {
 
   test("When an explanation is generating, the active sentence button should display 'Generating...' and be disabled", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("Line 1", [
         createExplanation({
           content: null,
@@ -782,6 +971,8 @@ describe("DocumentDetail", () => {
     let explainSelectionRequested = false;
 
     renderDocumentDetail({
+      document: createGetDocumentData("Line 1"),
+      prompts: createGetPromptsData([createPrompt()]),
       mocks: [
         {
           request: {
@@ -822,6 +1013,7 @@ describe("DocumentDetail", () => {
     let secondExplanationRequested = false;
 
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("Line 1\nLine 2"),
       mocks: [
         {
@@ -875,6 +1067,7 @@ describe("DocumentDetail", () => {
     let retryRequested = false;
 
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("Line 1", [
         createExplanation({
           id: failedExplanationId,
@@ -934,6 +1127,7 @@ describe("DocumentDetail", () => {
 
   test("renders a short explanation in the contextual panel", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("Line 1", [
         createExplanation({
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759b2",
@@ -969,7 +1163,7 @@ describe("DocumentDetail", () => {
     <label class="explanation-inline-toggle">
       <input type="checkbox">Show inline
     </label>
-    <button type="button" class="explanation-toggle-button explanation-delete-button">Delete</button>
+    <button type="button" class="reader-action-button explanation-delete-button">Delete</button>
   </span>
 </article>
 `.trim(),
@@ -979,6 +1173,7 @@ describe("DocumentDetail", () => {
   test("deletes a hidden explanation from the contextual panel", async () => {
     const explanationId = "0b7ef975-9024-4fbd-8f08-074cdc8759b2";
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("Line 1", [
         createExplanation({ id: explanationId }),
       ]),
@@ -1015,6 +1210,7 @@ describe("DocumentDetail", () => {
 
   test("does not open inline annotations in the drawer", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("Line 1", [
         createExplanation({
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759b5",
@@ -1046,6 +1242,7 @@ describe("DocumentDetail", () => {
 
   test("closes the contextual panel when clicking the document shell outside the centered page", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("Line 1", [
         createExplanation({
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759b4",
@@ -1075,6 +1272,7 @@ describe("DocumentDetail", () => {
 
   test("opens long explanations in the drawer from the contextual panel", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("Line 1", [
         createExplanation({
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759b3",
@@ -1117,6 +1315,7 @@ describe("DocumentDetail", () => {
 
   test("keeps visible explanations shown when activating a different sentence", async () => {
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("Line 1\nLine 2", [
         createExplanation({
           id: "0b7ef975-9024-4fbd-8f08-074cdc8759af",
@@ -1140,6 +1339,7 @@ describe("DocumentDetail", () => {
     const explanationId = "0b7ef975-9024-4fbd-8f08-074cdc8759ad";
 
     renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
       document: createGetDocumentData("Line 1", [
         createExplanation({
           id: explanationId,

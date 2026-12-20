@@ -3,6 +3,13 @@ query GetDocument($id: ID!) {
     id
     title
     content
+    questionThreads {
+      id
+      startOffset
+      endOffset
+      firstQuestion
+      firstAnswerPreview
+    }
     explanations {
       items {
         id
@@ -36,6 +43,19 @@ query GetDocument($id: ID!) {
         status
         isVisible
       }
+    }
+  }
+}
+
+query GetQuestionThread($id: ID!) {
+  questionThread(id: $id) {
+    id
+    selectedText
+    turns {
+      id
+      question
+      answerHtml
+      status
     }
   }
 }

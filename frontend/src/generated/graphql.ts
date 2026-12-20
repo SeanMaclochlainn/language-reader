@@ -1,83 +1,12 @@
-import { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/core";
-export type Maybe<T> = T | null;
-export type InputMaybe<T> = Maybe<T>;
-export type Exact<T extends { [key: string]: unknown }> = {
-  [K in keyof T]: T[K];
-};
-export type MakeOptional<T, K extends keyof T> = Omit<T, K> & {
-  [SubKey in K]?: Maybe<T[SubKey]>;
-};
-export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & {
-  [SubKey in K]: Maybe<T[SubKey]>;
-};
-export type MakeEmpty<
-  T extends { [key: string]: unknown },
-  K extends keyof T,
-> = { [_ in K]?: never };
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
+/** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> =
   | T
   | {
       [P in keyof T]?: P extends " $fragmentName" | "__typename" ? T[P] : never;
     };
-/** All built-in and custom scalars, mapped to their actual values */
-export type Scalars = {
-  ID: { input: string; output: string };
-  String: { input: string; output: string };
-  Boolean: { input: boolean; output: boolean };
-  Int: { input: number; output: number };
-  Float: { input: number; output: number };
-};
-
-export type AnnotatedSegment = {
-  __typename?: "AnnotatedSegment";
-  reading: Maybe<Scalars["String"]["output"]>;
-  text: Scalars["String"]["output"];
-};
-
-export type BreakdownExplanationEntry = {
-  __typename?: "BreakdownExplanationEntry";
-  explanation: Scalars["String"]["output"];
-  reading: Maybe<Scalars["String"]["output"]>;
-  sourceText: Scalars["String"]["output"];
-};
-
-export type BreakdownExplanationResult = {
-  __typename?: "BreakdownExplanationResult";
-  entries: Array<BreakdownExplanationEntry>;
-};
-
-export type Document = {
-  __typename?: "Document";
-  content: Scalars["String"]["output"];
-  explanations: ExplanationList;
-  id: Scalars["ID"]["output"];
-  title: Scalars["String"]["output"];
-};
-
-export type DocumentList = {
-  __typename?: "DocumentList";
-  items: Array<Document>;
-};
-
-export type Explanation = {
-  __typename?: "Explanation";
-  content: Maybe<ExplanationContent>;
-  endOffset: Scalars["Int"]["output"];
-  id: Scalars["ID"]["output"];
-  isVisible: Scalars["Boolean"]["output"];
-  prompt: Prompt;
-  startOffset: Scalars["Int"]["output"];
-  status: ExplanationStatus;
-};
-
-export type ExplanationContent =
-  BreakdownExplanationResult | InlineAnnotationsResult | PlainExplanationResult;
-
-export type ExplanationList = {
-  __typename?: "ExplanationList";
-  items: Array<Explanation>;
-};
-
+import { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/core";
 export enum ExplanationStatus {
   Completed = "COMPLETED",
   Failed = "FAILED",
@@ -91,89 +20,20 @@ export enum ExplanationType {
   RomajiAnnotations = "ROMAJI_ANNOTATIONS",
 }
 
-export type InlineAnnotationsResult = {
-  __typename?: "InlineAnnotationsResult";
-  segments: Array<AnnotatedSegment>;
-};
-
-export type Mutation = {
-  __typename?: "Mutation";
-  createDocument: Document;
-  deleteDocument: Scalars["Boolean"]["output"];
-  deleteExplanation: Scalars["Boolean"]["output"];
-  explainSelection: Scalars["Boolean"]["output"];
-  retryExplanation: Scalars["Boolean"]["output"];
-  setExplanationVisibility: Explanation;
-};
-
-export type MutationCreateDocumentArgs = {
-  content: Scalars["String"]["input"];
-  title: Scalars["String"]["input"];
-};
-
-export type MutationDeleteDocumentArgs = {
-  id: Scalars["ID"]["input"];
-};
-
-export type MutationDeleteExplanationArgs = {
-  id: Scalars["ID"]["input"];
-};
-
-export type MutationExplainSelectionArgs = {
-  documentId: Scalars["ID"]["input"];
-  endOffset: Scalars["Int"]["input"];
-  promptId: Scalars["ID"]["input"];
-  startOffset: Scalars["Int"]["input"];
-};
-
-export type MutationRetryExplanationArgs = {
-  id: Scalars["ID"]["input"];
-};
-
-export type MutationSetExplanationVisibilityArgs = {
-  id: Scalars["ID"]["input"];
-  isVisible: Scalars["Boolean"]["input"];
-};
-
-export type PlainExplanationResult = {
-  __typename?: "PlainExplanationResult";
-  note: Maybe<Scalars["String"]["output"]>;
-  translation: Scalars["String"]["output"];
-};
-
-export type Prompt = {
-  __typename?: "Prompt";
-  explanationType: ExplanationType;
-  id: Scalars["ID"]["output"];
-  text: Scalars["String"]["output"];
-  title: Scalars["String"]["output"];
-};
-
-export type PromptList = {
-  __typename?: "PromptList";
-  items: Array<Prompt>;
-};
-
-export type Query = {
-  __typename?: "Query";
-  document: Document;
-  documents: DocumentList;
-  prompts: PromptList;
-};
-
-export type QueryDocumentArgs = {
-  id: Scalars["ID"]["input"];
-};
+export enum QuestionTurnStatus {
+  Completed = "COMPLETED",
+  Failed = "FAILED",
+  Generating = "GENERATING",
+}
 
 export type CreateDocumentMutationVariables = Exact<{
-  title: Scalars["String"]["input"];
-  content: Scalars["String"]["input"];
+  title: string;
+  content: string;
 }>;
 
 export type CreateDocumentMutation = {
-  __typename?: "Mutation";
   createDocument: {
-    __typename?: "Document";
+    __typename: "Document";
     id: string;
     title: string;
     content: string;
@@ -181,51 +41,67 @@ export type CreateDocumentMutation = {
 };
 
 export type ExplainSelectionMutationVariables = Exact<{
-  documentId: Scalars["ID"]["input"];
-  startOffset: Scalars["Int"]["input"];
-  endOffset: Scalars["Int"]["input"];
-  promptId: Scalars["ID"]["input"];
+  documentId: string | number;
+  startOffset: number;
+  endOffset: number;
+  promptId: string | number;
 }>;
 
-export type ExplainSelectionMutation = {
-  __typename?: "Mutation";
-  explainSelection: boolean;
-};
+export type ExplainSelectionMutation = { explainSelection: boolean };
+
+export type StartQuestionThreadMutationVariables = Exact<{
+  documentId: string | number;
+  startOffset: number;
+  endOffset: number;
+  question: string;
+}>;
+
+export type StartQuestionThreadMutation = { startQuestionThread: string };
+
+export type AppendQuestionTurnMutationVariables = Exact<{
+  id: string | number;
+  question: string;
+}>;
+
+export type AppendQuestionTurnMutation = { appendQuestionTurn: boolean };
+
+export type RetryQuestionTurnMutationVariables = Exact<{
+  id: string | number;
+  turnId: string | number;
+}>;
+
+export type RetryQuestionTurnMutation = { retryQuestionTurn: boolean };
+
+export type DeleteQuestionThreadMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+export type DeleteQuestionThreadMutation = { deleteQuestionThread: boolean };
 
 export type DeleteDocumentMutationVariables = Exact<{
-  id: Scalars["ID"]["input"];
+  id: string | number;
 }>;
 
-export type DeleteDocumentMutation = {
-  __typename?: "Mutation";
-  deleteDocument: boolean;
-};
+export type DeleteDocumentMutation = { deleteDocument: boolean };
 
 export type DeleteExplanationMutationVariables = Exact<{
-  id: Scalars["ID"]["input"];
+  id: string | number;
 }>;
 
-export type DeleteExplanationMutation = {
-  __typename?: "Mutation";
-  deleteExplanation: boolean;
-};
+export type DeleteExplanationMutation = { deleteExplanation: boolean };
 
 export type RetryExplanationMutationVariables = Exact<{
-  id: Scalars["ID"]["input"];
+  id: string | number;
 }>;
 
-export type RetryExplanationMutation = {
-  __typename?: "Mutation";
-  retryExplanation: boolean;
-};
+export type RetryExplanationMutation = { retryExplanation: boolean };
 
 export type SetExplanationVisibilityMutationVariables = Exact<{
-  id: Scalars["ID"]["input"];
-  isVisible: Scalars["Boolean"]["input"];
+  id: string | number;
+  isVisible: boolean;
 }>;
 
 export type SetExplanationVisibilityMutation = {
-  __typename?: "Mutation";
   setExplanationVisibility: {
     __typename: "Explanation";
     id: string;
@@ -234,20 +110,27 @@ export type SetExplanationVisibilityMutation = {
 };
 
 export type GetDocumentQueryVariables = Exact<{
-  id: Scalars["ID"]["input"];
+  id: string | number;
 }>;
 
 export type GetDocumentQuery = {
-  __typename?: "Query";
   document: {
-    __typename?: "Document";
+    __typename: "Document";
     id: string;
     title: string;
     content: string;
+    questionThreads: Array<{
+      __typename: "QuestionThreadSummary";
+      id: string;
+      startOffset: number;
+      endOffset: number;
+      firstQuestion: string;
+      firstAnswerPreview: string | null;
+    }>;
     explanations: {
-      __typename?: "ExplanationList";
+      __typename: "ExplanationList";
       items: Array<{
-        __typename?: "Explanation";
+        __typename: "Explanation";
         id: string;
         startOffset: number;
         endOffset: number;
@@ -257,7 +140,7 @@ export type GetDocumentQuery = {
           | {
               __typename: "BreakdownExplanationResult";
               entries: Array<{
-                __typename?: "BreakdownExplanationEntry";
+                __typename: "BreakdownExplanationEntry";
                 sourceText: string;
                 reading: string | null;
                 explanation: string;
@@ -266,7 +149,7 @@ export type GetDocumentQuery = {
           | {
               __typename: "InlineAnnotationsResult";
               segments: Array<{
-                __typename?: "AnnotatedSegment";
+                __typename: "AnnotatedSegment";
                 text: string;
                 reading: string | null;
               }>;
@@ -278,7 +161,7 @@ export type GetDocumentQuery = {
             }
           | null;
         prompt: {
-          __typename?: "Prompt";
+          __typename: "Prompt";
           id: string;
           title: string;
           explanationType: ExplanationType;
@@ -288,14 +171,32 @@ export type GetDocumentQuery = {
   };
 };
 
+export type GetQuestionThreadQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+export type GetQuestionThreadQuery = {
+  questionThread: {
+    __typename: "QuestionThread";
+    id: string;
+    selectedText: string;
+    turns: Array<{
+      __typename: "QuestionTurn";
+      id: string;
+      question: string;
+      answerHtml: string | null;
+      status: QuestionTurnStatus;
+    }>;
+  } | null;
+};
+
 export type GetDocumentsQueryVariables = Exact<{ [key: string]: never }>;
 
 export type GetDocumentsQuery = {
-  __typename?: "Query";
   documents: {
-    __typename?: "DocumentList";
+    __typename: "DocumentList";
     items: Array<{
-      __typename?: "Document";
+      __typename: "Document";
       id: string;
       title: string;
       content: string;
@@ -306,11 +207,10 @@ export type GetDocumentsQuery = {
 export type GetPromptsQueryVariables = Exact<{ [key: string]: never }>;
 
 export type GetPromptsQuery = {
-  __typename?: "Query";
   prompts: {
-    __typename?: "PromptList";
+    __typename: "PromptList";
     items: Array<{
-      __typename?: "Prompt";
+      __typename: "Prompt";
       id: string;
       title: string;
       explanationType: ExplanationType;
@@ -497,6 +397,278 @@ export const ExplainSelectionDocument = {
 } as unknown as DocumentNode<
   ExplainSelectionMutation,
   ExplainSelectionMutationVariables
+>;
+export const StartQuestionThreadDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "StartQuestionThread" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "documentId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "startOffset" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "endOffset" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "question" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "startQuestionThread" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "documentId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "documentId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "startOffset" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "startOffset" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "endOffset" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "endOffset" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "question" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "question" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  StartQuestionThreadMutation,
+  StartQuestionThreadMutationVariables
+>;
+export const AppendQuestionTurnDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AppendQuestionTurn" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "question" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "appendQuestionTurn" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "question" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "question" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AppendQuestionTurnMutation,
+  AppendQuestionTurnMutationVariables
+>;
+export const RetryQuestionTurnDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "RetryQuestionTurn" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "turnId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "retryQuestionTurn" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "turnId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "turnId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  RetryQuestionTurnMutation,
+  RetryQuestionTurnMutationVariables
+>;
+export const DeleteQuestionThreadDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DeleteQuestionThread" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "deleteQuestionThread" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeleteQuestionThreadMutation,
+  DeleteQuestionThreadMutationVariables
 >;
 export const DeleteDocumentDocument = {
   kind: "Document",
@@ -737,6 +909,32 @@ export const GetDocumentDocument = {
                 { kind: "Field", name: { kind: "Name", value: "content" } },
                 {
                   kind: "Field",
+                  name: { kind: "Name", value: "questionThreads" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "startOffset" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "endOffset" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstQuestion" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstAnswerPreview" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
                   name: { kind: "Name", value: "explanations" },
                   selectionSet: {
                     kind: "SelectionSet",
@@ -933,6 +1131,80 @@ export const GetDocumentDocument = {
     },
   ],
 } as unknown as DocumentNode<GetDocumentQuery, GetDocumentQueryVariables>;
+export const GetQuestionThreadDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetQuestionThread" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "questionThread" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "selectedText" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "turns" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "question" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "answerHtml" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "status" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetQuestionThreadQuery,
+  GetQuestionThreadQueryVariables
+>;
 export const GetDocumentsDocument = {
   kind: "Document",
   definitions: [

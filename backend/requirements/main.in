@@ -2,6 +2,8 @@ Django
 psycopg[binary]
 djangorestframework
 openai
+inscriptis
+nh3
 graphql_core
 celery[redis]
 structlog

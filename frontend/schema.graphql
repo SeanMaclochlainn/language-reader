@@ -1,14 +1,43 @@
 type Query {
+  questionThread(id: ID!): QuestionThread
   document(id: ID!): Document!
   documents: DocumentList!
   prompts: PromptList!
+}
+
+type QuestionThread {
+  id: ID!
+  selectedText: String!
+  turns: [QuestionTurn!]!
+}
+
+type QuestionTurn {
+  id: ID!
+  question: String!
+  answerHtml: String
+  status: QuestionTurnStatus!
+}
+
+enum QuestionTurnStatus {
+  GENERATING
+  COMPLETED
+  FAILED
 }
 
 type Document {
   id: ID!
   title: String!
   content: String!
+  questionThreads: [QuestionThreadSummary!]!
   explanations: ExplanationList!
+}
+
+type QuestionThreadSummary {
+  id: ID!
+  startOffset: Int!
+  endOffset: Int!
+  firstQuestion: String!
+  firstAnswerPreview: String
 }
 
 type ExplanationList {
@@ -44,14 +73,14 @@ type InlineAnnotationsResult {
   segments: [AnnotatedSegment!]!
 }
 
-type PlainExplanationResult {
-  translation: String!
-  note: String
-}
-
 type AnnotatedSegment {
   text: String!
   reading: String
+}
+
+type PlainExplanationResult {
+  translation: String!
+  note: String
 }
 
 type Prompt {
@@ -83,6 +112,15 @@ type PromptList {
 }
 
 type Mutation {
+  startQuestionThread(
+    documentId: ID!
+    startOffset: Int!
+    endOffset: Int!
+    question: String!
+  ): ID!
+  appendQuestionTurn(id: ID!, question: String!): Boolean!
+  retryQuestionTurn(id: ID!, turnId: ID!): Boolean!
+  deleteQuestionThread(id: ID!): Boolean!
   createDocument(title: String!, content: String!): Document!
   deleteDocument(id: ID!): Boolean!
   explainSelection(

@@ -37,6 +37,7 @@ type QuestionThreadSummary {
   startOffset: Int!
   endOffset: Int!
   firstQuestion: String!
+  firstTurnStatus: QuestionTurnStatus!
   firstAnswerPreview: String
 }
 

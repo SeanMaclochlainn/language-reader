@@ -106,10 +106,25 @@ def test_unusable_answer_is_reported_as_failed(user: LRUser) -> None:
         position=1, question="What is this?", status=QuestionTurnStatus.UNUSABLE_ANSWER
     )
 
-    assert execute_graphql(
-        f'{{ questionThread(id: "{thread.uuid}") {{ turns {{ status }} }} }}',
-        user=user,
-    ).data == {"questionThread": {"turns": [{"status": "FAILED"}]}}
+    assert (
+        execute_graphql(
+            f"""
+        {{
+            questionThread(id: "{thread.uuid}") {{
+                turns {{ status }}
+            }}
+            document(id: "{thread.document.uuid}") {{
+                questionThreads {{ firstTurnStatus }}
+            }}
+        }}
+        """,
+            user=user,
+        ).data
+        == {
+            "questionThread": {"turns": [{"status": "FAILED"}]},
+            "document": {"questionThreads": [{"firstTurnStatus": "FAILED"}]},
+        }
+    )
 
 
 def test_cannot_append_while_a_turn_is_generating(user: LRUser) -> None:

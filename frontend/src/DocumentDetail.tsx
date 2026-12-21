@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router-dom";
-import { Fragment, useRef, useState, type JSX } from "react";
+import { Fragment, useEffect, useRef, useState, type JSX } from "react";
 import { FaArrowLeft, FaArrowUp } from "react-icons/fa";
 import { MdAutoAwesome } from "react-icons/md";
 import { skipToken, useQuery, useMutation } from "@apollo/client/react";
@@ -133,15 +133,31 @@ const getExplanationPreviewText = (
 
 const DocumentDetail = (): JSX.Element => {
   const id = useParams<{ id: string }>().id!;
-  const { error: documentError, data: documentData } = useQuery(
-    GetDocumentDocument,
-    { pollInterval: 2000, variables: { id } },
-  );
+  const {
+    error: documentError,
+    data: documentData,
+    startPolling,
+    stopPolling,
+  } = useQuery(GetDocumentDocument, { variables: { id } });
+  const shouldPollDocument =
+    documentData?.document.explanations.items.some(
+      (explanation) => explanation.status === ExplanationStatus.Generating,
+    ) ||
+    documentData?.document.questionThreads.some(
+      (thread) => thread.firstTurnStatus === QuestionTurnStatus.Generating,
+    );
+  useEffect(() => {
+    if (!shouldPollDocument) return;
+    startPolling(2000);
+    return stopPolling;
+  }, [shouldPollDocument, startPolling, stopPolling]);
   const { error: promptsError, data: promptsData } =
     useQuery(GetPromptsDocument);
   const [explainDocument] = useMutation(ExplainSelectionDocument);
   const [deleteExplanation] = useMutation(DeleteExplanationDocument);
-  const [retryExplanation] = useMutation(RetryExplanationDocument);
+  const [retryExplanation] = useMutation(RetryExplanationDocument, {
+    refetchQueries: [{ query: GetDocumentDocument, variables: { id } }],
+  });
   const [setExplanationVisibility] = useMutation(
     SetExplanationVisibilityDocument,
   );
@@ -823,10 +839,10 @@ function QuestionDrawerContent({
   onThreadCreated: (id: string) => void;
   close: () => void;
 }): JSX.Element {
-  const { data, error } = useQuery(
+  const { data, error, startPolling, stopPolling } = useQuery(
     GetQuestionThreadDocument,
     drawer.view === "thread"
-      ? { variables: { id: drawer.id }, pollInterval: 2000 }
+      ? { variables: { id: drawer.id }, fetchPolicy: "cache-and-network" }
       : skipToken,
   );
   const documentQuery = {
@@ -841,7 +857,7 @@ function QuestionDrawerContent({
     awaitRefetchQueries: true,
   });
   const [retry, retryResult] = useMutation(RetryQuestionTurnDocument, {
-    refetchQueries: [GetQuestionThreadDocument],
+    refetchQueries: [GetQuestionThreadDocument, documentQuery],
     awaitRefetchQueries: true,
   });
   const [remove, removeResult] = useMutation(DeleteQuestionThreadDocument, {
@@ -857,6 +873,11 @@ function QuestionDrawerContent({
   const isGenerating = thread?.turns.some(
     (turn) => turn.status === QuestionTurnStatus.Generating,
   );
+  useEffect(() => {
+    if (!isGenerating) return;
+    startPolling(2000);
+    return stopPolling;
+  }, [isGenerating, startPolling, stopPolling]);
   const canSubmit = !isBusy && !isGenerating && question.trim().length > 0;
 
   if (drawer.view === "thread" && !thread) {

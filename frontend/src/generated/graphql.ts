@@ -125,6 +125,7 @@ export type GetDocumentQuery = {
       startOffset: number;
       endOffset: number;
       firstQuestion: string;
+      firstTurnStatus: QuestionTurnStatus;
       firstAnswerPreview: string | null;
     }>;
     explanations: {
@@ -925,6 +926,10 @@ export const GetDocumentDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "firstQuestion" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstTurnStatus" },
                       },
                       {
                         kind: "Field",

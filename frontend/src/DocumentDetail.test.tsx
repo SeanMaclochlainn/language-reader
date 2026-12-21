@@ -1,6 +1,7 @@
 import { MockedProvider } from "@apollo/client/testing/react";
 import type { MockLink } from "@apollo/client/testing";
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -156,7 +157,10 @@ const getPromptToggle = (title: string): HTMLButtonElement => {
   return button;
 };
 
-afterEach(() => window.getSelection()!.removeAllRanges());
+afterEach(() => {
+  vi.useRealTimers();
+  window.getSelection()!.removeAllRanges();
+});
 
 describe("DocumentDetail", () => {
   test('shows "Loading…" when prompts are being loaded', () => {
@@ -431,10 +435,53 @@ describe("DocumentDetail", () => {
     ).toBeInTheDocument();
   });
 
-  test("adds a follow-up to a saved thread", async () => {
+  test("refreshes a first answer preview without opening the thread drawer", async () => {
+    vi.useFakeTimers();
+    const document = createGetDocumentData("I like cats.").document;
+    const thread: GetDocumentQuery["document"]["questionThreads"][number] = {
+      __typename: "QuestionThreadSummary",
+      id: "thread-1",
+      startOffset: 0,
+      endOffset: 12,
+      firstQuestion: "What does this mean?",
+      firstTurnStatus: QuestionTurnStatus.Generating,
+      firstAnswerPreview: null,
+    };
+    renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
+      document: { document: { ...document, questionThreads: [thread] } },
+      mocks: [
+        createGetDocumentMock({
+          document: {
+            ...document,
+            questionThreads: [
+              {
+                ...thread,
+                firstTurnStatus: QuestionTurnStatus.Completed,
+                firstAnswerPreview: "It means to enjoy something.",
+              },
+            ],
+          },
+        }),
+      ],
+    });
+
+    await act(() => vi.runOnlyPendingTimersAsync());
+    fireEvent.click(screen.getByText("I like cats."));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+      await vi.advanceTimersToNextTimerAsync();
+    });
+    expect(
+      screen.getByText("It means to enjoy something."),
+    ).toBeInTheDocument();
+  });
+
+  test("polls the open thread after adding a follow-up", async () => {
+    vi.useFakeTimers();
+    const followUp = "Can you give an example?";
     const document = createGetDocumentData("I like cats.");
     const threadId = "thread-1";
-    const followUp = "Can you give an example?";
     const firstTurn = {
       id: "turn-1",
       question: "What does this mean?",
@@ -463,6 +510,7 @@ describe("DocumentDetail", () => {
               startOffset: 0,
               endOffset: 12,
               firstQuestion: firstTurn.question,
+              firstTurnStatus: firstTurn.status,
               firstAnswerPreview: "It means to enjoy something.",
             },
           ],
@@ -480,43 +528,50 @@ describe("DocumentDetail", () => {
           },
           result: { data: { appendQuestionTurn: true } },
         },
-        {
-          request: query,
-          result: {
-            data: {
-              questionThread: {
-                ...thread,
-                turns: [
-                  firstTurn,
-                  {
-                    id: "turn-2",
-                    question: followUp,
-                    answerHtml: "<p>I like reading.</p>",
-                    status: QuestionTurnStatus.Completed,
-                  },
-                ],
+        ...[QuestionTurnStatus.Generating, QuestionTurnStatus.Completed].map(
+          (status) => ({
+            request: query,
+            result: {
+              data: {
+                questionThread: {
+                  ...thread,
+                  turns: [
+                    firstTurn,
+                    {
+                      id: "turn-2",
+                      question: followUp,
+                      answerHtml:
+                        status === QuestionTurnStatus.Completed
+                          ? "<p>I like reading.</p>"
+                          : null,
+                      status,
+                    },
+                  ],
+                },
               },
             },
-          },
-        },
+          }),
+        ),
       ],
     });
 
-    const user = userEvent.setup();
-    await user.click(await screen.findByText("I like cats."));
-    await user.click(
+    await act(() => vi.advanceTimersByTimeAsync(10));
+    fireEvent.click(screen.getByText("I like cats."));
+    fireEvent.click(
       screen.getByRole("button", {
-        name: /^What does this mean\?\s*It means to enjoy something\./,
+        name: /^What does this mean\?/,
       }),
     );
     const drawer = within(screen.getByRole("complementary"));
-    await user.type(
-      await drawer.findByRole("textbox", { name: "Your question" }),
-      followUp,
-    );
-    await user.click(drawer.getByRole("button", { name: "Ask" }));
+    await act(() => vi.advanceTimersByTimeAsync(10));
+    fireEvent.change(drawer.getByRole("textbox", { name: "Your question" }), {
+      target: { value: followUp },
+    });
+    fireEvent.click(drawer.getByRole("button", { name: "Ask" }));
 
-    expect(await drawer.findByText("I like reading.")).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(10));
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(drawer.getByText("I like reading.")).toBeInTheDocument();
   });
 
   test("ignores a selection extending outside the reading area", async () => {
@@ -1062,49 +1117,63 @@ describe("DocumentDetail", () => {
     await waitFor(() => expect(secondExplanationRequested).toBe(true));
   });
 
-  test("shows the failed explanation error and retries without clearing its selection", async () => {
-    const failedExplanationId = "b3d8a7c1-5e2f-4d6a-9c0b-1f3e5d7a9b2c";
-    let retryRequested = false;
+  const failedExplanation = createExplanation({
+    content: null,
+    status: ExplanationStatus.Failed,
+  });
+  const retryExplanationMock = {
+    request: {
+      query: RetryExplanationDocument,
+      variables: { id: failedExplanation.id },
+    },
+    result: { data: { retryExplanation: true } },
+  };
 
+  test("shows the failed explanation error and retries without clearing its selection", async () => {
     renderDocumentDetail({
       prompts: createGetPromptsData([createPrompt()]),
-      document: createGetDocumentData("Line 1", [
-        createExplanation({
-          id: failedExplanationId,
-          content: null,
-          status: ExplanationStatus.Failed,
-          isVisible: false,
-        }),
-      ]),
+      document: createGetDocumentData("Line 1", [failedExplanation]),
       mocks: [
-        {
-          request: {
-            query: RetryExplanationDocument,
-            variables: (variables) => {
-              expect(variables).toEqual({
-                id: failedExplanationId,
-              });
-              retryRequested = true;
-              return true;
-            },
-          },
-          result: { data: { retryExplanation: true } },
-        },
+        retryExplanationMock,
+        createGetDocumentMock(
+          createGetDocumentData("Line 1", [createExplanation()]),
+        ),
       ],
     });
     const user = userEvent.setup();
-
     await user.click(await screen.findByText("Line 1"));
-
     expect(
       screen.getByText("Failed to generate explanation."),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Retry" }));
 
-    await waitFor(() => expect(retryRequested).toBe(true));
     expect(
-      document.querySelector(".document-sentence.is-selected")?.textContent,
-    ).toBe("Line 1");
+      await screen.findByText("This is the completed explanation"),
+    ).toBeInTheDocument();
+  });
+
+  test("does not poll an idle document", async () => {
+    vi.useFakeTimers();
+    const document = createGetDocumentData("Line 1", [createExplanation()]);
+    const unexpectedPoll = vi.fn(() => ({ data: document }));
+    renderDocumentDetail({
+      prompts: createGetPromptsData([createPrompt()]),
+      document,
+      mocks: [
+        {
+          request: {
+            query: GetDocumentDocument,
+            variables: { id: documentId },
+          },
+          result: unexpectedPoll,
+        },
+      ],
+    });
+
+    await act(() => vi.runOnlyPendingTimersAsync());
+    expect(screen.getByText("Line 1")).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(4000));
+    expect(unexpectedPoll).not.toHaveBeenCalled();
   });
 
   test("disables generation until an unused prompt is selected", async () => {

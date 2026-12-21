@@ -8,6 +8,7 @@ query GetDocument($id: ID!) {
       startOffset
       endOffset
       firstQuestion
+      firstTurnStatus
       firstAnswerPreview
     }
     explanations {

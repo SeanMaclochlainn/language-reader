@@ -273,6 +273,12 @@ GraphQLDocument = GraphQLObjectType(
                                     GraphQLNonNull(GraphQLString),
                                     resolve=lambda thread, info: thread.first_turns[0].question,
                                 ),
+                                "firstTurnStatus": GraphQLField(
+                                    GraphQLNonNull(GraphQLQuestionTurnStatus),
+                                    resolve=lambda thread, info: _normalize_question_turn_status(
+                                        thread.first_turns[0].status
+                                    ),
+                                ),
                                 "firstAnswerPreview": GraphQLField(
                                     GraphQLString,
                                     resolve=lambda thread, info: (
